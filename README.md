@@ -11,3 +11,7 @@ npm run typecheck
 npm run lint
 npm test
 ```
+
+## Kiro
+
+`.kiro/settings/mcp.json` starts the `second-wind` MCP server from `packages/mcp/dist/index.js`. Run `npm run build` once before Kiro can start it. Its four tools are `lookup_variant`, `list_parts`, `check_fit` and `cite_manual`.

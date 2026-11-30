@@ -7,6 +7,12 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc -p .",
-    "typecheck": "tsc -p . --noEmit"
+    "typecheck": "tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@second-wind/registry": "*",
+    "@second-wind/rules": "*",
+    "zod": "^4.6.7"
   }
 }

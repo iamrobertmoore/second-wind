@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "second-wind": {
+      "command": "node",
+      "args": ["packages/mcp/dist/index.js"],
+      "autoApprove": ["lookup_variant", "list_parts", "check_fit", "cite_manual"]
+    }
+  }
+}

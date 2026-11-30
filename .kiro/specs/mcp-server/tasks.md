@@ -1,0 +1,27 @@
+# Tasks: mcp-server
+
+- [x] 1. Dependencies and config: add `zod`, `@second-wind/rules` and `@second-wind/registry` to `packages/mcp`, add `tsconfig.test.json`, point `typecheck` at it. Check: `npm ls @modelcontextprotocol/sdk zod --workspace @second-wind/mcp` exits 0.
+  - Done: exits 0 (SDK 1.32.2, zod 4.6.7). `package-lock.json` changed.
+- [x] 2. `result.ts`, `schemas.ts` and `catalogue.ts` (device lookup, registry to rules adapter, part matching). Check: `npm run typecheck -w @second-wind/mcp` exits 0.
+  - Done: exits 0.
+- [x] 3. `tools/lookup-variant.ts` and `tools/list-parts.ts`. Check: `npm run typecheck -w @second-wind/mcp` exits 0.
+  - Done: exits 0.
+- [x] 4. `tools/check-fit.ts` and `tools/cite-manual.ts`. Check: `npm run typecheck -w @second-wind/mcp` exits 0.
+  - Done: exits 0.
+- [x] 5. `server.ts` (`createServer`) and `index.ts` (stdio entry, replaces the bootstrap stub). Check: `npm run build -w @second-wind/mcp` exits 0.
+  - Done: exits 0.
+- [x] 6. `test/tools.test.ts`: server name and tool list, then each tool through the in-memory transport (found, not found, input errors, PL-225 belts, PS-LX45P, safety-critical cord). Check: `npx vitest run packages/mcp` passes.
+  - Done: 37/37 in this file.
+- [x] 7. `test/check-fit.property.test.ts`: the tool's verdict equals `decide` for any claims. Check: `npx vitest run packages/mcp` passes.
+  - Done: 39/39 for the package (2 properties added).
+- [ ] 8. `.kiro/settings/mcp.json` and the README line about building first. Check: `node -e "JSON.parse(require('fs').readFileSync('.kiro/settings/mcp.json','utf8'))"` exits 0.
+  - Done: the README line.
+  - Not done: writing `.kiro/settings/mcp.json` was refused by a permission rule on that path, so the file does not exist. The human must create it with the content in design.md (section "Kiro entry"). The README already says the file exists.
+- [x] 9. Stdio smoke test: build, start `packages/mcp/dist/index.js` from a throwaway script with the SDK client, ask the generic 195 mm belt question, and confirm the answer cites ARP1552. Delete the script. Check: output shows `does_not_fit` and `ARP1552`.
+  - Done: an inline `node -e` client (no file to delete) listed the four tools under the name `second-wind` and got `does_not_fit` with ARP1552, page 6.
+- [x] 10. House rule scan: no em dash in `packages/mcp`, `.kiro/specs/mcp-server`, `README.md`; no rival or purchase-place names. Check: `grep` finds nothing.
+  - Done: no em dash found. No purchase-place or rival names in `packages/mcp`.
+- [x] 11. Run `npm run typecheck`, `npm run lint` and `npm test` at the root. Report "N/N tests".
+  - Done: typecheck and lint exit 0. 114/114 tests (10 files), after `npm run build`.
+- [ ] 12. Manual check in Kiro: with the `second-wind` server enabled, ask "will a generic 195 mm belt fit a Pioneer PL-225 type WB?". The answer cites ARP1552.
+  - Not done: needs the Kiro app and task 8's file. The stdio smoke test in task 9 covers the server side only.
