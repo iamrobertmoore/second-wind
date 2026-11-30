@@ -1,0 +1,98 @@
+{
+  "verdict": "fits",
+  "checks": [
+    {
+      "rule": "voltage",
+      "result": "skipped",
+      "summary": "mechanical part: no electrical rating",
+      "citations": []
+    },
+    {
+      "rule": "identity",
+      "result": "fits",
+      "summary": "The listing claims model PL-225, the exact model. A listing's claim is the seller's statement, not a measurement.",
+      "citations": [
+        {
+          "manual": "ARP1552",
+          "page": "6",
+          "url": "https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=6",
+          "quote": "6 PEB1060 Belt"
+        }
+      ]
+    },
+    {
+      "rule": "connector",
+      "result": "skipped",
+      "summary": "The manual gives no connector for this part.",
+      "citations": []
+    },
+    {
+      "rule": "dimension",
+      "result": "skipped",
+      "summary": "The manual gives no dimensions for this part.",
+      "citations": []
+    },
+    {
+      "rule": "supply_source",
+      "result": "skipped",
+      "summary": "The manual does not say the device is powered from another unit.",
+      "citations": []
+    }
+  ],
+  "variant": {
+    "status": "inferred",
+    "variant": {
+      "typeCode": "WB",
+      "supplyVolts": {
+        "min": 220,
+        "max": 240
+      },
+      "markets": [
+        "United Kingdom"
+      ],
+      "citation": {
+        "manual": "ARP1722",
+        "page": "2",
+        "url": "https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=2",
+        "quote": "WB ... AC220V-240V ... United kingdom"
+      }
+    },
+    "steps": [
+      {
+        "kind": "supply_range",
+        "evidence": "The plate prints 220 to 240 V.",
+        "removed": [
+          "RD"
+        ],
+        "remaining": [
+          "WEM",
+          "WB"
+        ],
+        "citation": {
+          "manual": "ARP1722",
+          "page": "2",
+          "url": "https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=2",
+          "quote": "RD ... 110V-127V, 220V-240V ... General export"
+        }
+      },
+      {
+        "kind": "approval_mark",
+        "evidence": "The plate carries the BEAB mark, which belongs to United Kingdom.",
+        "removed": [
+          "WEM"
+        ],
+        "remaining": [
+          "WB"
+        ],
+        "citation": {
+          "manual": "ARP1722",
+          "page": "2",
+          "url": "https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=2",
+          "quote": "WEM ... AC220V-240V ... European continent"
+        }
+      }
+    ]
+  },
+  "requiresTechnician": false,
+  "requires_technician": false
+}

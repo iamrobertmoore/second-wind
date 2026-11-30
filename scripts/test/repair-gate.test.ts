@@ -91,6 +91,13 @@ describe("repair gate, as a command", () => {
     expect(out.stderr).toContain("qualified technician");
   });
 
+  it("blocks a technician-only verdict in the check_fit spelling too", () => {
+    record({ verdict: "fits", requiresTechnician: true });
+    const out = run(write(tasksPath()));
+    expect(out.code).not.toBe(0);
+    expect(out.stderr).toContain("qualified technician");
+  });
+
   it("finds the path under file_path and filePath too", () => {
     record({ verdict: "unknown" });
     expect(run(write(tasksPath(), "file_path")).code).not.toBe(0);

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/second-wind/local-plugin.schema.json",
+  "title": "Local subset of the Agent Plugins manifest, used by the power test",
+  "description": "Not a copy of the official schema. It holds only the constraints this repository relies on.",
+  "type": "object",
+  "required": ["$schema", "name", "version", "description", "author", "license", "keywords"],
+  "properties": {
+    "$schema": { "const": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json" },
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "description": { "type": "string", "minLength": 20 },
+    "author": {
+      "type": "object",
+      "required": ["name"],
+      "properties": { "name": { "type": "string", "minLength": 1 } }
+    },
+    "license": { "const": "MIT" },
+    "keywords": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+  }
+}

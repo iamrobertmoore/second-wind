@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "second-wind",
+  "version": "0.1.0",
+  "description": "Photograph the rating plate on an old device. Second Wind finds the exact variant, checks by explicit rules whether a replacement part fits, and writes the repair as a spec you can follow.",
+  "author": {
+    "name": "Second Wind contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "will this part fit",
+    "rating plate",
+    "service manual",
+    "replacement belt",
+    "spares or repairs",
+    "old turntable",
+    "device variant",
+    "repair spec"
+  ]
+}

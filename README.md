@@ -15,3 +15,7 @@ npm test
 ## Kiro
 
 `.kiro/settings/mcp.json` starts the `second-wind` MCP server from `packages/mcp/dist/index.js`. Run `npm run build` once before Kiro can start it. Its four tools are `lookup_variant`, `list_parts`, `check_fit` and `cite_manual`.
+
+## Power
+
+`power/` is the Kiro power: a manifest, an MCP entry and four skills. See `power/README.md` for the judge path from `git clone` to a written repair spec. `scripts/write-repair-spec.mjs` writes the repair spec from `check_fit` results.

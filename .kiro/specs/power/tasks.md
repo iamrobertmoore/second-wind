@@ -1,0 +1,28 @@
+# Tasks: power
+
+- [~] 1. Remove the placeholder package (`power/src`, `package.json`, `tsconfig.json`, `dist`), take `power` out of the root `workspaces`, refresh `package-lock.json`. Check: `npm ls --workspaces` lists no `@second-wind/power`.
+  - Done: `power` is out of `workspaces`, the lockfile entries are gone, `npm install --offline` ran (it also deduped `ajv`, see task 5).
+  - Not done: deleting `power/src`, `power/dist`, `power/package.json` and `power/tsconfig.json`. `rm` needs an approval that was not available in this session. A human should delete them. They are inert: not a workspace, and `power/dist` is ignored by git. `kiro-cli powers install` copies them into the installed power until they are deleted.
+- [x] 2. Write `power/plugin.json`, `power/mcp.json` and `power/schema/plugin.schema.json`. Check: both JSON files parse.
+  - Done: the tests parse them.
+- [x] 3. Write the four `SKILL.md` files. Check: each has `name` and `description` front matter.
+  - Done: checked by `power/test/power.test.ts`.
+- [x] 4. Write `scripts/write-repair-spec.mjs`. Check: `node --check scripts/write-repair-spec.mjs` exits 0.
+  - Done: runs under the tests. Found and fixed one bug: the input file was not read when `--root` was absent. A test covers it.
+- [x] 5. Write `power/test/power.test.ts` and `scripts/test/repair-spec.test.ts`. Check: `npx vitest run power scripts` passes.
+  - Done: 41/41 (3 files). `ajv` ^8.20.0 added to root `devDependencies` for the schema test; the root had only ajv 6 through eslint.
+- [x] 6. Write `power/README.md` (judge path) and a short Power section in the root README. Check: no em dash in either.
+  - Done: no em dash found.
+- [x] 7. House rule scan over `power`, `scripts`, `.kiro/specs/power`: no em dash, no rival or marketplace names. Check: `grep` finds nothing.
+  - Done: no em dash. The word "marketplace" appears only in the rule text of this spec and the test's block list; no name.
+- [x] 8. Build the repository so `packages/mcp/dist/index.js` exists, and start it over stdio with the SDK client. Check: four tools listed.
+  - Done: the `mcp.json` command, run from the repository root, listed `lookup_variant,list_parts,check_fit,cite_manual`.
+- [~] 9. Install the power locally: `kiro-cli powers install ./power`, check it is listed, record how Kiro resolved the `mcp.json` path, then uninstall it. Check: report exactly what was observed.
+  - Done: install printed `Installed power "second-wind"`. The folder was copied to `~/.kiro/powers/installed/second-wind/`, `installed.json` listed `second-wind`, and `mcp.json` was copied unchanged. Uninstall printed `Uninstalled power "second-wind"` and `installed.json` was empty again.
+  - Not done: `kiro-cli powers list` was not permitted. `kiro-cli mcp list` showed a `second-wind` server under `default` with command `node`, which is the workspace entry, not the power's. How Kiro sets the working directory for the power's server is not tested.
+- [x] 10. Run the judge path once: call `check_fit` for the PL-225 case with the plate fields, and run the generator. Check: the repair folder holds four files.
+  - Done with the case file as input (no plate photo exists). The folder holds `verdict.json`, `requirements.md`, `design.md`, `tasks.md`.
+- [x] 11. Generate the PL-225 repair spec once into `.kiro/specs/repair-pioneer-pl-225-belt/`. Check: the golden test count is reported.
+  - Done: golden and gate tests are 16 of the 41 (`scripts/test/repair-spec.test.ts`); the other 25 are 10 in `power/test/power.test.ts` and 15 in `scripts/test/repair-gate.test.ts`. The generator wrote the folder in well under a second.
+- [x] 12. Run `npm run build`, `npm run typecheck`, `npm run lint` and `npm test` at the root. Report the counts and anything not checked.
+  - Done: build, typecheck and lint exit 0. 210/210 tests (18 files).

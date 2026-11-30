@@ -79,7 +79,8 @@ export function evaluate(event, readText, fallbackDir = ".") {
       );
     }
   }
-  if (record.requires_technician === true) {
+  // check_fit returns requiresTechnician; older records use requires_technician.
+  if (record.requires_technician === true || record.requiresTechnician === true) {
     return block("This repair needs a qualified technician. Second Wind does not write steps for it.");
   }
   return { allow: true };

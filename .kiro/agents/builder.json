@@ -51,7 +51,11 @@
           "git ls-files*",
           "git show*",
           "sort *",
-          "diff *"
+          "diff *",
+          "kiro-cli powers install *",
+          "kiro-cli powers uninstall *",
+          "kiro-cli mcp list*",
+          "kiro-cli agent list*"
         ],
         "effect": "allow"
       },
