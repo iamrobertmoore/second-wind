@@ -1,0 +1,155 @@
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import fc from "fast-check";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+// @ts-expect-error the gate script is plain JavaScript
+import { evaluate } from "../repair-gate.mjs";
+
+const script = join(dirname(fileURLToPath(import.meta.url)), "..", "repair-gate.mjs");
+
+let root: string;
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), "repair-gate-"));
+});
+afterEach(() => {
+  rmSync(root, { recursive: true, force: true });
+});
+
+const folder = () => join(root, ".kiro", "specs", "repair-pioneer-pl-225-belt");
+const tasksPath = () => join(folder(), "tasks.md");
+
+function record(content: string | object | undefined): void {
+  mkdirSync(folder(), { recursive: true });
+  if (content === undefined) return;
+  writeFileSync(join(folder(), "verdict.json"), typeof content === "string" ? content : JSON.stringify(content));
+}
+
+function run(stdin: string) {
+  const result = spawnSync(process.execPath, [script], { input: stdin, encoding: "utf8", cwd: root });
+  return { code: result.status, stderr: result.stderr, stdout: result.stdout };
+}
+
+function write(path: string, key = "path") {
+  return JSON.stringify({ hook_event_name: "PreToolUse", cwd: root, tool_name: "fs_write", tool_input: { [key]: path } });
+}
+
+describe("repair gate, as a command", () => {
+  it("allows the write when the recorded verdict is fits", () => {
+    record({ verdict: "fits", checks: [{ rule: "identity", result: "fits" }, { rule: "voltage", result: "skipped" }] });
+    const out = run(write(tasksPath()));
+    expect(out.code).toBe(0);
+    expect(out.stderr).toBe("");
+  });
+
+  it("blocks the write when the recorded verdict is unknown, and says to photograph the plate", () => {
+    record({ verdict: "unknown" });
+    const out = run(write(tasksPath()));
+    expect(out.code).not.toBe(0);
+    expect(out.stderr).toContain("Photograph the rating plate");
+  });
+
+  it("blocks the write when the recorded verdict is does_not_fit", () => {
+    record({ verdict: "does_not_fit" });
+    const out = run(write(tasksPath()));
+    expect(out.code).not.toBe(0);
+    expect(out.stderr).toContain("does not fit");
+  });
+
+  it("blocks the write when there is no recorded verdict", () => {
+    record(undefined);
+    const out = run(write(tasksPath()));
+    expect(out.code).not.toBe(0);
+    expect(out.stderr).toContain("no recorded verdict");
+  });
+
+  it("blocks the write when the recorded verdict is not valid JSON", () => {
+    record("{ not json");
+    const out = run(write(tasksPath()));
+    expect(out.code).not.toBe(0);
+    expect(out.stderr).toContain("not valid JSON");
+  });
+
+  it("blocks the write when the record has no verdict", () => {
+    record({ checks: [] });
+    expect(run(write(tasksPath())).code).not.toBe(0);
+  });
+
+  it("blocks a fits verdict that sits beside a failing check", () => {
+    record({ verdict: "fits", checks: [{ rule: "voltage", result: "unknown" }] });
+    const out = run(write(tasksPath()));
+    expect(out.code).not.toBe(0);
+    expect(out.stderr).toContain("voltage");
+  });
+
+  it("blocks a fits verdict that needs a qualified technician", () => {
+    record({ verdict: "fits", requires_technician: true });
+    const out = run(write(tasksPath()));
+    expect(out.code).not.toBe(0);
+    expect(out.stderr).toContain("qualified technician");
+  });
+
+  it("finds the path under file_path and filePath too", () => {
+    record({ verdict: "unknown" });
+    expect(run(write(tasksPath(), "file_path")).code).not.toBe(0);
+    expect(run(write(tasksPath(), "filePath")).code).not.toBe(0);
+  });
+
+  it("resolves a relative path against the event's directory", () => {
+    record({ verdict: "unknown" });
+    expect(run(write(".kiro/specs/repair-pioneer-pl-225-belt/tasks.md")).code).not.toBe(0);
+  });
+
+  it("allows a write to a file that is not a repair task list", () => {
+    record({ verdict: "unknown" });
+    expect(run(write(join(folder(), "requirements.md"))).code).toBe(0);
+    expect(run(write(join(root, ".kiro", "specs", "web", "tasks.md"))).code).toBe(0);
+    expect(run(write(join(root, "README.md"))).code).toBe(0);
+  });
+
+  it("blocks when the event cannot be read", () => {
+    const out = run("this is not json");
+    expect(out.code).not.toBe(0);
+    expect(out.stderr).toContain("could not read the hook event");
+  });
+
+  it("does not create or change any file", () => {
+    record({ verdict: "unknown" });
+    run(write(tasksPath()));
+    const listing = spawnSync("ls", [folder()], { encoding: "utf8" }).stdout.trim();
+    expect(listing).toBe("verdict.json");
+  });
+});
+
+describe("repair gate, properties", () => {
+  it("never allows a write to a repair task list unless the recorded verdict is exactly fits", () => {
+    fc.assert(
+      fc.property(
+        fc.string().filter((value) => value !== "fits"),
+        (verdict) => {
+          const result = evaluate(
+            { cwd: "/r", tool_input: { path: "/r/.kiro/specs/repair-a-b-c/tasks.md" } },
+            () => JSON.stringify({ verdict }),
+          );
+          expect(result.allow).toBe(false);
+        },
+      ),
+    );
+  });
+
+  it("allows any write that is not to a repair task list, whatever the verdicts say", () => {
+    fc.assert(
+      fc.property(
+        fc.string().filter((value) => !value.endsWith("tasks.md")),
+        (name) => {
+          const result = evaluate({ cwd: "/r", tool_input: { path: `/r/${name}` } }, () => {
+            throw new Error("must not read");
+          });
+          expect(result.allow).toBe(true);
+        },
+      ),
+    );
+  });
+});

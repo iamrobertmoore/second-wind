@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "fit-tests",
+      "trigger": "PostFileSave",
+      "matcher": "packages/(rules|registry)/",
+      "action": {
+        "type": "command",
+        "command": "out=$(npx vitest run packages/rules packages/registry 2>&1); code=$?; printf '%s\\n' \"$out\" | grep -E 'FAIL|Test Files|Tests '; exit $code"
+      },
+      "timeout": 120,
+      "description": "Re-run the rules and registry tests whenever a rule or a registry fact changes."
+    }
+  ]
+}

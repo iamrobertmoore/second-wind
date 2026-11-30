@@ -1,0 +1,22 @@
+# Tasks: agents-and-hooks
+
+- [x] 1. Gate script `scripts/repair-gate.mjs` with `evaluate` and the command wrapper. Check: `node --check scripts/repair-gate.mjs` exits 0.
+  - Done: exits 0.
+- [x] 2. Gate tests `scripts/test/repair-gate.test.ts`: fits passes; unknown and does_not_fit are blocked with a reason on stderr; missing file, broken JSON, contradiction, technician, unrelated path, unreadable event; one property test. Check: `npx vitest run scripts` passes.
+  - Done: 15/15 tests (13 process tests, 2 properties).
+- [x] 3. `kiro-staging/hooks/repair-gate.json`. Check: the file parses as JSON and has `version` `v1`.
+  - Done: parses, `v1`, 1 hook.
+- [x] 4. `kiro-staging/hooks/fit-tests.json`. Check: the file parses as JSON and has `version` `v1`.
+  - Done: parses, `v1`, 2 hooks.
+- [x] 5. `kiro-staging/agents/turntable-tech.md`. Check: front matter parses and names the tools, resources and write limit.
+  - Done by reading. Not machine-parsed: no YAML parser was available to this run.
+- [x] 6. `kiro-staging/agents/grill-tech.md`. Check: same as task 5.
+  - Done by reading. Not machine-parsed, as for task 5.
+- [x] 7. House rule scan over the new files: no em dash, no rival or purchase-place names. Check: `grep` finds nothing.
+  - Done: no em dash. The only brand words are the demo device name in test paths.
+- [x] 8. Demonstration of `repair-gate.json`: run its command with three hand-made events (fits, unknown, does_not_fit) and one unrelated path. Check: exit codes 0, 2, 2, 0, with the reason on stderr.
+  - Done: exit 0, 2, 2, 0. The unknown reason says to photograph the rating plate. Run outside Kiro, with hand-made events.
+- [x] 9. Demonstration of `fit-tests.json`: run its command as written. Check: it prints the counts and exits 0.
+  - Done: "Test Files 8 passed (8)", "Tests 92 passed (92)", exit 0. Run outside Kiro, not on a real save.
+- [x] 10. Run `npm run build`, `npm run typecheck`, `npm run lint` and `npm test` at the root. Report "N/N tests".
+  - Done: all four succeed. 184/184 tests (16 files).
