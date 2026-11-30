@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T19:45:00Z",
+  "title": "Design System: Second Wind",
+  "extensions": {
+    "colorMeta": {
+      "sky": { "role": "neutral", "displayName": "Page Sky", "canonical": "#aee1ff", "tonalRamp": ["#0d2a3d", "#1b4a68", "#2f6f96", "#4f97c2", "#7cbfe6", "#aee1ff", "#d9f1ff", "#f2faff"] },
+      "sky-light": { "role": "neutral", "displayName": "Panel Sky", "canonical": "#d9f1ff", "tonalRamp": ["#10293a", "#22495f", "#3a6d89", "#5e95b3", "#8fbfdb", "#b9e0f6", "#d9f1ff", "#f3fbff"] },
+      "grid-rule": { "role": "neutral", "displayName": "Grid Rule", "canonical": "#97d1f5", "tonalRamp": ["#0c2637", "#18435d", "#2a6488", "#4389b3", "#6cb0dc", "#97d1f5", "#c6e8fb", "#eef8ff"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#111111", "tonalRamp": ["#111111", "#262626", "#3d3d3d", "#595959", "#7a7a7a", "#a3a3a3", "#cccccc", "#f0f0f0"] },
+      "ink-2": { "role": "neutral", "displayName": "Slate Ink", "canonical": "#2e4457", "tonalRamp": ["#121c25", "#2e4457", "#455d72", "#5f788e", "#7d95aa", "#a0b4c6", "#c6d4e0", "#eaf0f5"] },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#ffffff", "tonalRamp": ["#262626", "#474747", "#6b6b6b", "#919191", "#b8b8b8", "#dcdcdc", "#f2f2f2", "#ffffff"] },
+      "plate": { "role": "neutral", "displayName": "Plate Gray", "canonical": "#d9d9d9", "tonalRamp": ["#232323", "#404040", "#606060", "#828282", "#a6a6a6", "#c4c4c4", "#d9d9d9", "#f2f2f2"] },
+      "brick": { "role": "secondary", "displayName": "Brick Red", "canonical": "#e53935", "tonalRamp": ["#3d0b0a", "#6b1411", "#9c1f1b", "#c92b26", "#e53935", "#f07370", "#f8b0ae", "#fde8e7"] },
+      "yellow": { "role": "secondary", "displayName": "Build Yellow", "canonical": "#ffcd00", "tonalRamp": ["#3d3000", "#665100", "#947500", "#c29a00", "#ffcd00", "#ffdc4d", "#ffeb99", "#fff8db"] },
+      "accent": { "role": "primary", "displayName": "Instruction Blue", "canonical": "#147bd1", "tonalRamp": ["#04223b", "#0a4f96", "#0f62a8", "#147bd1", "#4a9be0", "#83bdec", "#bddcf6", "#ebf4fd"] },
+      "accent-deep": { "role": "primary", "displayName": "Pressed Blue", "canonical": "#0f62a8", "tonalRamp": ["#04223b", "#083a66", "#0f62a8", "#2c7fc4", "#5a9fd8", "#8fbfe8", "#c3def4", "#edf5fc"] },
+      "accent-ink": { "role": "primary", "displayName": "Link Ink Blue", "canonical": "#0a4f96", "tonalRamp": ["#031a33", "#0a4f96", "#1a66b3", "#3a82c9", "#64a1da", "#93c0e8", "#c4dcf3", "#ecf4fc"] }
+    },
+    "typographyMeta": {
+      "numeral": { "displayName": "Numeral", "purpose": "The step number: giant, tabular, weight 900. Medium on step cards, small in short lists." },
+      "display": { "displayName": "Display", "purpose": "One page headline beside its numeral, held to about 15ch." },
+      "headline": { "displayName": "Headline", "purpose": "Chapter heads." },
+      "title": { "displayName": "Title", "purpose": "Step titles, panel and call-out heads." },
+      "body": { "displayName": "Body", "purpose": "Reading text, 70ch measure." },
+      "label": { "displayName": "Label", "purpose": "Uppercase verdict words and the inventory heading only." }
+    },
+    "shadows": [],
+    "keylines": [
+      { "name": "line", "value": "2px solid #111111", "purpose": "Every panel, call-out, field, photo, card and inner rule." },
+      { "name": "warning", "value": "3px solid #111111", "purpose": "The safety warning box only." },
+      { "name": "pending", "value": "2px dashed #111111", "purpose": "Waiting and empty states, missing facts." },
+      { "name": "drawing-dash", "value": "stroke-dasharray: 7 6", "purpose": "Where a part goes in a drawing." },
+      { "name": "arrow-dash", "value": "stroke-dasharray: 9 8", "purpose": "A part's path in a drawing." },
+      { "name": "stack-offset", "value": "inset: -0.6rem 0.6rem 0.6rem -0.6rem; background: #d9d9d9; border: 2px solid #111111", "purpose": "The plate-gray panel behind each step card; the system's only depth." }
+    ],
+    "motion": [
+      { "name": "belt-drop", "value": "700ms ease-out 200ms 1 backwards; translate(-44px, -55px) to (0, 0)", "purpose": "The one authored motion: the new part drops along its arrow on the home drawing, only under prefers-reduced-motion: no-preference." },
+      { "name": "press", "value": "transform: translateY(1px)", "purpose": "Button active state." }
+    ],
+    "breakpoints": [
+      { "name": "phone", "value": "30rem" },
+      { "name": "compact", "value": "40rem" },
+      { "name": "booklet-2col", "value": "44rem" },
+      { "name": "stack", "value": "60rem" },
+      { "name": "booklet-3col", "value": "64rem" },
+      { "name": "drawing-pins (container)", "value": "36rem" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one action colour, inked and pressable, with an onward arrow.",
+      "html": "<a class=\"ds-btn\" href=\"#\">Start in Kiro <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12h15M13.5 6.5L19 12l-5.5 5.5\"/></svg></a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 0.6rem; font-family: Archivo, system-ui, sans-serif; font-size: 1.1875rem; font-weight: 800; padding: 0.65rem 1.25rem; border: 2px solid var(--ink, #111111); border-radius: 8px; background: var(--accent, #147bd1); color: var(--paper, #ffffff); text-decoration: none; cursor: pointer; } .ds-btn:hover { background: var(--accent-deep, #0f62a8); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 3px solid var(--accent, #147bd1); outline-offset: 2px; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Paper button for secondary actions.",
+      "html": "<button class=\"ds-btn-quiet\" type=\"button\">Clear</button>",
+      "css": ".ds-btn-quiet { font-family: Archivo, system-ui, sans-serif; font-size: 1.1875rem; font-weight: 800; padding: 0.65rem 1.25rem; border: 2px solid var(--ink, #111111); border-radius: 8px; background: var(--paper, #ffffff); color: var(--ink, #111111); cursor: pointer; } .ds-btn-quiet:hover { background: var(--sky-light, #d9f1ff); } .ds-btn-quiet:active { transform: translateY(1px); } .ds-btn-quiet:focus-visible { outline: 3px solid var(--accent, #147bd1); outline-offset: 2px; } .ds-btn-quiet[disabled] { background: var(--plate, #d9d9d9); color: var(--ink-2, #2e4457); cursor: not-allowed; }"
+    },
+    {
+      "name": "Verdict Badges",
+      "kind": "chip",
+      "refersTo": "The Verdict Law",
+      "description": "The only way a result is drawn: fill, symbol and word together.",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-badge\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"1.25\" y=\"1.25\" width=\"21.5\" height=\"21.5\" rx=\"4\" fill=\"#147BD1\" stroke=\"#111111\"/><path d=\"M6.5 12.5l3.5 3.5 7.5-8.5\" stroke=\"#FFFFFF\"/></svg>FITS</span><span class=\"ds-badge\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"1.25\" y=\"1.25\" width=\"21.5\" height=\"21.5\" rx=\"4\" fill=\"#E53935\" stroke=\"#111111\"/><path d=\"M7.5 7.5l9 9M16.5 7.5l-9 9\" stroke=\"#FFFFFF\"/></svg>INCORRECT</span><span class=\"ds-badge\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"1.25\" y=\"1.25\" width=\"21.5\" height=\"21.5\" rx=\"4\" fill=\"#FFCD00\" stroke=\"#111111\"/><path d=\"M9.2 9.4a2.9 2.9 0 1 1 4 2.7c-.8.4-1.2 1-1.2 1.9v.5\" stroke=\"#111111\"/><circle cx=\"12\" cy=\"17.6\" r=\"1.5\" fill=\"#111111\"/></svg>UNKNOWN</span><span class=\"ds-badge\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"1.25\" y=\"1.25\" width=\"21.5\" height=\"21.5\" rx=\"4\" fill=\"#D9D9D9\" stroke=\"#111111\"/><path d=\"M7.5 12h9\" stroke=\"#111111\"/></svg>SKIPPED</span></div>",
+      "css": ".ds-badges { display: flex; flex-wrap: wrap; gap: 1rem; } .ds-badge { display: inline-flex; align-items: center; gap: 0.45rem; font-family: Archivo, system-ui, sans-serif; font-weight: 850; font-size: 0.9375rem; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1; color: var(--ink, #111111); }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Paper field with an ink keyline, label above and hint below.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">What the listing claims</span><input class=\"ds-input\" type=\"text\" placeholder=\"Fits PL-225\"><span class=\"ds-hint\">Type it as the seller wrote it.</span></label>",
+      "css": ".ds-field { display: block; font-family: Archivo, system-ui, sans-serif; max-width: 32rem; } .ds-field-label { display: block; font-weight: 800; margin-bottom: 0.35rem; color: var(--ink, #111111); } .ds-input { font: inherit; width: 100%; color: var(--ink, #111111); background: var(--paper, #ffffff); border: 2px solid var(--ink, #111111); border-radius: 6px; padding: 0.5rem 0.65rem; } .ds-input:hover { background: var(--sky-light, #d9f1ff); } .ds-input:focus-visible { outline: 3px solid var(--accent, #147bd1); outline-offset: 2px; } .ds-input::placeholder { color: var(--ink-2, #2e4457); opacity: 1; } .ds-hint { display: block; color: var(--ink-2, #2e4457); font-size: 0.95rem; margin-top: 0.25rem; }"
+    },
+    {
+      "name": "Choice Row",
+      "kind": "input",
+      "refersTo": "choice",
+      "description": "A radio inside a keyline row; checked rows turn Page Sky.",
+      "html": "<fieldset class=\"ds-choices\"><legend>Pick a listing</legend><label class=\"ds-choice\"><input type=\"radio\" name=\"l\" checked> Belt A <small>says it fits a PL-225</small></label><label class=\"ds-choice\"><input type=\"radio\" name=\"l\"> Generic belt <small>says universal</small></label></fieldset>",
+      "css": ".ds-choices { border: 0; margin: 0; padding: 0; font-family: Archivo, system-ui, sans-serif; } .ds-choices legend { font-weight: 800; margin-bottom: 0.5rem; padding: 0; } .ds-choice { display: flex; gap: 0.6rem; align-items: flex-start; border: 2px solid var(--ink, #111111); border-radius: 6px; background: var(--paper, #ffffff); padding: 0.5rem 0.7rem; margin-bottom: 0.4rem; cursor: pointer; line-height: 1.35; } .ds-choice:hover { background: var(--sky-light, #d9f1ff); } .ds-choice:has(input:checked) { background: var(--sky, #aee1ff); } .ds-choice:has(input:focus-visible) { outline: 3px solid var(--accent, #147bd1); outline-offset: 2px; } .ds-choice input { accent-color: var(--accent, #147bd1); margin-top: 0.15rem; } .ds-choice small { color: var(--ink-2, #2e4457); font-size: 0.875rem; margin-left: 0.35rem; }"
+    },
+    {
+      "name": "Site Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Paper header band, platter wordmark, keyline-on-hover links.",
+      "html": "<header class=\"ds-header\"><a class=\"ds-wordmark\" href=\"#\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#111111\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\"/><path d=\"M12 6.5a5.5 5.5 0 0 1 5.5 5.5\"/><path d=\"M15.6 11.2l1.9 1.4 1.4-1.9\"/></svg>Second Wind</a><nav><a class=\"ds-nav-link\" href=\"#\" aria-current=\"page\">Home</a><a class=\"ds-nav-link\" href=\"#\">Check a part</a><a class=\"ds-nav-link\" href=\"#\">Kiro</a></nav></header>",
+      "css": ".ds-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; padding: 0.75rem 1.25rem; background: var(--paper, #ffffff); border-bottom: 2px solid var(--ink, #111111); font-family: Archivo, system-ui, sans-serif; } .ds-wordmark { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 1.375rem; font-weight: 900; letter-spacing: -0.02em; color: var(--ink, #111111); text-decoration: none; } .ds-header nav { display: flex; gap: 0.25rem; } .ds-nav-link { display: inline-block; padding: 0.4rem 0.8rem; border: 2px solid transparent; border-radius: 8px; color: var(--ink, #111111); font-weight: 650; text-decoration: none; } .ds-nav-link:hover { border-color: var(--ink, #111111); background: var(--sky-light, #d9f1ff); } .ds-nav-link[aria-current=\"page\"] { border-color: var(--ink, #111111); background: var(--sky, #aee1ff); } .ds-nav-link:focus-visible { outline: 3px solid var(--accent, #147bd1); outline-offset: 2px; }"
+    },
+    {
+      "name": "Parts Inventory",
+      "kind": "card",
+      "refersTo": "inventory",
+      "description": "The yellow parts panel: each part with its belt glyph, verdict and manual page.",
+      "html": "<section class=\"ds-inv\"><h2>Parts for this repair</h2><ul><li><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2.5\" aria-hidden=\"true\"><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"5.5\" stroke=\"#111111\" stroke-width=\"5\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"5.5\" stroke=\"#E53935\"/></svg><span><b>Belt A</b><br>Fits PL-225</span><span class=\"ds-inv-v\">FITS <a href=\"#\">ARP1552 p.6</a></span></li><li><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2.5\" aria-hidden=\"true\"><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"5.5\" stroke=\"#111111\" stroke-width=\"5\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"5.5\" stroke=\"#E53935\"/></svg><span><b>Generic belt</b><br>Universal</span><span class=\"ds-inv-v\">INCORRECT</span></li></ul></section>",
+      "css": ".ds-inv { background: var(--yellow, #ffcd00); border: 2px solid var(--ink, #111111); border-radius: 8px; padding: 1rem 1.125rem; font-family: Archivo, system-ui, sans-serif; color: var(--ink, #111111); max-width: 24rem; } .ds-inv h2 { font-size: 1rem; font-weight: 850; letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 0.75rem; } .ds-inv ul { list-style: none; margin: 0; padding: 0; } .ds-inv li { display: grid; grid-template-columns: 1.75rem 1fr auto; gap: 0.6rem; align-items: start; padding: 0.5rem 0; border-top: 2px solid var(--ink, #111111); line-height: 1.3; } .ds-inv li:first-child { border-top: 0; padding-top: 0; } .ds-inv-v { font-weight: 850; font-size: 0.9375rem; letter-spacing: 0.04em; } .ds-inv a { display: block; color: var(--ink, #111111); font-weight: 700; letter-spacing: 0; text-decoration-thickness: 2px; } .ds-inv a:focus-visible { outline: 3px solid var(--accent, #147bd1); outline-offset: 2px; }"
+    },
+    {
+      "name": "Step Card",
+      "kind": "custom",
+      "refersTo": "step-card",
+      "description": "One move per card: numeral, title, drawing frame, lines, on a plate-gray offset panel.",
+      "html": "<div class=\"ds-step\"><div class=\"ds-step-card\"><span class=\"ds-num\">3</span><h3>Lift the platter off</h3><div class=\"ds-step-fig\">drawing</div><p>Lift the platter straight up with both hands.</p></div></div>",
+      "css": ".ds-step { position: relative; isolation: isolate; display: flex; margin: 0.75rem 0 0 0.75rem; max-width: 22rem; font-family: Archivo, system-ui, sans-serif; color: var(--ink, #111111); } .ds-step::before { content: \"\"; position: absolute; z-index: -1; inset: -0.6rem 0.6rem 0.6rem -0.6rem; background: var(--plate, #d9d9d9); border: 2px solid var(--ink, #111111); border-radius: 8px; } .ds-step-card { flex: 1; display: grid; grid-template-columns: auto 1fr; gap: 0.75rem 1rem; background: var(--sky-light, #d9f1ff); border: 2px solid var(--ink, #111111); border-radius: 8px; padding: 1rem; } .ds-num { font-weight: 900; font-size: 4rem; line-height: 0.82; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; } .ds-step-card h3 { align-self: center; margin: 0; font-size: 1.25rem; font-weight: 750; } .ds-step-fig { grid-column: 1 / -1; background: var(--paper, #ffffff); border: 2px solid var(--ink, #111111); border-radius: 8px; padding: 0.4rem; min-height: 6rem; display: grid; place-items: center; color: var(--ink-2, #2e4457); } .ds-step-card p { grid-column: 1 / -1; margin: 0; }"
+    },
+    {
+      "name": "Safety Warning",
+      "kind": "custom",
+      "refersTo": "warning",
+      "description": "The one 3px keyline: paper box with the warning sign, bold text.",
+      "html": "<p class=\"ds-warning\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#111111\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5L21.5 20H2.5z\"/><path d=\"M12 10v4.5\"/><circle cx=\"12\" cy=\"17.3\" r=\"0.6\" fill=\"#111111\"/></svg><span>Unplug the turntable before you lift the platter.</span></p>",
+      "css": ".ds-warning { display: flex; gap: 0.6rem; align-items: flex-start; border: 3px solid var(--ink, #111111); border-radius: 6px; background: var(--paper, #ffffff); padding: 0.6rem 0.75rem; font-family: Archivo, system-ui, sans-serif; font-weight: 800; color: var(--ink, #111111); max-width: 32rem; } .ds-warning svg { flex: none; margin-top: 0.1rem; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Instruction Booklet",
+    "overview": "Every screen is a page of a numbered build-instruction booklet. A sky-blue page ruled by a faint 32px module grid carries paper call-out boxes and tinted panels, each closed by a 2px black ink keyline with gently rounded corners. Giant heavy numerals count the moves; each move gets one drawing and one call-out, and every part in a call-out states whether it fits, with the manual page that proves it. The booklet refuses the software-marketing default of a headline, a screenshot and a row of feature cards: the first thing a visitor sees is step 1 of a real repair.\n\nColour is functional and sparse. Brick red belongs to the new part, build yellow to the parts inventory, plate gray to what came before, accent blue to actions and to a part that fits. The same four fills, paired with four drawn symbols and four words, make up the verdict law, which nothing else may borrow. Drawings are 2:1 isometric keyline illustrations with flat fills, where the earlier state is ghosted in plate gray and the new part drops in solid.\n\nDepth comes only from keyline panels overlapping each other, never from shadow or gradient. Type is one self-hosted grotesque, Archivo, set heavy for numerals and headings and plain for reading.",
+    "keyCharacteristics": [
+      "Sky page, faint module grid, ink keylines (2px) round every panel, part and field.",
+      "Giant tabular numerals (weight 900) lead every step.",
+      "One drawing and one move per step panel; a plate-gray panel offset behind each step.",
+      "The verdict law: mark, fill and word always travel together.",
+      "Authored SVG marks on a 24 grid at one stroke weight (2.5); no icon fonts, no glyphs.",
+      "Flat colour, no shadows, no gradients; one authored motion."
+    ],
+    "rules": [
+      { "name": "The One Job Rule", "body": "Brick red is the new part, yellow is the inventory, plate gray is the past. If a fill is doing a second job, it is wrong.", "section": "colors" },
+      { "name": "The Verdict Law", "body": "A result is drawn only one way: a 24-grid rounded square in its fill, with its symbol, beside its word. Fits is a blue square with a white tick and FITS; does not fit is a red square with a white X and INCORRECT, as the manual's own drawings mark it; unknown is a yellow square with an ink question mark and UNKNOWN; skipped is a gray square with an ink dash and SKIPPED. Never colour alone, never a symbol in another fill.", "section": "colors" },
+      { "name": "The Weight Ladder Rule", "body": "Hierarchy moves by weight in steps of 50 (650 links and nav, 700 to 750 names and titles, 800 to 850 headings and labels, 900 numerals and the wordmark), not by adding faces or colours.", "section": "typography" },
+      { "name": "The Uppercase Is A Verdict Rule", "body": "Uppercase with tracking is reserved for verdict words and the inventory heading. It is never used as a small label above a headline.", "section": "typography" },
+      { "name": "The Paper Stack Rule", "body": "If something needs to lift, put a plate-gray keyline panel behind it. Never a shadow, never a gradient.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do close every panel, call-out, field and photo with a 2px ink keyline and 8px (panels) or 6px (fields) corners.",
+      "Do lead every step with a giant tabular numeral at weight 900, and give each step one drawing and one move.",
+      "Do draw every result with the verdict mark, its fill and its word together, with the manual page beside it.",
+      "Do keep brick red for the new part, yellow for the inventory, plate gray for the past and disabled.",
+      "Do make depth by stacking a plate-gray keyline panel behind, offset 0.6rem.",
+      "Do draw icons as authored SVG on a 24 grid at stroke 2.5 in ink.",
+      "Do use a dashed ink outline for anything not yet there: waiting states, missing facts, a part's empty place."
+    ],
+    "donts": [
+      "Don't use box shadows, gradients or blur anywhere.",
+      "Don't show a result by colour alone, or put a verdict fill or symbol to any other use.",
+      "Don't open the home page with a headline, a screenshot and a row of feature cards.",
+      "Don't use toy-brand cues: no studded bricks, no minifigures.",
+      "Don't add a second display face, icon fonts or emoji glyphs.",
+      "Don't put a small uppercase label above a headline.",
+      "Don't animate anything beyond the one part drop, and never without the reduced-motion guard."
+    ]
+  }
+}
