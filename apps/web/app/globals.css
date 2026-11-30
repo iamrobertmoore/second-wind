@@ -1,0 +1,90 @@
+/* Plain defaults. The design pass replaces this file. */
+:root {
+  --text: #1a1a1a;
+  --muted: #4d4d4d;
+  --bg: #ffffff;
+  --line: #767676;
+  --link: #0b4fa8;
+  --ok: #0a5c2b;
+  --bad: #9b1c1c;
+  --unsure: #7a4b00;
+  --focus: #b35c00;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+}
+
+a { color: var(--link); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+dt { font-weight: 700; text-transform: capitalize; }
+dd { margin: 0 0 0.5rem; }
+
+.skip { position: absolute; left: -999px; top: 0; background: #fff; padding: 0.5rem 1rem; }
+.skip:focus { left: 0; z-index: 10; }
+
+.site-header, main, .site-footer { max-width: 46rem; margin: 0 auto; padding: 1rem; }
+.site-header { border-bottom: 1px solid var(--line); }
+.site-header strong { display: block; font-size: 1.25rem; }
+.site-header nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; padding: 0; margin: 0.5rem 0 0; }
+.site-footer { border-top: 1px solid var(--line); margin-top: 2rem; color: var(--muted); }
+
+h1 { font-size: 1.75rem; line-height: 1.2; }
+h2 { font-size: 1.35rem; margin-top: 2rem; }
+h3 { font-size: 1.15rem; }
+h4 { font-size: 1rem; margin: 0 0 0.25rem; }
+
+.lede { font-size: 1.2rem; }
+.muted { color: var(--muted); }
+.status { border-left: 4px solid var(--unsure); padding-left: 0.75rem; }
+
+.photo { margin: 1rem 0; }
+.photo img { max-width: 100%; height: auto; border: 1px solid var(--line); }
+.photo figcaption { color: var(--muted); font-size: 0.95rem; }
+
+.hero-line { font-size: 1.4rem; font-weight: 700; }
+
+.card { border: 1px solid var(--line); padding: 1rem; margin: 1rem 0; }
+.card h3 { margin-top: 0; }
+
+.badge { display: inline-block; padding: 0 0.5rem; border: 2px solid currentColor; font-weight: 700; font-size: 0.95rem; }
+.badge-fits { color: var(--ok); }
+.badge-does_not_fit { color: var(--bad); }
+.badge-unknown { color: var(--unsure); }
+.badge-skipped { color: var(--muted); border-style: dashed; }
+
+.checks { padding-left: 1.25rem; }
+.checks li { margin-bottom: 1rem; }
+.checks ul { padding-left: 1.25rem; margin: 0.25rem 0; }
+.citation q { display: block; color: var(--muted); font-style: italic; }
+.warning { border: 2px solid var(--bad); padding: 0.5rem 0.75rem; font-weight: 700; }
+.missing { border-left: 4px solid var(--unsure); padding-left: 0.75rem; }
+
+.steps { list-style: none; padding: 0; }
+.steps li { padding: 0.25rem 0; }
+
+form.fit label { display: block; font-weight: 700; margin-top: 1rem; }
+form.fit .hint { font-weight: 400; color: var(--muted); display: block; }
+form.fit input, form.fit select, form.fit textarea {
+  display: block; width: 100%; max-width: 28rem; font: inherit; padding: 0.4rem; border: 2px solid var(--line); background: #fff; color: var(--text);
+}
+form.fit fieldset { border: 1px solid var(--line); margin-top: 1.5rem; padding: 0.5rem 1rem 1rem; }
+form.fit .row { display: flex; flex-wrap: wrap; gap: 1rem; }
+form.fit .row > div { flex: 1 1 8rem; }
+button.primary { margin-top: 1.5rem; font: inherit; font-weight: 700; padding: 0.6rem 1.25rem; border: 2px solid var(--text); background: var(--text); color: #fff; cursor: pointer; }
+
+.figures { display: grid; gap: 1rem; }
+@media (min-width: 40rem) { .figures { grid-template-columns: 1fr 1fr; } }
+.big { font-size: 2rem; font-weight: 700; margin: 0; }

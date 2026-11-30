@@ -1,0 +1,23 @@
+# Tasks: web
+
+- [x] 1. Add `docs/sources.md` with the e-waste figure and the saving, each with its source. Check: `grep -c "Global E-waste Monitor 2024" docs/sources.md` prints 1 or more.
+  - Done: the file holds both figures with their sources, exactly as given.
+- [x] 2. Add Next, React, their types and `@playwright/test` to `apps/web`; write `next.config.ts`, `tsconfig.json`, scripts and `.gitignore` entries. Check: `npm ls next react @playwright/test` lists them.
+  - Done: Next 16.4.6, React 19.3.1, Playwright 1.65.1. CI now builds `rules` and `registry` before typecheck, because the web app reads their `dist`.
+  - Not done: the old placeholder `apps/web/src/index.ts` could not be deleted (`rm` was refused). It is harmless. The human can remove it.
+- [x] 3. `lib/data.ts`, `lib/adapter.ts`, `lib/case-view.ts`; unit tests including the drift test and the variant agreement test. Check: `npx vitest run apps/web` passes.
+  - Done: 20/20 tests in `apps/web` with task 4.
+- [x] 4. `lib/spec-steps.ts` and `lib/figures.ts`; unit tests. Check: `npx vitest run apps/web` passes.
+- [x] 5. Layout, `globals.css`, `Photo`, placeholders, home page. Check: `npm run typecheck -w @second-wind/web` exits 0.
+- [x] 6. Evidence card page at `/repairs/[case]`. Check: typecheck exits 0 and the built page contains "inferred from the plate".
+  - Done: the built page contains "inferred from the plate" and "Outcome pending".
+- [x] 7. "Check a part" page and `FitForm`. Check: typecheck exits 0.
+- [x] 8. "Use it in Kiro" page and the figures section. Check: typecheck exits 0.
+  - Done: `power/README.md` does not exist, so the steps follow the product steering. Replace `lib/judge-path.ts` when the README lands.
+- [x] 9. Playwright config and the end-to-end test. Check: `npm run e2e -w @second-wind/web` passes, or the report says the browser could not run.
+  - Done: 1/1 passed in Chromium against the production build.
+- [x] 10. House-rule scan (em dashes, logos, rival names, store names, tracking). Check: `grep` finds nothing.
+  - Done: nothing found in the web app, the spec, `docs/` or CI.
+- [x] 11. Typecheck, lint, root tests and production build. Check: all exit 0; report counts.
+  - Done: typecheck 0, lint 0, 95/95 root tests, `npm run build` 0.
+- [ ] 12. Vercel preview deploy. Skipped on request: a human deploys.

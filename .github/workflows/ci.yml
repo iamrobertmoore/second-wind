@@ -17,6 +17,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run build -w @second-wind/rules -w @second-wind/registry
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test

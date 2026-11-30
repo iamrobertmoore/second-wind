@@ -3,10 +3,23 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
   "scripts": {
-    "build": "tsc -p .",
-    "typecheck": "tsc -p . --noEmit"
+    "prebuild": "npm run build -w @second-wind/rules -w @second-wind/registry",
+    "build": "next build",
+    "pretypecheck": "npm run build -w @second-wind/rules -w @second-wind/registry",
+    "typecheck": "tsc -p . --noEmit",
+    "dev": "next dev",
+    "start": "next start --port 3100",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0"
   }
 }
