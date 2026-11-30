@@ -1,0 +1,30 @@
+{
+  "make": "Pioneer",
+  "model": "PL-225",
+  "family": "turntable",
+  "drive": "belt",
+  "manuals": [
+    {"ref": "ARP1722", "title": "PL-225 / PL-225-S service manual", "url": "https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html", "pages": 17,
+     "note": "Same 17-page upload also contains ARP1552 (PL-223 service manual) from page 4; ARP1722 says 'Refer to the service manual ARP1552, PL-223/WEM type.'"},
+    {"ref": "PL-225 operating instructions", "title": "Operating instructions (includes 'Attaching Platter Belt')", "url": "https://www.manualslib.com/products/Pioneer-Pl-225-3964171.html", "pages": 50, "note": "URL to be confirmed from the ManualsLib search page; not yet opened"}
+  ],
+  "variants": [
+    {"type": "WEM", "supply": {"vMin": 220, "vMax": 240, "ac": true}, "destination": "European continent",
+     "citation": {"manual": "ARP1722", "page": 2, "url": "https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=2", "quote": "WEM ... AC220V-240V ... European continent"}},
+    {"type": "WB", "supply": {"vMin": 220, "vMax": 240, "ac": true}, "destination": "United Kingdom",
+     "citation": {"manual": "ARP1722", "page": 2, "url": "https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=2", "quote": "WB ... AC220V-240V ... United kingdom"}},
+    {"type": "RD", "supply": {"ranges": [[110, 127], [220, 240]], "ac": true}, "destination": "General export",
+     "citation": {"manual": "ARP1722", "page": 2, "url": "https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=2", "quote": "RD ... 110V-127V, 220V-240V ... General export"}}
+  ],
+  "supplySource": {"kind": "standalone",
+    "citation": {"manual": "ARP1552", "page": 9, "url": "https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=9", "quote": "AC POWER CORD PDG1012 AC220-240V 50/60Hz (schematic diagram)"}},
+  "parts": [
+    {"partNumber": "PEB1060", "description": "Belt", "safetyCritical": false,
+     "citation": {"manual": "ARP1552", "section": "3.1 Exterior parts list, item 6", "page": 6, "url": "https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=6", "quote": "6 PEB1060 Belt"}},
+    {"partNumber": "PYY1047", "description": "Motor assembly", "safetyCritical": false,
+     "citation": {"manual": "ARP1552", "section": "3.1 Exterior parts list, item 44", "page": 6, "url": "https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=6", "quote": "44 PYY1047 Motor assembly"}},
+    {"partNumber": "PDG1012", "description": "AC power cord", "safetyCritical": true,
+     "citation": {"manual": "ARP1552", "section": "3.1 Exterior parts list, item 45 (warning triangle)", "page": 6, "url": "https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=6", "quote": "45 PDG1012 AC power cord"}}
+  ],
+  "_notes": "Page numbers are ManualsLib page numbers of the 17-page upload, read on 25 Nov 2026. Belt dimensions are NOT given in the parts list."
+}

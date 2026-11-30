@@ -1,0 +1,18 @@
+{
+  "make": "Sony",
+  "model": "PS-LX56",
+  "family": "turntable",
+  "drive": "belt",
+  "manuals": [
+    {"ref": "PS-LX56P service manual", "url": "https://www.manualslib.com/manual/1099229/Sony-Ps-Lx56p.html", "pages": 6},
+    {"ref": "PS-LX56 operating instructions", "url": "https://www.manualslib.com/manual/613574/Sony-Ps-Lx56.html", "pages": 9}
+  ],
+  "variants": [
+    {"type": "US and Canadian model", "supply": {"vMin": 120, "vMax": 120, "ac": true, "hz": 60}, "destination": "US and Canada",
+     "citation": {"manual": "PS-LX56P service manual", "page": null, "url": "https://www.manualslib.com/manual/1099229/Sony-Ps-Lx56p.html",
+                  "quote": "Power requirement (US and Canadian model): 120V AC, 60Hz", "status": "UNVERIFIED: text came from the ManualsLib page summary; confirm on the manual page before use"}}
+  ],
+  "supplySource": {"kind": "standalone", "status": "UNVERIFIED"},
+  "parts": [],
+  "_notes": "Use only after the page is checked. Useful as the 'US 120 V unit on UK mains' safety case."
+}
