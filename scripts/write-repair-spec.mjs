@@ -119,6 +119,7 @@ function requirements(input, chosen) {
   });
   out.push("## Outcome", "");
   out.push(`The original symptom no longer occurs. ${input.outcome}`, "");
+  if (input.planned_check) out.push(`Planned check: ${bare(input.planned_check)}.`, "");
   return out.join("\n");
 }
 
@@ -159,6 +160,29 @@ function hasDimensionData(chosen) {
   return chosen.check.verdict.checks.some((k) => k.rule === "dimension" && k.result !== "skipped");
 }
 
+/** The claim the identity rule accepted, read from its own summary. The generator decides nothing. */
+function matchedClaim(chosen) {
+  const identity = chosen.check.verdict.checks.find((k) => k.rule === "identity");
+  const found = /^The listing claims (part number|model) ([^\s,]+)/.exec(identity?.summary ?? "");
+  if (!found) return undefined;
+  return { kind: found[1], value: found[2], summary: bare(identity.summary.split(" A listing's claim")[0]) };
+}
+
+function getPartTask(chosen, partName, part) {
+  const name = chosen.label ?? chosen.id;
+  const claim = matchedClaim(chosen);
+  const manualPart = `The manual's part for this position is ${partName}.`;
+  if (!claim) {
+    return `Get the part: the accepted listing ${name}. ${manualPart} Check: the listing you order is ${name}.`;
+  }
+  const seller = "This is the seller's statement, not a measurement.";
+  if (claim.kind === "part number") {
+    return `Get the part: the accepted listing ${name}. The rules accepted it because it claims part number ${claim.value}, which the manual lists. ${seller} Check: the part or its packaging shows ${claim.value}.`;
+  }
+  const number = part ? ` It does not claim part number ${part.part_number}, so do not look for that number on the packaging.` : "";
+  return `Get the part: the accepted listing ${name}. The rules accepted it because it claims model ${claim.value}. ${seller}${number} ${manualPart} Check: the listing you order is ${name} and it names model ${claim.value}.`;
+}
+
 function tasks(input, chosen) {
   const part = chosen.check.part;
   const partName = part ? `${part.description} ${part.part_number}` : input.part;
@@ -166,10 +190,10 @@ function tasks(input, chosen) {
   const steps = [];
   steps.push("Unplug the device from the mains. Keep it unplugged until the reassembly step says otherwise. Check: the plug is out of the wall socket.");
   steps.push(`Check the plate on your device. It must match the variant in requirements.md: ${variantLabel(verdict)}. Check: the supply range on the plate is the one listed.`);
-  steps.push(`Get the part: ${partName}. Buy by part number. Check: the part or its packaging shows ${part ? part.part_number : "the part number"}.`);
+  steps.push(getPartTask(chosen, partName, part));
   const dims = hasDimensionData(chosen)
     ? "Dimensions: see the checks table."
-    : "Dimensions: UNKNOWN. The manual's parts list gives none. Buy by part number, not by size.";
+    : "Dimensions: UNKNOWN. The manual's parts list gives none. Do not rely on size.";
   steps.push(`${dims} Check: you have not relied on a measurement.`);
   const procedure = input.procedure ?? [];
   if (procedure.length === 0) {
@@ -178,11 +202,11 @@ function tasks(input, chosen) {
     for (const p of procedure) {
       steps.push(`${clean(p.text)} Source: ${cite(p.citation)}. Check: the step is done as the manual says.`);
     }
-    steps.push(`Routing beyond the steps above: UNKNOWN unless the manual shows it. Check: nothing was guessed.`);
   }
   steps.push("Put every cover and part back as it was. Do not plug in yet. Check: nothing is left over.");
   steps.push("Reassembly step: everything is back and finished. Plug the device back in. This is the first time it is connected to the mains. Check: the plug is in the socket.");
-  steps.push(`Try it. Outcome: ${clean(input.outcome)} Check: the original symptom (${clean(input.symptom)}) no longer occurs.`);
+  const planned = bare(input.planned_check ?? input.outcome);
+  steps.push(`Try it. Planned check: ${planned}. Check: the original symptom (${clean(input.symptom)}) no longer occurs.`);
   steps.push("If anything is different from the steps above, unplug the device and stop. This repair then needs a qualified technician. Check: you did not carry on.");
   const out = [`# Tasks: repair ${input.device.make} ${input.device.model} ${input.part}`, ""];
   steps.forEach((s, i) => out.push(`- [ ] ${i + 1}. ${s}`));

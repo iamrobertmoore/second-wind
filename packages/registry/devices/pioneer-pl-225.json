@@ -26,5 +26,19 @@
     {"partNumber": "PDG1012", "description": "AC power cord", "safetyCritical": true, "kind": "electrical",
      "citation": {"manual": "ARP1552", "section": "3.1 Exterior parts list, item 45 (warning triangle)", "page": 6, "url": "https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=6", "quote": "45 PDG1012 AC power cord"}}
   ],
+  "procedures": [
+    {"name": "attaching platter belt",
+     "steps": [
+       "Pull dust cover up and off of rear hinges.",
+       "Turn over platter.",
+       "Pinch belt on inner rim between thumb and forefinger.",
+       "Slip belt over thumb and pull out, inserting thumb in hole.",
+       "Insert forefinger from top of platter and transfer belt to forefinger.",
+       "Lower platter onto spindle.",
+       "Release belt onto pulley (the manual's drawing shows the belt flat on the pulley, not twisted).",
+       "Place platter mat on platter."
+     ],
+     "citation": {"manual": "PL-225 operating instructions", "page": 3, "url": "https://www.manualslib.com/manual/1861664/Pioneer-Pl-225.html?page=3"}}
+  ],
   "_notes": "Page numbers are ManualsLib page numbers of the 17-page upload, read on 25 Nov 2026. Belt dimensions are NOT given in the parts list."
 }

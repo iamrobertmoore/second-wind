@@ -21,7 +21,8 @@ The result is the folder `.kiro/specs/repair-<make>-<model>-<part>/`, lower case
    - `plate` with `photo` (the path) and `printed` (what the plate prints);
    - `chosen`, the id of the candidate to repair with;
    - `candidates`, each with `id`, a short `label`, its `claims`, and the whole `check_fit` data as `check`;
-   - `procedure`, only fitting steps the manual actually gives, each with its citation.
+   - `procedure`, only fitting steps the manual actually gives, each with its citation. Get them from `cite_manual` (its `procedures` field), not from memory;
+   - `planned_check`, the case file's planned check, when it has one. The last task uses it.
 4. Run `node scripts/write-repair-spec.mjs <input.json>` from the repository root.
 5. The script writes `verdict.json`, `requirements.md` and `design.md`, then asks the repair gate before it writes `tasks.md`. If the gate blocks, tell the owner the gate's reason.
 6. Read the written files back to the owner:

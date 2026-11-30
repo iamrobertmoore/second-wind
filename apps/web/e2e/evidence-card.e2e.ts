@@ -32,6 +32,24 @@ test.describe("the PL-225 evidence card", () => {
     }
   });
 
+  test("shows the manual's eight fitting steps with page 3", async ({ page }) => {
+    const section = page.locator("[data-fitting]");
+    const steps = section.locator("[data-fitting-steps] li");
+    await expect(steps).toHaveCount(8);
+    await expect(steps.nth(0)).toHaveText("Pull dust cover up and off of rear hinges.");
+    await expect(steps.nth(6)).toContainText("flat on the pulley, not twisted");
+    await expect(steps.nth(7)).toHaveText("Place platter mat on platter.");
+    const link = section.getByRole("link", { name: "PL-225 operating instructions, page 3" });
+    await expect(link).toHaveAttribute("href", "https://www.manualslib.com/manual/1861664/Pioneer-Pl-225.html?page=3");
+  });
+
+  test("shows the strobe-disc planned check, not music", async ({ page }) => {
+    await expect(page.locator("[data-planned-check]")).toContainText(
+      "platter turns at 33 1/3 rpm and at 45 rpm; the matching ring of a 50 Hz strobe disc stands still under mains lighting",
+    );
+    await expect(page.locator("body")).not.toContainText(/record plays/i);
+  });
+
   test("still rejects the generic belt", async ({ page }) => {
     const card = page.locator("article[aria-labelledby='cand-belt-C']");
     await expect(card.locator("[data-verdict]")).toHaveAttribute("data-verdict", "does_not_fit");

@@ -1,7 +1,10 @@
 import { decide, resolveVariant } from "@second-wind/rules";
+import { rulesView } from "@second-wind/registry";
 import type { Verdict, VariantResolution } from "@second-wind/rules";
 import type { Device as RegistryDevice, RepairCase } from "@second-wind/registry";
 import { plateEvidence, toRulesDevice } from "./adapter";
+
+const wordsOf = (text: string): string[] => text.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w !== "");
 
 export type OrderView = { status: string; on: string; expected?: { from: string; to: string } };
 
@@ -35,6 +38,10 @@ export type CaseView = {
   motor: "running" | "unknown";
   /** The case file's outcome field, if it ever has one. */
   outcome?: string;
+  /** The manual's steps for this part, when the device file holds them. Each cites its page. */
+  fitting: { name: string; steps: string[]; citation: { manual: string; page: number; url: string } }[];
+  /** How the repair will be proved, from the case file. */
+  plannedCheck?: string;
 };
 
 const MONTHS = [
@@ -112,7 +119,11 @@ export function buildCaseView(
     candidates,
     observations,
     motor: typeof motorText === "string" && motorText.startsWith("runs") ? "running" : "unknown",
+    fitting: (rulesView(registryDevice).procedures ?? [])
+      .filter((p) => wordsOf(part.description).every((w) => wordsOf(p.name).includes(w)))
+      .map((p) => ({ name: p.name, steps: p.steps, citation: p.citation })),
   };
+  if (c.planned_check !== undefined) out.plannedCheck = c.planned_check;
   const outcome = (c as unknown as { outcome?: unknown }).outcome;
   if (typeof outcome === "string") out.outcome = outcome;
   return out;

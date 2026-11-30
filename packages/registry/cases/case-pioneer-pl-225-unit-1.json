@@ -36,6 +36,7 @@
     "motor": "runs: the motor pulley turns when the tonearm is moved inward (owner's video, 30 Nov 2026)",
     "cartridge": "UNKNOWN; video frames suggest exposed headshell leads, possibly no cartridge. Irrelevant to the strobe-disc payoff."
   },
+  "planned_check": "platter turns at 33 1/3 rpm and at 45 rpm; the matching ring of a 50 Hz strobe disc stands still under mains lighting",
   "candidate_parts": [
     {"id": "belt-A", "kind": "mechanical", "status": "ordered", "status_date": "2026-11-30", "expected_delivery": {"from": "2026-12-01", "to": "2026-12-02"}, "listing": "Seller listing titled 'Replacement Drive Belt Pioneer Record Player Turntable PL-225 PL225'", "claims": {"models": ["PL-225"], "part_numbers": []}, "price_gbp": 6.75, "postage": "Royal Mail Special Delivery 1pm, GBP 11.99"},
     {"id": "belt-B", "kind": "mechanical", "listing": "Seller listing titled 'Pioneer Turntable Belt PEB1060, PLZ81, PLZ82 ...'", "claims": {"models": ["PL-Z81", "PL-Z82", "PL-Z83", "PL-Z91", "PL-Z92", "PL-Z93", "PL-Z94"], "part_numbers": ["PEB1060"]}, "price_gbp": 4.65},

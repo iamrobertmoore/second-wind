@@ -273,6 +273,29 @@ describe("cite_manual", () => {
     expect(r.data["citations"][0].section).toContain("item 6");
   });
 
+  it("gives the manual's eight steps for attaching the platter belt, with page 3", async () => {
+    const r = await s.call("cite_manual", { ...PL225, topic: "attaching platter belt" });
+    expect(r.data["status"]).toBe("found");
+    const [p] = r.data["procedures"];
+    expect(p.name).toBe("attaching platter belt");
+    expect(p.steps).toHaveLength(8);
+    expect(p.steps[0]).toEqual({ number: 1, text: "Pull dust cover up and off of rear hinges." });
+    expect(p.steps[7].text).toBe("Place platter mat on platter.");
+    expect(p.citation).toMatchObject({
+      manual: "PL-225 operating instructions",
+      page: "3",
+      url: "https://www.manualslib.com/manual/1861664/Pioneer-Pl-225.html?page=3",
+    });
+  });
+
+  it("gives the same steps when asked about the belt, and none for a device without procedures", async () => {
+    const r = await s.call("cite_manual", { ...PL225, topic: "belt" });
+    expect(r.data["procedures"]).toHaveLength(1);
+    expect(r.data["citations"]).toHaveLength(1);
+    const sony = await s.call("cite_manual", { make: "Sony", model: "PS-LX45P", topic: "supply source" });
+    expect(sony.data["procedures"]).toBeUndefined();
+  });
+
   it("cites the supply source", async () => {
     const r = await s.call("cite_manual", { make: "Sony", model: "PS-LX45P", topic: "supply source" });
     expect(r.data["citations"][0].quote).toContain("HST-D3");

@@ -17,8 +17,28 @@ function cited(about: string, c: RegistryCitation): Cited {
   return out;
 }
 
+type ProcedureAnswer = {
+  name: string;
+  steps: { number: number; text: string }[];
+  citation: Cited;
+};
+
+/** Verified procedures whose name has every word of the topic, or all of them for "procedures". */
+function proceduresFor(entry: Entry, topic: string): ProcedureAnswer[] {
+  const key = topic.trim().toLowerCase();
+  const all = key === "procedure" || key === "procedures";
+  return (entry.view.procedures ?? [])
+    .filter((p) => all || descriptionHas(p.name, key))
+    .map((p) => ({
+      name: p.name,
+      steps: p.steps.map((text, i) => ({ number: i + 1, text })),
+      citation: cited(`Where the manual gives the steps for ${p.name}`, p.citation),
+    }));
+}
+
 function topicsFor(entry: Entry): string[] {
   const topics: string[] = [];
+  for (const p of entry.view.procedures ?? []) topics.push(p.name);
   if (entry.view.variants.length > 0) topics.push("variant table");
   if (entry.view.parts.length > 0) topics.push("parts list", ...entry.view.parts.map((p) => p.description.toLowerCase()));
   if (entry.view.supplySource !== undefined) topics.push("supply source");
@@ -53,7 +73,7 @@ export function registerCiteManual(server: McpServer, catalogue: Catalogue): voi
     {
       title: "Cite the manual",
       description:
-        "Gives the manual reference, page and link the registry holds for a topic, such as variant table, parts list, supply source or a part like belt.",
+        "Gives the manual reference, page and link the registry holds for a topic, such as variant table, parts list, supply source or a part like belt. For a job the manual describes, such as attaching platter belt, it also gives the manual's numbered steps with their page.",
       inputSchema: input.advert,
       annotations: { readOnlyHint: true },
     },
@@ -66,6 +86,8 @@ export function registerCiteManual(server: McpServer, catalogue: Catalogue): voi
       const device = { make: entry.make, model: entry.model };
 
       const citations = resolve(entry, topic);
+      const procedures = proceduresFor(entry, topic);
+      if (procedures.length > 0) return ok({ status: "found", device, topic: topic.trim(), citations, procedures });
       if (citations.length > 0) return ok({ status: "found", device, topic: topic.trim(), citations });
 
       const topics = topicsFor(entry);

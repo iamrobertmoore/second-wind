@@ -188,6 +188,38 @@ describe("part kinds and today's facts", () => {
 });
 
 describe("seed facts", () => {
+  it("records exactly one procedure for the PL-225: attaching the platter belt, manual page 3", () => {
+    const procedures = devices.get("pioneer-pl-225")!.procedures!;
+    expect(procedures).toHaveLength(1);
+    const p = procedures[0]!;
+    expect(p.name).toBe("attaching platter belt");
+    expect(p.citation).toEqual({
+      manual: "PL-225 operating instructions",
+      page: 3,
+      url: "https://www.manualslib.com/manual/1861664/Pioneer-Pl-225.html?page=3",
+    });
+    expect(p.steps).toHaveLength(8);
+    expect(p.steps[0]).toBe("Pull dust cover up and off of rear hinges.");
+    expect(p.steps[6]).toContain("flat on the pulley, not twisted");
+    expect(rulesView(devices.get("pioneer-pl-225")!).procedures).toEqual(procedures);
+  });
+
+  it("rejects a procedure without a citation or without steps, and keeps devices without procedures valid", () => {
+    const d = pl225();
+    delete (d.procedures as Record<string, unknown>[])[0]!.citation;
+    expect(() => validateDevice(d)).toThrow(/\/procedures\/0/);
+    const e = pl225();
+    (e.procedures as Record<string, unknown>[])[0]!.steps = [];
+    expect(() => validateDevice(e)).toThrow(/\/procedures\/0\/steps/);
+    expect(devices.get("sony-ps-lx45p")!.procedures).toBeUndefined();
+  });
+
+  it("records the planned check of the PL-225 case", () => {
+    expect(cases.get("case-pioneer-pl-225-unit-1")!.planned_check).toBe(
+      "platter turns at 33 1/3 rpm and at 45 rpm; the matching ring of a 50 Hz strobe disc stands still under mains lighting",
+    );
+  });
+
   it("records the Sony PS-LX45P as supplied from the HST-D3 or HST-D4", () => {
     const src = rulesView(devices.get("sony-ps-lx45p")!).supplySource!;
     expect(src.kind).toBe("supplied_from");

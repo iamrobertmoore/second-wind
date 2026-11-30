@@ -12,9 +12,20 @@
     "manuals": { "type": "array", "items": { "$ref": "#/$defs/manual" } },
     "variants": { "type": "array", "items": { "$ref": "#/$defs/variant" } },
     "parts": { "type": "array", "items": { "$ref": "#/$defs/part" } },
-    "supplySource": { "$ref": "#/$defs/supplySource" }
+    "supplySource": { "$ref": "#/$defs/supplySource" },
+    "procedures": { "type": "array", "items": { "$ref": "#/$defs/procedure" } }
   },
   "$defs": {
+    "procedure": {
+      "description": "Steps the manual gives for a job on this device, in the manual's order. The steps are numbered by position.",
+      "allOf": [{ "$ref": "#/$defs/fact" }],
+      "type": "object",
+      "required": ["name", "steps"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "description": "For example attaching platter belt." },
+        "steps": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
     "unverifiedStatus": {
       "type": "string",
       "pattern": "^UNVERIFIED"

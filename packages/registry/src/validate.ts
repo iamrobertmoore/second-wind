@@ -8,6 +8,7 @@ import type {
   RepairCase,
   RulesDevice,
   VerifiedPart,
+  VerifiedProcedure,
   VerifiedSupplySource,
   VerifiedVariant,
 } from "./types.js";
@@ -62,5 +63,6 @@ export function rulesView(device: Device): RulesDevice {
   if (!isUnverified(device.supplySource)) {
     view.supplySource = device.supplySource as VerifiedSupplySource;
   }
+  view.procedures = (device.procedures ?? []).filter((p) => !isUnverified(p)) as VerifiedProcedure[];
   return view;
 }

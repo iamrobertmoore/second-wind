@@ -43,20 +43,23 @@ async function buildInput(chosen: string) {
     });
     candidates.push({ id: part.id, label: part.id, claims: part.claims, check: reply.data });
   }
+  // The fitting steps come from the manual, through the server, not from the test.
+  const manual = await server.call("cite_manual", { make: "Pioneer", model: "PL-225", topic: "belt" });
+  const found = (manual.data["procedures"] ?? []) as {
+    steps: { number: number; text: string }[];
+    citation: Record<string, unknown>;
+  }[];
+  const procedure = found.flatMap((p) => p.steps.map((s) => ({ text: `Manual step ${s.number} of ${p.steps.length}: ${s.text}`, citation: p.citation })));
   return {
     device: pl225!.device,
     part: "belt",
     symptom: pl225!.observed.symptom,
-    outcome: "The platter turns and a record plays.",
+    outcome: "The platter turns again at the right speed.",
+    planned_check: pl225!.planned_check,
     plate: { photo: pl225!.plate.photo, printed: pl225!.plate.printed },
     chosen,
     candidates,
-    procedure: [
-      {
-        text: "Hook the belt over the motor pulley.",
-        citation: pl225!.observed.manual_troubleshooting,
-      },
-    ],
+    procedure,
   };
 }
 
@@ -133,13 +136,62 @@ describe("repair spec for the Pioneer PL-225 belt, from real registry data", () 
     expect(lines.every((l, i) => l.startsWith(`- [ ] ${i + 1}. `))).toBe(true);
   });
 
-  it("marks belt dimensions and routing UNKNOWN and prints no measurement", () => {
+  it("marks belt dimensions UNKNOWN and prints no measurement, and keeps routing UNKNOWN only without a procedure", () => {
     const tasks = renderRepairSpec(input).files["tasks.md"] as string;
     expect(tasks).toContain("Dimensions: UNKNOWN");
-    expect(tasks).toContain("Routing beyond the steps above: UNKNOWN");
+    expect(tasks).not.toContain("Routing beyond");
+    expect(tasks).not.toContain("Fitting steps and routing: UNKNOWN");
     expect(tasks).not.toMatch(/\d\s*mm/);
     const bare = renderRepairSpec({ ...input, procedure: [] }).files["tasks.md"] as string;
     expect(bare).toContain("Fitting steps and routing: UNKNOWN");
+  });
+
+  it("names the accepted candidate and the claim that matched, and does not ask for PEB1060 on the packaging", () => {
+    const tasks = renderRepairSpec(input).files["tasks.md"] as string;
+    const get = tasks.split("\n").find((l) => l.includes("Get the part:"))!;
+    expect(get).toContain("belt-A");
+    expect(get).toContain("claims model PL-225");
+    expect(get).toContain("seller's statement");
+    expect(get).toContain("do not look for that number on the packaging");
+    expect(get).not.toMatch(/packaging shows PEB1060/);
+    const byNumber = renderRepairSpec({ ...input, chosen: "belt-B" }).files["tasks.md"] as string;
+    expect(byNumber).toContain("belt-B");
+    expect(byNumber).toContain("claims part number PEB1060");
+    expect(byNumber).toContain("packaging shows PEB1060");
+  });
+
+  it("uses the manual's eight steps for attaching the platter belt, each citing page 3", () => {
+    const tasks = renderRepairSpec(input).files["tasks.md"] as string;
+    const fitting = tasks.split("\n").filter((l) => l.includes("Manual step "));
+    expect(fitting).toHaveLength(8);
+    fitting.forEach((l, i) => {
+      expect(l).toContain(`Manual step ${i + 1} of 8: `);
+      expect(l).toContain("PL-225 operating instructions, page 3, https://www.manualslib.com/manual/1861664/Pioneer-Pl-225.html?page=3");
+    });
+    expect(fitting[0]).toContain("Pull dust cover up and off of rear hinges.");
+    expect(fitting[3]).toContain("Slip belt over thumb and pull out, inserting thumb in hole.");
+    expect(fitting[6]).toContain("flat on the pulley, not twisted");
+    expect(fitting[7]).toContain("Place platter mat on platter.");
+    expect(tasks).not.toContain("Hook belt over pulley");
+  });
+
+  it("proves the repair with the strobe-disc check, not with music", () => {
+    const { files } = renderRepairSpec(input);
+    const tasks = files["tasks.md"] as string;
+    const last = tasks.split("\n").filter((l) => l.startsWith("- [ ]")).find((l) => l.includes("Try it."))!;
+    expect(last).toContain(
+      "platter turns at 33 1/3 rpm and at 45 rpm; the matching ring of a 50 Hz strobe disc stands still under mains lighting",
+    );
+    expect(files["requirements.md"]).toContain("Planned check: platter turns at 33 1/3 rpm and at 45 rpm");
+    for (const text of Object.values(files) as string[]) expect(text).not.toMatch(/record plays/i);
+  });
+
+  it("matches the committed repair spec for the PL-225 belt", () => {
+    const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".kiro", "specs", "repair-pioneer-pl-225-belt");
+    const { files } = renderRepairSpec(input);
+    for (const name of Object.keys(files)) {
+      expect(readFileSync(join(dir, name), "utf8"), name).toBe(files[name]);
+    }
   });
 
   it("records the verdict unchanged", () => {

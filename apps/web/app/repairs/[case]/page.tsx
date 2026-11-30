@@ -162,6 +162,29 @@ export default async function RepairPage({ params }: { params: Promise<Params> }
         ))}
       </section>
 
+      <section aria-labelledby="fitting-title" data-fitting>
+        <h2 id="fitting-title">Fitting the {view.partDescription.toLowerCase()}</h2>
+        {view.fitting.length > 0 ? (
+          view.fitting.map((f) => (
+            <div key={f.name}>
+              <p>
+                The manual&apos;s steps for {f.name}. Keep the device unplugged for all of them.
+              </p>
+              <ol data-fitting-steps>
+                {f.steps.map((s, i) => (
+                  <li key={i}>{s}</li>
+                ))}
+              </ol>
+              <p>
+                <CitationLine c={{ manual: f.citation.manual, page: String(f.citation.page), url: f.citation.url }} />
+              </p>
+            </div>
+          ))
+        ) : (
+          <p>The registry holds no fitting steps for this part. Find them in the manual before you go on.</p>
+        )}
+      </section>
+
       <section aria-labelledby="steps-title">
         <h2 id="steps-title">The repair steps</h2>
         {repair && repair.steps.length > 0 ? (
@@ -187,6 +210,11 @@ export default async function RepairPage({ params }: { params: Promise<Params> }
       <section aria-labelledby="outcome-title">
         <h2 id="outcome-title">The outcome</h2>
         <p>{view.outcome ?? "Outcome pending. This page shows a result only when the case file records one."}</p>
+        {view.plannedCheck ? (
+          <p data-planned-check>
+            Planned check: <strong>{view.plannedCheck}</strong>.
+          </p>
+        ) : null}
       </section>
     </>
   );

@@ -67,4 +67,6 @@ The Pioneer PL-225 has this problem: Platter does not rotate. This spec repairs 
 
 ## Outcome
 
-The original symptom no longer occurs. The platter turns and a record plays.
+The original symptom no longer occurs. The platter turns again at the right speed.
+
+Planned check: platter turns at 33 1/3 rpm and at 45 rpm; the matching ring of a 50 Hz strobe disc stands still under mains lighting.

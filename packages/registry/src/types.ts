@@ -52,6 +52,12 @@ export interface SupplySource extends Fact {
   units?: string[];
 }
 
+/** Steps the manual gives for a job, such as attaching the platter belt. */
+export interface Procedure extends Fact {
+  name: string;
+  steps: string[];
+}
+
 export interface Device {
   make: string;
   model: string;
@@ -60,6 +66,7 @@ export interface Device {
   variants: Variant[];
   parts: Part[];
   supplySource: SupplySource;
+  procedures?: Procedure[];
 }
 
 /** What the rules engine may see: verified facts only, each with a citation. */
@@ -72,6 +79,9 @@ export interface VerifiedPart extends Part {
 export interface VerifiedSupplySource extends SupplySource {
   citation: Citation & { page: number };
 }
+export interface VerifiedProcedure extends Procedure {
+  citation: Citation & { page: number };
+}
 
 export interface RulesDevice {
   make: string;
@@ -82,6 +92,8 @@ export interface RulesDevice {
   parts: VerifiedPart[];
   /** Undefined when the file has no verified supply source: the rules treat this as unknown. */
   supplySource?: VerifiedSupplySource;
+  /** Verified procedures only. */
+  procedures?: VerifiedProcedure[];
 }
 
 export interface ManualQuote {
@@ -130,4 +142,6 @@ export interface RepairCase {
   };
   observed: Record<string, string | ManualQuote>;
   candidate_parts: CandidatePart[];
+  /** How the repair will be proved once it is done. */
+  planned_check?: string;
 }

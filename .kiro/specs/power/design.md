@@ -49,7 +49,8 @@ Input:
   "device": { "make": "Pioneer", "model": "PL-225" },
   "part": "belt",
   "symptom": "Platter does not rotate",
-  "outcome": "The platter turns and a record plays.",
+  "outcome": "The platter turns again at the right speed.",
+  "planned_check": "<optional, from the case file>",
   "plate": { "photo": "<path>", "printed": { "<label>": "<text>" }, "note": "<optional>" },
   "chosen": "belt-A",
   "candidates": [ { "id": "belt-A", "label": "<short text>", "claims": { "models": [], "part_numbers": [] }, "check": <check_fit result data> } ],
@@ -81,7 +82,9 @@ The generator replaces any em dash found in registry text with a comma and a spa
 
 ### Unknowns
 
-- Belt routing, and any fitting steps, appear only when `procedure` gives them, each with its citation. Otherwise the task says UNKNOWN and says where to look.
+- Fitting steps appear only when `procedure` gives them, each with its citation. With a procedure, routing is whatever the steps say. Without one, the task says UNKNOWN and says where to look.
+- The "get the part" task names the chosen candidate and the claim the identity rule matched (a part number or a model). It never asks for a part number the listing did not claim.
+- The last task uses `planned_check` when the input has one, and the outcome otherwise.
 - A dimension is never printed. If the `dimension` check is skipped, the spec says "Dimensions: UNKNOWN. The manual's parts list gives none. Buy by part number."
 
 ## Tests

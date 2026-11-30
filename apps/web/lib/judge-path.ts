@@ -27,6 +27,6 @@ export const JUDGE_STEPS: { title: string; body: string }[] = [
   },
   {
     title: "Follow the steps",
-    body: "Tick each step as you finish it. The repair ends with the platter turning and a record playing.",
+    body: "Tick each step as you finish it. The repair ends with a check you can see: the platter turns at 33 1/3 rpm and at 45 rpm, and the matching ring of a 50 Hz strobe disc stands still under mains lighting.",
   },
 ];
