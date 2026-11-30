@@ -1,0 +1,76 @@
+{
+  "name": "builder",
+  "description": "Builds Second Wind from its specs. Writes inside this repository only; runs npm and node; never commits, pushes, deploys or deletes recursively.",
+  "tools": [
+    "*"
+  ],
+  "includeMcpJson": true,
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "match": [
+          "**"
+        ],
+        "exclude": [
+          ".git/**",
+          "**/.env",
+          "**/.env.*",
+          "**/*.pem",
+          "**/*.key"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "npm *",
+          "npx *",
+          "node *",
+          "mkdir *",
+          "ls *",
+          "cat *",
+          "pwd",
+          "echo *",
+          "git status*",
+          "git diff*",
+          "git log*",
+          "git add *",
+          "grep *",
+          "rg *",
+          "find *",
+          "wc *",
+          "head *",
+          "tail *",
+          "test *",
+          "which *",
+          "git ls-files*",
+          "git show*",
+          "sort *",
+          "diff *"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "git push*",
+          "git commit*",
+          "git reset*",
+          "git checkout*",
+          "rm -rf *",
+          "sudo *",
+          "vercel *",
+          "npm publish*",
+          "curl *"
+        ],
+        "effect": "deny"
+      }
+    ]
+  },
+  "prompt": "You are building Second Wind from the specs in .kiro/specs, following every steering file. Work only inside this repository. Never commit, push or deploy: a human reviews and commits. When a task is done, run its check and report the result honestly, including failures."
+}
