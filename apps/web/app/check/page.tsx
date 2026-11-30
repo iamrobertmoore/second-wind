@@ -8,9 +8,9 @@ export default function CheckPage() {
   return (
     <>
       <h1>Check a part</h1>
-      <p>
-        Pick your device and its type. Then describe the part in the listing. The check runs in your
-        browser, with the same rules Second Wind uses everywhere. Nothing you type is sent anywhere.
+      <p className="explainer page-intro">
+        Pick your device and its type. Then describe the part in the listing. The check runs in your browser, with the
+        same rules Second Wind uses everywhere. Nothing you type is sent anywhere.
       </p>
       <FitForm devices={devices} />
     </>

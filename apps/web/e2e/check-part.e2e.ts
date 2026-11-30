@@ -14,9 +14,17 @@ test("a generic belt is rejected by the rules engine running in the browser", as
   await page.getByRole("button", { name: "Check the part" }).click();
 
   const result = page.locator("#result");
-  await expect(result.getByText("Verdict:")).toContainText("Does not fit");
+  await expect(result.getByText("Verdict:")).toContainText("INCORRECT");
+  await expect(result.locator("[data-verdict] .verdict-line [data-badge]")).toHaveAttribute("data-badge", "does_not_fit");
   const identity = result.locator("[data-rule='identity']");
   await expect(identity).toHaveAttribute("data-result", "does_not_fit");
+  await expect(identity).toContainText("INCORRECT");
   await expect(identity).toContainText("claims neither part number PEB1060");
   await expect(identity).toContainText("ARP1552, page 6");
+});
+
+test("the check page shows an empty result before any check", async ({ page }) => {
+  await page.goto("/check");
+  await expect(page.locator("#result")).toContainText("No check yet");
+  await expect(page.locator("#result [data-verdict]")).toHaveCount(0);
 });

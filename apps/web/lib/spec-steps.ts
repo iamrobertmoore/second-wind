@@ -19,6 +19,45 @@ export function slug(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
+export type StepParts = {
+  /** The step's own number, when the line starts with one. */
+  n?: number;
+  body: string;
+  citation?: { manual: string; page: string; url: string };
+  /** The "Check:" sentence, without the word Check. */
+  check?: string;
+};
+
+/**
+ * Splits a repair step such as
+ * "5. Manual step 1 of 8: Pull ... Source: <manual>, page 3, <url>. Check: the step is done."
+ * into its number, body, citation and check. Text that does not match stays in the body.
+ */
+export function splitStep(text: string): StepParts {
+  let rest = text.trim();
+  const out: StepParts = { body: rest };
+  const num = /^(\d+)\.\s+([\s\S]*)$/.exec(rest);
+  if (num?.[1] !== undefined && num[2] !== undefined) {
+    out.n = Number(num[1]);
+    rest = num[2];
+  }
+  const checkAt = rest.lastIndexOf(" Check: ");
+  if (checkAt >= 0) {
+    out.check = rest.slice(checkAt + " Check: ".length).trim();
+    rest = rest.slice(0, checkAt);
+  } else if (rest.startsWith("Check: ")) {
+    out.check = rest.slice("Check: ".length).trim();
+    rest = "";
+  }
+  const source = /\s*Source: (.+?), page (\w+), (https?:\/\/\S+?)\.?$/.exec(rest);
+  if (source?.[1] !== undefined && source[2] !== undefined && source[3] !== undefined) {
+    out.citation = { manual: source[1], page: source[2], url: source[3] };
+    rest = rest.slice(0, source.index);
+  }
+  out.body = rest.trim();
+  return out;
+}
+
 /** The repository root, found by walking up from the app until the specs folder appears. */
 export function repoRoot(start: string = process.cwd()): string {
   let dir = start;

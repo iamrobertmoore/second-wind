@@ -50,8 +50,20 @@ test.describe("the PL-225 evidence card", () => {
     await expect(page.locator("body")).not.toContainText(/record plays/i);
   });
 
-  test("still rejects the generic belt", async ({ page }) => {
+  test("still rejects the generic belt, marked INCORRECT with its rule and page", async ({ page }) => {
     const card = page.locator("article[aria-labelledby='cand-belt-C']");
     await expect(card.locator("[data-verdict]")).toHaveAttribute("data-verdict", "does_not_fit");
+    await expect(card.locator(".verdict-line")).toContainText("INCORRECT");
+    const identity = card.locator("[data-rule='identity']");
+    await expect(identity).toHaveAttribute("data-result", "does_not_fit");
+    await expect(identity).toContainText("ARP1552, page 6");
+  });
+
+  test("opens with the parts inventory and numbers its sections", async ({ page }) => {
+    const items = page.locator("[data-inventory] li");
+    await expect(items).toHaveCount(3);
+    await expect(items.nth(2)).toHaveAttribute("data-result", "does_not_fit");
+    await expect(page.locator(".chapter-head .numeral")).toHaveText(["1", "2", "3", "4", "5", "6", "7"]);
+    await expect(page.locator("[data-steps] > li")).toHaveCount(16);
   });
 });

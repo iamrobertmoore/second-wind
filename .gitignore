@@ -11,3 +11,10 @@ apps/web/next-env.d.ts
 .DS_Store
 .vercel
 .env*
+
+# design working material
+apps/web/.impeccable/reference/
+apps/web/.impeccable/review/
+apps/web/.impeccable/mocks/
+apps/web/.impeccable/brief-body.md
+apps/web/.impeccable/direction-round-1.json

@@ -103,8 +103,8 @@ export function FitForm({ devices }: { devices: Device[] }) {
   const canOrder = result !== null && result.verdict.verdict === "fits" && !result.verdict.requiresTechnician;
 
   return (
-    <>
-      <form className="fit" onSubmit={onSubmit} data-ready={ready ? "yes" : "no"}>
+    <div className="check-layout">
+      <form className="fit callout" onSubmit={onSubmit} data-ready={ready ? "yes" : "no"}>
         <label>
           Make
           <select value={make} onChange={(e) => onMake(e.target.value)}>
@@ -204,10 +204,10 @@ export function FitForm({ devices }: { devices: Device[] }) {
           </label>
         </fieldset>
 
-        <button className="primary" type="submit">Check the part</button>
+        <button className="btn primary" type="submit">Check the part</button>
       </form>
 
-      <section aria-labelledby="result-title" aria-live="polite" id="result">
+      <section className="callout" aria-labelledby="result-title" aria-live="polite" id="result">
         {result ? (
           <>
             <h2 id="result-title">
@@ -215,8 +215,13 @@ export function FitForm({ devices }: { devices: Device[] }) {
             </h2>
             <VerdictPanel verdict={result.verdict} canOrder={canOrder} />
           </>
-        ) : null}
+        ) : (
+          <>
+            <h2 id="result-title">Result</h2>
+            <p className="state">No check yet. Fill in what you know and press Check the part.</p>
+          </>
+        )}
       </section>
-    </>
+    </div>
   );
 }
