@@ -182,6 +182,7 @@ function Scene({
   labels,
   prints,
   height,
+  callout,
   children,
 }: {
   id: string;
@@ -191,6 +192,8 @@ function Scene({
   prints?: DrawingPrint[];
   /** Drawing units down, for a drawing shorter than the shared 440. */
   height?: number;
+  /** The verdict and its page, where they are the call-out and not part of the drawing. */
+  callout?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -203,6 +206,7 @@ function Scene({
       {...(labels ? { labels } : {})}
       {...(prints ? { prints } : {})}
       {...(height ? { height } : {})}
+      {...(callout ? { callout } : {})}
     >
       {children}
     </DrawingFrame>
@@ -286,7 +290,7 @@ function RimDrawing({ id }: { id: string }) {
       desc="The platter, upside down and gray, shows its drive rim. The new belt, in red, is above it. A dashed outline round the rim marks where the belt goes, with a dashed arrow down to it."
       labels={[
         { x: 200, y: 100, align: "end", to: [246, 100], children: "New belt" },
-        { x: 680, y: 60, align: "end", to: [480, 236], children: "Platter, upside down" },
+        { x: 680, y: 60, align: "end", to: [440, 246], children: "Platter, upside down" },
         { x: 680, y: 300, align: "end", to: [404, 308], children: "Inner rim" },
       ]}
     >
@@ -307,7 +311,7 @@ function LoopDrawing({ id }: { id: string }) {
       labels={[
         { x: 60, y: 60, to: [172, 248], children: "Belt on the rim" },
         { x: 680, y: 120, align: "end", to: [490, 195], children: "Thumb" },
-        { x: 680, y: 400, align: "end", to: [636, 352], children: "Finger from the other side" },
+        { x: 680, y: 400, align: "end", to: [598, 369], children: "Finger from the other side" },
       ]}
     >
       <Underside uid={`${id}-u`} cx={250} cy={250} s={0.95} look="ghost" />
@@ -369,6 +373,7 @@ function ReleaseDrawing({ id }: { id: string }) {
           x: 190,
           y: 350,
           align: "middle",
+          to: [205, 264],
           children: (
             <>
               Flat belt <Badge result="fits" />
@@ -379,6 +384,7 @@ function ReleaseDrawing({ id }: { id: string }) {
           x: 550,
           y: 350,
           align: "middle",
+          to: [612, 248],
           children: (
             <>
               Twisted belt <Badge result="does_not_fit" />
@@ -431,7 +437,6 @@ function StrobeDrawing({ id }: { id: string }) {
       labels={[
         { x: 60, y: 100, to: [200, 250], children: "Strobe disc" },
         { x: 680, y: 100, align: "end", to: [314, 262], children: "Ring stands still" },
-        { x: 680, y: 400, align: "end", children: "If it drifts, unplug and stop" },
       ]}
     >
       <Box k={[260, 200]} a={90} b={90} h={18} look="ghost" />
@@ -466,11 +471,12 @@ function PlateDrawing({ id }: { id: string }) {
         {
           x: 540,
           y: 105,
+          to: [500, 105],
           short: "RD out: range",
           children: "Type RD is ruled out by the single supply range on your plate",
         },
-        { x: 540, y: 195, short: "WEM out: BEAB", children: "Type WEM is ruled out by the BEAB mark" },
-        { x: 540, y: 285, short: "WB left", children: "Type WB is the one left" },
+        { x: 540, y: 195, to: [500, 195], short: "WEM out: BEAB", children: "Type WEM is ruled out by the BEAB mark" },
+        { x: 540, y: 285, to: [500, 285], short: "WB left", children: "Type WB is the one left" },
       ]}
     >
       <rect x="40" y="50" width="360" height="290" rx="18" fill={PAPER} data-ground="" />
@@ -495,39 +501,31 @@ function PlateDrawing({ id }: { id: string }) {
 
 function PartDrawing({ id, part }: { id: string; part?: NewPartView }) {
   const fits = part !== undefined && part.result === "fits";
-  const labels: DrawingLabel[] = fits
-    ? [
-        { x: 70, y: 360, children: <Badge result="fits" /> },
-        {
-          x: 210,
-          y: 360,
-          short: (
-            <a className="cite" href={part.citation.url}>
-              {part.citation.manual}, page {part.citation.page}
-            </a>
-          ),
-          children: (
-            <a className="cite" href={part.citation.url}>
-              {citationLabel(part.citation, part.number)}
-            </a>
-          ),
-        },
-      ]
-    : [
-        { x: 70, y: 360, children: <Badge result="unknown" /> },
-        { x: 210, y: 360, children: "Photograph your rating plate first" },
-      ];
+  // The verdict and the page are not parts of the drawing, so they are the call-out, not numbered markers.
+  const callout = fits ? (
+    <>
+      <Badge result="fits" />
+      <a className="cite" href={part.citation.url}>
+        {citationLabel(part.citation, part.number)}
+      </a>
+    </>
+  ) : (
+    <>
+      <Badge result="unknown" />
+      <span>Photograph your rating plate first</span>
+    </>
+  );
   return (
     <Scene
       id={id}
-      height={400}
+      height={330}
+      callout={callout}
       title="Get the belt that fits"
       desc="A call-out box shows the new belt, in red, at its real size, marked 1 to 1. A dashed line joins the box to the same belt on the rim of a gray platter, turned upside down."
       prints={[
         { x: 84, y: 88, children: "1:1" },
         ...(part ? [{ x: 230, y: 276, align: "middle" as const, children: part.number }] : []),
       ]}
-      labels={labels}
     >
       <rect x="60" y="60" width="340" height="240" rx="18" fill={PAPER} data-ground="" />
       {fits ? (

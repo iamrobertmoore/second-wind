@@ -46,6 +46,7 @@ export function DrawingFrame({
   className,
   drawing,
   height = VIEW_H,
+  callout,
 }: {
   id: string;
   title: string;
@@ -57,6 +58,12 @@ export function DrawingFrame({
   drawing?: string;
   /** Drawing units down. Most drawings use the default; the home drawing is taller. */
   height?: number;
+  /**
+   * Content that is itself the call-out, such as a verdict badge and its citation. It sits under the
+   * drawing, has no number and is always shown. A numbered marker must point at something drawn, so a
+   * thing that is not part of the drawing goes here instead.
+   */
+  callout?: ReactNode;
 }) {
   const at = (l: { x: number; y: number }): CSSProperties => ({
     left: `${(l.x / VIEW_W) * 100}%`,
@@ -80,7 +87,7 @@ export function DrawingFrame({
           {children}
           {labels.map((l, i) =>
             l.to ? (
-              <g key={`leader${i}`} data-leader="">
+              <g key={`leader${i}`} data-leader={i + 1}>
                 <path d={`M${l.x} ${l.y} L${l.to[0]} ${l.to[1]}`} />
                 <circle cx={l.to[0]} cy={l.to[1]} r="3.5" fill="#111111" />
               </g>
@@ -106,11 +113,12 @@ export function DrawingFrame({
           </span>
         ))}
         {labels.map((l, i) => (
-          <span key={`p${i}`} className="dpin" aria-hidden="true" style={at(l)}>
+          <span key={`p${i}`} className="dpin" data-pin={i + 1} aria-hidden="true" style={at(l)}>
             {i + 1}
           </span>
         ))}
       </div>
+      {callout ? <div className="dcallout">{callout}</div> : null}
       {labels.length > 0 ? (
         <ol className="dkey">
           {labels.map((l, i) => (

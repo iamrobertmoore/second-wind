@@ -302,6 +302,11 @@ input::placeholder { color: var(--ink-2); opacity: 1; }
   font-size: 0.875rem; font-weight: 850; line-height: 1;
 }
 .dkey .badge { font-size: 0.875rem; margin-left: 0.25rem; }
+.dcallout {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; margin-top: 0.5rem;
+  background: var(--paper); border: var(--line); border-radius: 6px; padding: 0.35rem 0.6rem;
+  font-size: 0.9375rem; font-weight: 750; line-height: 1.3;
+}
 @container (max-width: 36rem) {
   .dlabel { display: none; }
   .dpin { display: flex; }
@@ -318,6 +323,7 @@ input::placeholder { color: var(--ink-2); opacity: 1; }
 .first-check .choices { margin-bottom: 0.6rem; }
 .first-check .choice { padding: 0.3rem 0.6rem; margin-bottom: 0.3rem; }
 .first-check .choice small { display: inline; margin-left: 0.35rem; }
+.claim-short { display: none; }
 .first-check .choices legend { margin-bottom: 0.35rem; }
 .live .result { margin-top: 1rem; }
 .state {
@@ -330,22 +336,26 @@ input::placeholder { color: var(--ink-2); opacity: 1; }
   .first-lead { align-self: start; }
 }
 @media (max-width: 30rem) {
-  /* The phone's first section: the belts' claims are in the parts panel, so the check keeps only its choices. */
+  /* The phone's first section: each belt keeps its claim, in the short form, on the same line as its name. */
   .first-check .lede-sm { display: none; }
-  .first-check fieldset.choices:first-of-type .choice small { display: none; }
-  .first { gap: 1rem; }
-  .first-check { padding: 0.75rem 1rem; }
-  .first-check .choice { padding: 0.2rem 0.6rem; margin-bottom: 0.25rem; }
+  .claim-long { display: none; }
+  .claim-short { display: inline; }
+  .first { gap: 0.75rem; }
+  .first-check { padding: 0.6rem 0.9rem; }
+  .first-check h2 { margin-bottom: 0.25rem; }
+  .first-check .choices { margin-bottom: 0.4rem; }
+  .first-check .choices legend { margin-bottom: 0.25rem; }
+  .first-check .choice { padding: 0.15rem 0.6rem; margin-bottom: 0.15rem; }
   .first-check .state { padding: 0.5rem 0.75rem; }
-  .first-check .live .result { margin-top: 0.6rem; }
-  .inventory li { padding: 0.35rem 0; }
+  .first-check .live .result { margin-top: 0.4rem; }
+  .inventory li { padding: 0.25rem 0; }
   .inventory li:first-child { padding-top: 0; }
-  .dkey { gap: 0.15rem; margin-top: 0.4rem; }
+  .dkey { gap: 0.1rem; margin-top: 0.3rem; }
   .lead-head { gap: 0.75rem; }
   .lead-head .numeral { font-size: 4rem; }
   .lead-head h1 { font-size: 1.75rem; }
-  .explainer { font-size: 1.0625rem; margin-top: 0.5rem; }
-  .drawing { margin-top: 0.75rem; padding: 0.4rem; }
+  .explainer { font-size: 1rem; line-height: 1.45; margin-top: 0.35rem; }
+  .drawing { margin-top: 0.5rem; padding: 0.25rem; }
 }
 
 /* Booklet sections */

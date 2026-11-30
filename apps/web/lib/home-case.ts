@@ -8,7 +8,7 @@ import type { CandidateView, CaseView } from "./case-view";
 import { CASE_TARGETS, cases, findDevice } from "./data";
 import type { OwnerContext } from "./owner-text";
 
-export type LiveCandidate = { id: string; name: string; claimLine: string; candidate: Candidate };
+export type LiveCandidate = { id: string; name: string; claimLine: string; shortClaim: string; candidate: Candidate };
 
 /** Everything here is plain JSON, so a server page can hand it to a client component. */
 export type LiveCheckInput = {
@@ -32,6 +32,15 @@ export function claimLine(claims: { models: string[]; partNumbers: string[] }): 
   if (claims.models.length > 0) bits.push(`model ${claims.models.slice(0, 3).join(", ")}${claims.models.length > 3 ? " and more" : ""}`);
   if (claims.partNumbers.length > 0) bits.push(`part ${claims.partNumbers.join(", ")}`);
   return bits.length > 0 ? `Claims ${bits.join("; ")}` : "Claims no model and no part number";
+}
+
+/** The claim in the fewest words, for a phone: "Listed for PL-225", "Part PEB1060", "No model or part number".
+ * A part number is the stronger claim, so it wins when a listing gives both. */
+export function shortClaim(claims: { models: string[]; partNumbers: string[] }): string {
+  if (claims.partNumbers.length > 0) return `Part ${claims.partNumbers.join(", ")}`;
+  const [model, ...rest] = claims.models;
+  if (model === undefined) return "No model or part number";
+  return `Listed for ${model}${rest.length > 0 ? ` +${rest.length}` : ""}`;
 }
 
 /** The claim in a short line for the parts panel: the first model, a count of the rest, the part numbers. */
@@ -96,7 +105,13 @@ export function heroCase(): HeroCase | undefined {
         claims: { models: cp.claims.models, partNumbers: cp.claims.part_numbers },
       };
       const claims = { models: cp.claims.models, partNumbers: cp.claims.part_numbers };
-      return { id: cp.id, name: candidateName(cp, view.partDescription), claimLine: claimLine(claims), candidate };
+      return {
+        id: cp.id,
+        name: candidateName(cp, view.partDescription),
+        claimLine: claimLine(claims),
+        shortClaim: shortClaim(claims),
+        candidate,
+      };
     }),
   };
   return { case: c, view, live };

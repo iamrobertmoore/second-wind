@@ -304,9 +304,9 @@ test.describe("the new step drawings", () => {
     await page.goto("/");
     const step = page.locator("[data-step='3']");
     await expect(step.locator(".dprint")).toHaveText(["1:1", "PEB1060"]);
-    await expect(step.locator(".dkey [data-badge='fits']")).toContainText("FITS");
-    await expect(step.locator(".dkey a.cite")).toHaveText("PEB1060, ARP1552 parts list, page 6");
-    await expect(step.locator(".dkey a.cite")).toHaveAttribute("href", /page=6/);
+    await expect(step.locator(".dcallout [data-badge='fits']")).toContainText("FITS");
+    await expect(step.locator(".dcallout a.cite")).toHaveText("PEB1060, ARP1552 parts list, page 6");
+    await expect(step.locator(".dcallout a.cite")).toHaveAttribute("href", /page=6/);
     await expect(step.locator("svg[role='img'] rect[data-ground]")).toHaveCount(1);
   });
 

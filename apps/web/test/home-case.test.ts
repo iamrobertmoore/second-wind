@@ -1,7 +1,7 @@
 import { decide, resolveVariant } from "@second-wind/rules";
 import { describe, expect, it } from "vitest";
 import { toRulesDevice } from "../lib/adapter";
-import { candidateName, claimLine, heroCase, inventoryClaim } from "../lib/home-case";
+import { candidateName, claimLine, heroCase, inventoryClaim, shortClaim } from "../lib/home-case";
 import { findRepairSteps, splitStep } from "../lib/spec-steps";
 
 describe("splitting a repair step", () => {
@@ -54,6 +54,23 @@ describe("the home page's hero case", () => {
     expect(claimLine({ models: [], partNumbers: [] })).toBe("Claims no model and no part number");
     expect(claimLine({ models: ["PL-225"], partNumbers: [] })).toBe("Claims model PL-225");
     expect(claimLine({ models: ["A", "B", "C", "D"], partNumbers: ["P1"] })).toBe("Claims model A, B, C and more; part P1");
+  });
+
+  it("says what each listing claims on a phone, in a few words", () => {
+    expect(shortClaim({ models: ["PL-225"], partNumbers: [] })).toBe("Listed for PL-225");
+    expect(shortClaim({ models: [], partNumbers: ["PEB1060"] })).toBe("Part PEB1060");
+    expect(shortClaim({ models: [], partNumbers: [] })).toBe("No model or part number");
+    expect(shortClaim({ models: ["A", "B", "C"], partNumbers: [] })).toBe("Listed for A +2");
+    expect(shortClaim({ models: ["A", "B", "C"], partNumbers: ["P1"] })).toBe("Part P1");
+  });
+
+  it("gives every belt in the live check a short claim, never blank", () => {
+    const hero = heroCase();
+    expect(hero?.live.candidates.map((c) => c.shortClaim)).toEqual([
+      "Listed for PL-225",
+      "Part PEB1060",
+      "No model or part number",
+    ]);
   });
 
   it("says what each listing claims in the parts panel, in one short line", () => {

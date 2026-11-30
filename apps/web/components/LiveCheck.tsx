@@ -86,7 +86,10 @@ export function LiveCheck({ input, typeCode }: { input: LiveCheckInput; typeCode
             />
             <span>
               {c.name}
-              <small>{c.claimLine}</small>
+              <small>
+                <span className="claim-long">{c.claimLine}</span>
+                <span className="claim-short">{c.shortClaim}</span>
+              </small>
             </span>
           </label>
         ))}

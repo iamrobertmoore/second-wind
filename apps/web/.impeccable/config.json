@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "sfmono-regular",
+        "createdAt": "2026-11-30T20:48:29.301Z",
+        "reason": "agent decision: monospace stack applies to code elements only; DESIGN.md line 179 documents it as the code font"
+      }
+    ]
+  }
+}
