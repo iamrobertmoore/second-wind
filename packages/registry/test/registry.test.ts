@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { RegistryError, rulesView, validateDevice } from "../src/index.js";
+import { RegistryError, rulesView, validateCase, validateDevice } from "../src/index.js";
 import { loadCases, loadDevices } from "../src/load.js";
 
 const devices = loadDevices();
@@ -119,6 +119,71 @@ describe("the rules engine never sees an UNVERIFIED fact", () => {
         expect(Number.isInteger(f.citation.page)).toBe(true);
       }
     }
+  });
+});
+
+describe("part kinds and today's facts", () => {
+  it("marks the belt mechanical, and the motor assembly and the AC power cord electrical", () => {
+    const parts = devices.get("pioneer-pl-225")!.parts;
+    const kind = (n: string) => parts.find((p) => p.partNumber === n)!.kind;
+    expect(kind("PEB1060")).toBe("mechanical");
+    expect(kind("PYY1047")).toBe("electrical");
+    expect(kind("PDG1012")).toBe("electrical");
+  });
+
+  it("rejects a part with no kind, or a kind that is not electrical or mechanical", () => {
+    const d = pl225();
+    delete (d.parts as Record<string, unknown>[])[0]!.kind;
+    expect(() => validateDevice(d)).toThrow(/\/parts\/0/);
+    (d.parts as Record<string, unknown>[])[0]!.kind = "magnetic";
+    expect(() => validateDevice(d)).toThrow(/\/parts\/0\/kind/);
+  });
+
+  it("records the motor as running, and keeps the earlier observations", () => {
+    const observed = cases.get("case-pioneer-pl-225-unit-1")!.observed;
+    expect(observed.motor).toBe(
+      "runs: the motor pulley turns when the tonearm is moved inward (owner's video, 30 Nov 2026)",
+    );
+    expect(Object.keys(observed)).toEqual([
+      "symptom",
+      "belt",
+      "manual_troubleshooting",
+      "start_procedure",
+      "motor",
+      "cartridge",
+    ]);
+  });
+
+  it("records belt A as ordered on 2026-11-30, arriving 2026-12-01 to 2026-12-02", () => {
+    const belts = cases.get("case-pioneer-pl-225-unit-1")!.candidate_parts;
+    const a = belts.find((b) => b.id === "belt-A")!;
+    expect(a.status).toBe("ordered");
+    expect(a.status_date).toBe("2026-11-30");
+    expect(a.expected_delivery).toEqual({ from: "2026-12-01", to: "2026-12-02" });
+    expect(belts.filter((b) => b.status !== undefined).map((b) => b.id)).toEqual(["belt-A"]);
+  });
+
+  it("marks belts A, B and C mechanical, and keeps their claims", () => {
+    const belts = cases.get("case-pioneer-pl-225-unit-1")!.candidate_parts;
+    expect(belts.map((b) => [b.id, b.kind])).toEqual([
+      ["belt-A", "mechanical"],
+      ["belt-B", "mechanical"],
+      ["belt-C", "mechanical"],
+    ]);
+    expect(belts[0]!.claims).toEqual({ models: ["PL-225"], part_numbers: [] });
+    expect(belts[1]!.claims.part_numbers).toEqual(["PEB1060"]);
+  });
+
+  it("rejects a candidate with no kind, and a status with no date", () => {
+    const base = structuredClone(cases.get("case-pioneer-pl-225-unit-1")!) as unknown as {
+      candidate_parts: Record<string, unknown>[];
+    };
+    const noKind = structuredClone(base);
+    delete noKind.candidate_parts[2]!.kind;
+    expect(() => validateCase(noKind)).toThrow(/candidate_parts\/2/);
+    const noDate = structuredClone(base);
+    delete noDate.candidate_parts[0]!.status_date;
+    expect(() => validateCase(noDate)).toThrow(/candidate_parts\/0/);
   });
 });
 

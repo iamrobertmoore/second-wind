@@ -2,9 +2,27 @@ import { contains, formatRange, isValidRange } from "../range.js";
 import type { Check, FitContext } from "../types.js";
 import { requireEvidence } from "../evidence.js";
 
-/** The part's rated range must contain the supply range of the exact variant. */
+/**
+ * The manual's part decides the kind. A listing's label counts only when there
+ * is no manual part, so a seller cannot remove the voltage check from a mains part.
+ */
+function isMechanical(ctx: FitContext): boolean {
+  const manualKind = ctx.part?.kind;
+  return manualKind === "mechanical" || (manualKind === undefined && ctx.candidate.kind === "mechanical");
+}
+
+/** For an electrical part, the rated range must contain the supply range of the exact variant. */
 export function voltage(ctx: FitContext): Check {
   const { variant, candidate } = ctx;
+
+  if (isMechanical(ctx)) {
+    return {
+      rule: "voltage",
+      result: "skipped",
+      summary: "mechanical part: no electrical rating",
+      citations: [],
+    };
+  }
   const known = variant.status === "confirmed" || variant.status === "inferred";
 
   if (!known || variant.variant === undefined) {

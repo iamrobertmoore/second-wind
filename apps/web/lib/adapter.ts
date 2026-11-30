@@ -39,6 +39,7 @@ export function toRulesPart(p: RegistryPart): Part {
     partNumber: p.partNumber,
     description: p.description,
     safetyCritical: p.safetyCritical,
+    kind: p.kind,
     citation: citation(p.citation as RegistryCitation),
   };
 }

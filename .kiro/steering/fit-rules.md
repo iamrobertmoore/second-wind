@@ -13,7 +13,7 @@ A part fits a device only when every applicable rule passes. The verdict has thr
 A check that does not apply (the manual gives no data for it) is `skipped`, shown to the user, and ignored in the combination. Skipped is not unknown, and unknown is not fits.
 
 ## Rules
-- **voltage**: the part's rated range must contain the device's supply range for its exact variant (from the plate and the manual's variant table). Different range: `does_not_fit`. Either range missing: `unknown`.
+- **voltage**: applies to electrical parts only. The part's rated range must contain the device's supply range for its exact variant (from the plate and the manual's variant table). Different range: `does_not_fit`. Either range missing: `unknown`. A mechanical part (a belt, for example) has no electrical rating: the check is `skipped` with the reason "mechanical part: no electrical rating". The manual's parts list decides the kind. A listing's own label counts only when the manual lists no part, so it can never remove the check from an electrical part.
 - **identity**: the part claims the part number the manual lists (compare after normalising case, spaces and hyphens) OR claims the device's exact model, or a model the manual itself names as sharing the part (the PL-225 manual refers to the PL-223 manual ARP1552). It claims either: `fits`, and the card says which claim matched. It claims neither: `does_not_fit`. A listing's claim is the seller's statement, not a measurement: the evidence card says so.
 - **connector**: connector type and pin count are equal, when the manual gives them.
 - **dimension**: within the stated tolerance, only when the manual gives the dimension. Never invent a dimension.

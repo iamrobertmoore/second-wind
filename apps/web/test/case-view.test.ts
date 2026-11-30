@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCaseView } from "../lib/case-view";
+import { buildCaseView, longDate } from "../lib/case-view";
 import { plateEvidence, toRulesDevice } from "../lib/adapter";
 import { CASE_TARGETS, cases, findDevice } from "../lib/data";
 
@@ -33,13 +33,43 @@ describe("the PL-225 evidence card data", () => {
     expect(generic?.canOrder).toBe(false);
   });
 
-  it("shows unknown, not fits, for listings that give no voltage", () => {
+  it("fits belts A and B with the voltage check skipped and its reason, so both can be ordered", () => {
     for (const id of ["belt-A", "belt-B"]) {
       const candidate = view.candidates.find((x) => x.id === id);
-      expect(candidate?.verdict.verdict, id).toBe("unknown");
-      expect(candidate?.verdict.checks.find((k) => k.rule === "voltage")?.result).toBe("unknown");
-      expect(candidate?.canOrder, id).toBe(false);
+      expect(candidate?.verdict.verdict, id).toBe("fits");
+      const voltage = candidate?.verdict.checks.find((k) => k.rule === "voltage");
+      expect(voltage?.result, id).toBe("skipped");
+      expect(voltage?.summary, id).toBe("mechanical part: no electrical rating");
+      expect(candidate?.canOrder, id).toBe(true);
     }
+  });
+
+  it("shows the motor as running and keeps the other observations", () => {
+    expect(view.motor).toBe("running");
+    expect(view.observations.find((o) => o.key === "motor")?.text).toContain("the motor pulley turns");
+    expect(view.observations.map((o) => o.key)).toEqual([
+      "symptom",
+      "belt",
+      "manual_troubleshooting",
+      "start_procedure",
+      "motor",
+      "cartridge",
+    ]);
+  });
+
+  it("shows only belt A as ordered, with its dates", () => {
+    const orders = view.candidates.map((x) => [x.id, x.order]);
+    expect(orders).toEqual([
+      ["belt-A", { status: "ordered", on: "2026-11-30", expected: { from: "2026-12-01", to: "2026-12-02" } }],
+      ["belt-B", undefined],
+      ["belt-C", undefined],
+    ]);
+  });
+
+  it("writes dates in words without a time zone", () => {
+    expect(longDate("2026-11-30")).toBe("30 November 2026");
+    expect(longDate("2026-12-01")).toBe("1 December 2026");
+    expect(longDate("not a date")).toBe("not a date");
   });
 
   it("has no outcome until the case file holds one", () => {

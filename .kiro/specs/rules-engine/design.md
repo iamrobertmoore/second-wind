@@ -103,7 +103,7 @@ decide(ctx): Verdict            // runs the five rules, gates, combines
 
 `combine` sees only the results, so shuffling cannot change it. `decide` runs the rules in a fixed order for display only.
 
-Voltage is never `skipped`, so a verdict always contains a voltage check. When the variant is unknown, that check is unknown, so the verdict cannot be fits. `decide` also forces the outcome to `unknown` if the combination says `fits` while the variant is unknown, as a second guard.
+Voltage is never `skipped` for an electrical part, so a verdict about an electrical part always contains a voltage check. (The `fit-gaps` spec makes it `skipped` for mechanical parts, with the reason "mechanical part: no electrical rating".) When the variant is unknown, that check is unknown, so the verdict cannot be fits. `decide` also forces the outcome to `unknown` if the combination says `fits` while the variant is unknown, as a second guard.
 
 ## Decisions
 

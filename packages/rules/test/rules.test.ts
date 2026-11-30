@@ -5,8 +5,10 @@ import {
   beltA,
   beltB,
   beltC,
+  pdg1012,
   peb1060,
   pl225,
+  pyy1047,
   realPlate,
   sonyPsLx45p,
 } from "./fixtures.js";
@@ -22,30 +24,59 @@ const ctx = (
 ): FitContext => ({ device: pl225, variant, part, candidate });
 
 describe("voltage rule", () => {
+  // The motor is an electrical part, so these keep the original voltage behaviour.
+  const motor = (candidate: Candidate, variant = wb) => ctx(candidate, pyy1047, variant);
+
   it("fits when the listing covers 220 to 240 V", () => {
-    const result = voltage(ctx({ claims: { ratedVolts: { min: 220, max: 240 } } }));
+    const result = voltage(motor({ claims: { ratedVolts: { min: 220, max: 240 } } }));
     expect(result.result).toBe("fits");
     expect(result.citations[0]?.manual).toBe("ARP1722");
   });
 
   it("does not fit a 120 V part on type WB", () => {
-    expect(voltage(ctx({ claims: { ratedVolts: { min: 120, max: 120 } } })).result).toBe("does_not_fit");
+    expect(voltage(motor({ claims: { ratedVolts: { min: 120, max: 120 } } })).result).toBe("does_not_fit");
   });
 
   it("is unknown when the listing gives no rating", () => {
-    expect(voltage(ctx(beltA)).result).toBe("unknown");
+    expect(voltage(motor(beltA)).result).toBe("unknown");
   });
 
   it("is unknown before the plate has been read, and asks for a photograph", () => {
-    const result = voltage(ctx({ claims: { ratedVolts: { min: 220, max: 240 } } }, peb1060, unread));
+    const result = voltage(motor({ claims: { ratedVolts: { min: 220, max: 240 } } }, unread));
     expect(result.result).toBe("unknown");
     expect(result.summary).toContain("Photograph the rating plate");
   });
 
   it("says inferred from the plate, not printed, for an inferred variant", () => {
-    const result = voltage(ctx({ claims: { ratedVolts: { min: 220, max: 240 } } }, peb1060, inferred));
+    const result = voltage(motor({ claims: { ratedVolts: { min: 220, max: 240 } } }, inferred));
     expect(result.summary).toContain("inferred from the plate");
     expect(result.summary).not.toContain("printed");
+  });
+
+  it("treats a part with no kind as electrical", () => {
+    const unlabelled: Part = { ...pyy1047 };
+    delete unlabelled.kind;
+    expect(voltage(ctx(beltA, unlabelled)).result).toBe("unknown");
+  });
+
+  it("is skipped for the mechanical belt, with its reason", () => {
+    const result = voltage(ctx(beltA));
+    expect(result.result).toBe("skipped");
+    expect(result.summary).toBe("mechanical part: no electrical rating");
+  });
+
+  it("is skipped for a mechanical belt even before the plate is read", () => {
+    expect(voltage(ctx(beltA, peb1060, unread)).result).toBe("skipped");
+  });
+
+  it("uses the listing's mechanical label only when the manual lists no part", () => {
+    const mechanical: Candidate = { kind: "mechanical", claims: {} };
+    expect(voltage({ device: pl225, variant: wb, candidate: mechanical }).result).toBe("skipped");
+  });
+
+  it("does not let a listing label the mains cord mechanical", () => {
+    const cord = voltage(ctx({ kind: "mechanical", claims: {} }, pdg1012));
+    expect(cord.result).toBe("unknown");
   });
 });
 

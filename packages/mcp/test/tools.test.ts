@@ -31,7 +31,9 @@ describe("the server", () => {
       required?: string[];
       properties: Record<string, { type?: string; description?: string }>;
     };
-    expect(schema.required).toEqual(["make", "model", "type_code", "candidate"]);
+    expect(schema.required).toEqual(["make", "model", "candidate"]);
+    expect(schema.properties["type_code"]).toMatchObject({ type: "string" });
+    expect(schema.properties["plate"]?.type).toBe("object");
     expect(schema.properties["make"]).toMatchObject({ type: "string" });
     expect(schema.properties["make"]?.description).toContain("Pioneer");
     expect(schema.properties["candidate"]?.type).toBe("object");
@@ -148,8 +150,32 @@ describe("check_fit", () => {
     expect(r.data["part"]).toEqual({ part_number: "PEB1060", description: "Belt", safety_critical: false });
   });
 
-  it("is unknown, not fits, when the listing gives no voltage", async () => {
+  it("fits belt A with no voltage claim: the belt is mechanical, so voltage is skipped with its reason", async () => {
     const r = await s.call("check_fit", { ...PL225, type_code: "WB", candidate: { part: "belt", models: ["PL-225"] } });
+    expect(r.data["verdict"].verdict).toBe("fits");
+    const voltage = r.data["verdict"].checks.find((c: { rule: string }) => c.rule === "voltage");
+    expect(voltage.result).toBe("skipped");
+    expect(voltage.summary).toBe("mechanical part: no electrical rating");
+  });
+
+  it("is unknown, not fits, when an electrical part's listing gives no voltage", async () => {
+    const r = await s.call("check_fit", {
+      ...PL225,
+      type_code: "WB",
+      candidate: { part: "PYY1047", part_numbers: ["PYY1047"] },
+    });
+    expect(r.data["verdict"].verdict).toBe("unknown");
+    expect(r.data["part"].part_number).toBe("PYY1047");
+  });
+
+  it("keeps the voltage check on the mains cord even when the listing calls it mechanical", async () => {
+    const r = await s.call("check_fit", {
+      ...PL225,
+      type_code: "WB",
+      candidate: { part: "PDG1012", kind: "mechanical", part_numbers: ["PDG1012"] },
+    });
+    const voltage = r.data["verdict"].checks.find((c: { rule: string }) => c.rule === "voltage");
+    expect(voltage.result).toBe("unknown");
     expect(r.data["verdict"].verdict).toBe("unknown");
   });
 
@@ -289,6 +315,23 @@ describe("input errors", () => {
     const r = await s.call("check_fit", { ...PL225, type_code: 5, candidate: {} });
     expect(r.isError).toBe(true);
     expect(r.text).toContain("Give the type letters printed on the rating plate");
+    plain(r.text);
+  });
+
+  it("asks for the type letters or the plate when neither is given", async () => {
+    for (const tool of ["check_fit", "lookup_variant"]) {
+      const r = await s.call(tool, { ...PL225, candidate: { part: "belt" } });
+      expect(r.isError, tool).toBe(true);
+      expect(r.text, tool).toContain("type_code");
+      expect(r.text, tool).toContain("plate");
+      plain(r.text);
+    }
+  });
+
+  it("explains a plate range that is the wrong way round", async () => {
+    const r = await s.call("lookup_variant", { ...PL225, plate: { supply_volts: { min: 240, max: 220 } } });
+    expect(r.isError).toBe(true);
+    expect(r.text).toContain("wrong way round");
     plain(r.text);
   });
 

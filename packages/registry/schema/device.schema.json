@@ -93,11 +93,15 @@
     "part": {
       "allOf": [{ "$ref": "#/$defs/fact" }],
       "type": "object",
-      "required": ["partNumber", "description", "safetyCritical"],
+      "required": ["partNumber", "description", "safetyCritical", "kind"],
       "properties": {
         "partNumber": { "type": "string", "minLength": 1 },
         "description": { "type": "string", "minLength": 1 },
-        "safetyCritical": { "type": "boolean" }
+        "safetyCritical": { "type": "boolean" },
+        "kind": {
+          "enum": ["electrical", "mechanical"],
+          "description": "Electrical parts have a voltage rating the rules check. Mechanical parts, such as a belt, have none."
+        }
       }
     },
     "supplySource": {

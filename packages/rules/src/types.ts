@@ -22,6 +22,9 @@ export type Result = "fits" | "does_not_fit" | "unknown" | "skipped";
 /** The combined answer. There is no `skipped` here. */
 export type Outcome = "fits" | "does_not_fit" | "unknown";
 
+/** Electrical parts have a voltage rating. Mechanical parts, such as a rubber belt, have none. */
+export type PartKind = "electrical" | "mechanical";
+
 export type Connector = { type: string; pins?: number };
 
 /** A dimension the manual states, with its tolerance. */
@@ -57,6 +60,8 @@ export type Part = {
   connector?: Connector;
   dimensions?: Dimension[];
   safetyCritical?: boolean;
+  /** From the manual's parts list. A missing kind means electrical. */
+  kind?: PartKind;
 };
 
 export type Device = {
@@ -71,6 +76,8 @@ export type Device = {
 
 /** A part offered for sale. Every claim is the seller's statement, not a measurement. */
 export type Candidate = {
+  /** The seller's label. It only counts when there is no manual part to ask. A missing kind means electrical. */
+  kind?: PartKind;
   claims: {
     models?: string[];
     partNumbers?: string[];

@@ -70,6 +70,34 @@ export const peb1060: Part = {
   partNumber: "PEB1060",
   description: "Belt",
   citation: beltCitation,
+  kind: "mechanical",
+};
+
+/** ARP1552 section 3.1 Exterior parts list, item 44, on ManualsLib page 6. */
+export const pyy1047: Part = {
+  partNumber: "PYY1047",
+  description: "Motor assembly",
+  citation: {
+    manual: "ARP1552",
+    page: "6",
+    url: `${PL225_UPLOAD}?page=6`,
+    quote: "44 PYY1047 Motor assembly",
+  },
+  kind: "electrical",
+};
+
+/** Same page, item 45, marked with the warning triangle. */
+export const pdg1012: Part = {
+  partNumber: "PDG1012",
+  description: "AC power cord",
+  citation: {
+    manual: "ARP1552",
+    page: "6",
+    url: `${PL225_UPLOAD}?page=6`,
+    quote: "45 PDG1012 AC power cord",
+  },
+  safetyCritical: true,
+  kind: "electrical",
 };
 
 /** The real plate: 220-240V~ and BEAB Approved, no type letters. */

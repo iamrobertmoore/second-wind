@@ -65,6 +65,7 @@ function toParts(view: RulesDevice): Part[] {
     description: p.description,
     citation: toCitation(p.citation),
     safetyCritical: p.safetyCritical,
+    kind: p.kind,
   }));
 }
 

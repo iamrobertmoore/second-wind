@@ -1,9 +1,18 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { decide, resolveVariant } from "@second-wind/rules";
+import { decide } from "@second-wind/rules";
 import type { Candidate, Part } from "@second-wind/rules";
 import { Catalogue } from "../catalogue.js";
+import { resolveFor } from "../plate.js";
 import { deviceNotInRegistry, fail, ok } from "../result.js";
-import { candidateSchema, defineInput, makeField, modelField, typeCodeField } from "../schemas.js";
+import {
+  NEED_TYPE_OR_PLATE,
+  candidateSchema,
+  defineInput,
+  makeField,
+  modelField,
+  plateField,
+  typeCodeField,
+} from "../schemas.js";
 import type { CandidateInput } from "../schemas.js";
 import { SAFETY_CRITICAL_NOTE } from "./list-parts.js";
 
@@ -11,6 +20,7 @@ const input = defineInput({
   make: makeField,
   model: modelField,
   type_code: typeCodeField,
+  plate: plateField,
   candidate: candidateSchema,
 });
 
@@ -31,7 +41,7 @@ function toCandidate(input: CandidateInput): Candidate {
         : { type: input.connector.type, pins: input.connector.pins };
   }
   if (input.dimensions !== undefined) claims.dimensions = input.dimensions;
-  return { claims };
+  return input.kind === undefined ? { claims } : { kind: input.kind, claims };
 }
 
 export function registerCheckFit(server: McpServer, catalogue: Catalogue): void {
@@ -40,14 +50,15 @@ export function registerCheckFit(server: McpServer, catalogue: Catalogue): void 
     {
       title: "Check whether a part fits",
       description:
-        "Checks a candidate part against the exact variant of a device by explicit rules, and returns the rules engine's verdict (fits, does_not_fit or unknown) with every check and its manual citation. Only a verdict of fits means the part is proven to fit. Say which part it replaces in candidate.part.",
+        "Checks a candidate part against the exact variant of a device by explicit rules, and returns the rules engine's verdict (fits, does_not_fit or unknown) with every check and its manual citation. Only a verdict of fits means the part is proven to fit. Say which part it replaces in candidate.part. Give type_code when the plate prints the type letters. Otherwise give plate (printed supply range, frequency, approval marks with their markets): the rules engine infers the variant by elimination and the answer lists every step. Voltage is checked for electrical parts only: a mechanical part such as a belt has its voltage check skipped.",
       inputSchema: input.advert,
       annotations: { readOnlyHint: true },
     },
     (args) => {
       const parsed = input.parse(args);
       if (!parsed.ok) return fail(parsed.message);
-      const { make, model, type_code, candidate } = parsed.value;
+      const { make, model, type_code, plate, candidate } = parsed.value;
+      if (type_code === undefined && plate === undefined) return fail(NEED_TYPE_OR_PLATE);
       const entry = catalogue.find(make, model);
       if (entry === undefined) return deviceNotInRegistry(make, model, catalogue.knownDevices());
 
@@ -71,7 +82,8 @@ export function registerCheckFit(server: McpServer, catalogue: Catalogue): void 
         part = matches[0];
       }
 
-      const variant = resolveVariant(entry.device, { printedTypeCode: type_code });
+      const resolved = resolveFor(entry, type_code, plate);
+      const variant = resolved.resolution;
       const verdict = decide({
         device: entry.device,
         variant,
@@ -79,14 +91,19 @@ export function registerCheckFit(server: McpServer, catalogue: Catalogue): void 
         candidate: toCandidate(candidate),
       });
 
-      const notes: string[] = [];
+      const notes: string[] = [...resolved.notes];
       if (verdict.requiresTechnician) notes.push(SAFETY_CRITICAL_NOTE);
       const data: Record<string, unknown> = {
         status: "checked",
         device: { make: entry.make, model: entry.model },
         verdict,
+        variant_status: variant.status,
         notes,
       };
+      if (resolved.plateRead !== undefined) {
+        data["plate_read"] = resolved.plateRead;
+        data["types_left"] = resolved.typesLeft;
+      }
       if (part !== undefined) {
         data["part"] = {
           part_number: part.partNumber,
@@ -94,7 +111,7 @@ export function registerCheckFit(server: McpServer, catalogue: Catalogue): void 
           safety_critical: part.safetyCritical === true,
         };
       }
-      if (variant.status === "unknown") {
+      if (variant.status === "unknown" && type_code !== undefined) {
         const known = entry.device.variants.map((v) => v.typeCode);
         data["known_types"] = known;
         notes.push(

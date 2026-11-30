@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CitationLine, VerdictPanel } from "../../../components/Evidence";
 import { Photo } from "../../../components/Photo";
-import { buildCaseView } from "../../../lib/case-view";
+import { buildCaseView, longDate } from "../../../lib/case-view";
 import { CASE_PHOTOS, CASE_TARGETS, cases, findCase, findDevice } from "../../../lib/data";
 import { findRepairSteps } from "../../../lib/spec-steps";
 
@@ -18,6 +18,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 }
 
 const label = (key: string): string => key.replace(/_/g, " ");
+
+const ORDER_LABEL: Record<string, string> = { ordered: "Ordered", delivered: "Delivered", fitted: "Fitted" };
 
 export default async function RepairPage({ params }: { params: Promise<Params> }) {
   const c = findCase((await params).case);
@@ -54,6 +56,30 @@ export default async function RepairPage({ params }: { params: Promise<Params> }
           ))}
         </dl>
         {c.plate.read_on ? <p className="muted">Plate read on {c.plate.read_on}.</p> : null}
+      </section>
+
+      <section aria-labelledby="seen-title">
+        <h2 id="seen-title">What was seen</h2>
+        <p data-motor={view.motor}>
+          Motor: <strong>{view.motor === "running" ? "Running" : "Not yet tested"}</strong>
+        </p>
+        <dl data-observed>
+          {view.observations.map((o) => (
+            <div key={o.key} data-observed-key={o.key}>
+              <dt>{label(o.key)}</dt>
+              <dd>
+                {o.citation ? (
+                  <>
+                    <a href={o.citation.url}>{o.text}</a>
+                    <q>{o.citation.quote}</q>
+                  </>
+                ) : (
+                  o.text
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section aria-labelledby="variant-title">
@@ -123,6 +149,14 @@ export default async function RepairPage({ params }: { params: Promise<Params> }
               number: {cand.claims.partNumbers.length > 0 ? cand.claims.partNumbers.join(", ") : "none"}.
               {cand.priceGbp !== undefined ? ` Price £${cand.priceGbp.toFixed(2)}.` : ""}
             </p>
+            {cand.order ? (
+              <p className="order" data-order={cand.order.status}>
+                <strong>{ORDER_LABEL[cand.order.status] ?? cand.order.status}</strong> on {longDate(cand.order.on)}.
+                {cand.order.expected
+                  ? ` Expected ${longDate(cand.order.expected.from)} to ${longDate(cand.order.expected.to)}.`
+                  : ""}
+              </p>
+            ) : null}
             <VerdictPanel verdict={cand.verdict} canOrder={cand.canOrder} />
           </article>
         ))}

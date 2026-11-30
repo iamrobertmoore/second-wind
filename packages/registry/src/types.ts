@@ -37,10 +37,14 @@ export interface Variant extends Fact {
   destination: string;
 }
 
+/** Electrical parts have a voltage rating. Mechanical parts, such as a belt, have none. */
+export type PartKind = "electrical" | "mechanical";
+
 export interface Part extends Fact {
   partNumber: string;
   description: string;
   safetyCritical: boolean;
+  kind: PartKind;
 }
 
 export interface SupplySource extends Fact {
@@ -96,6 +100,12 @@ export interface InferenceStep {
 
 export interface CandidatePart {
   id: string;
+  /** The listing's own label. */
+  kind: PartKind;
+  /** Set once the owner has acted on the listing. */
+  status?: "ordered" | "delivered" | "fitted";
+  status_date?: string;
+  expected_delivery?: { from: string; to: string };
   listing: string;
   claims: { models: string[]; part_numbers: string[] };
   price_gbp?: number;

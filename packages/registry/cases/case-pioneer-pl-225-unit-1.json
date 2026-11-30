@@ -33,12 +33,12 @@
     "belt": "absent (photo IMG_5535: no belt on the motor pulley or platter rim)",
     "manual_troubleshooting": {"manual": "PL-225 operating instructions", "url": "https://www.manualslib.com/manual/1861664/Pioneer-Pl-225.html?page=7", "quote": "Platter does not rotate ... Platter belt is not on pulley ... Hook belt over pulley"},
     "start_procedure": {"manual": "PL-225 operating instructions", "url": "https://www.manualslib.com/manual/1861664/Pioneer-Pl-225.html?page=5", "quote": "BEGINNING PLAY 1. Set ARM-ELEVATION control to UP 2. Move tonearm so it [is] above desired track 3. Set ARM-ELEVATION control to DOWN", "note": "No power button on the deck; the before-video shows the speed slider being moved, not the tonearm"},
-    "motor": "UNKNOWN until Robert's arm-start test (30 Nov)",
+    "motor": "runs: the motor pulley turns when the tonearm is moved inward (owner's video, 30 Nov 2026)",
     "cartridge": "UNKNOWN; video frames suggest exposed headshell leads, possibly no cartridge. Irrelevant to the strobe-disc payoff."
   },
   "candidate_parts": [
-    {"id": "belt-A", "listing": "Seller listing titled 'Replacement Drive Belt Pioneer Record Player Turntable PL-225 PL225'", "claims": {"models": ["PL-225"], "part_numbers": []}, "price_gbp": 6.75, "postage": "Royal Mail Special Delivery 1pm, GBP 11.99"},
-    {"id": "belt-B", "listing": "Seller listing titled 'Pioneer Turntable Belt PEB1060, PLZ81, PLZ82 ...'", "claims": {"models": ["PL-Z81", "PL-Z82", "PL-Z83", "PL-Z91", "PL-Z92", "PL-Z93", "PL-Z94"], "part_numbers": ["PEB1060"]}, "price_gbp": 4.65},
-    {"id": "belt-C", "listing": "generic 195 mm turntable belt", "claims": {"models": [], "part_numbers": []}}
+    {"id": "belt-A", "kind": "mechanical", "status": "ordered", "status_date": "2026-11-30", "expected_delivery": {"from": "2026-12-01", "to": "2026-12-02"}, "listing": "Seller listing titled 'Replacement Drive Belt Pioneer Record Player Turntable PL-225 PL225'", "claims": {"models": ["PL-225"], "part_numbers": []}, "price_gbp": 6.75, "postage": "Royal Mail Special Delivery 1pm, GBP 11.99"},
+    {"id": "belt-B", "kind": "mechanical", "listing": "Seller listing titled 'Pioneer Turntable Belt PEB1060, PLZ81, PLZ82 ...'", "claims": {"models": ["PL-Z81", "PL-Z82", "PL-Z83", "PL-Z91", "PL-Z92", "PL-Z93", "PL-Z94"], "part_numbers": ["PEB1060"]}, "price_gbp": 4.65},
+    {"id": "belt-C", "kind": "mechanical", "listing": "generic 195 mm turntable belt", "claims": {"models": [], "part_numbers": []}}
   ]
 }

@@ -47,16 +47,67 @@ export const modelField = text("Say which model the device is", "PL-225", "Model
 export const typeCodeField = text(
   "Give the type letters printed on the rating plate",
   "WB",
-  "Type code printed on the rating plate, for example WB. If the plate prints none, use lookup_variant to see the types for the model.",
-);
+  "Type code printed on the rating plate, for example WB. If the plate prints none, leave this out and give plate instead.",
+).optional();
+
+const plateRange = (what: string, example: string) =>
+  z
+    .object(
+      {
+        min: number(`lowest ${what}`),
+        max: number(`highest ${what}`),
+      },
+      { error: `Give the ${what} as a lowest and a highest value, for example ${example}.` },
+    )
+    .refine((range) => range.min <= range.max, {
+      error: `The ${what} range is the wrong way round: the lowest must not be above the highest.`,
+    });
+
+/** What the rating plate prints when it prints no type letters. */
+export const plateField = z
+  .object(
+    {
+      supply_volts: plateRange("printed supply voltage", "220 and 240")
+        .optional()
+        .describe("The supply range printed on the plate, for example 220-240V gives min 220 and max 240."),
+      frequency_hz: plateRange("printed frequency", "50 and 60")
+        .optional()
+        .describe("The frequency printed on the plate, for example 50, 60Hz gives min 50 and max 60."),
+      approval_marks: z
+        .array(
+          z.object(
+            {
+              mark: z.string({ error: "Name each approval mark, for example BEAB." }),
+              market: z.string({ error: "Say which market each approval mark belongs to, for example United Kingdom." }),
+            },
+            { error: "Give each approval mark with its market, for example BEAB and United Kingdom." },
+          ),
+          { error: "The approval marks must be a list, each with its market." },
+        )
+        .optional()
+        .describe("Approval marks on the plate, each with the market it belongs to, for example BEAB and United Kingdom."),
+    },
+    { error: "Give the plate as the printed supply range, the frequency and the approval marks." },
+  )
+  .optional()
+  .describe(
+    "What the rating plate prints, for use when it prints no type letters. The rules engine works out the type by elimination.",
+  );
+
+/** The tools need one of the two. Used by both. */
+export const NEED_TYPE_OR_PLATE =
+  "Give the type letters printed on the rating plate (type_code), or what the plate prints (plate): the supply range, the frequency and any approval marks.";
 export const topicField = text(
   "Say what you want the manual page for",
   "variant table, parts list or belt fitting",
   "Topic to cite: variant table, parts list, supply source, or a part such as belt.",
 );
 
-const number = (what: string) =>
-  z.number({ error: `The ${what} must be a number.` }).refine(Number.isFinite, { error: `The ${what} must be a number.` });
+function number(what: string) {
+  return z
+    .number({ error: `The ${what} must be a number.` })
+    .refine(Number.isFinite, { error: `The ${what} must be a number.` });
+}
 
 const listOf = (what: string) => z.array(z.string({ error: `Each ${what} must be text.` }), { error: `The ${what}s must be a list of text.` });
 
@@ -80,6 +131,12 @@ export const candidateSchema = z
         .string({ error: "Say which part the listing is meant to replace, for example belt or PEB1060." })
         .optional()
         .describe("The part this listing is meant to replace: a part number or a description from list_parts, for example belt."),
+      kind: z
+        .enum(["electrical", "mechanical"], { error: "Say whether the listing is an electrical or a mechanical part." })
+        .optional()
+        .describe(
+          "The listing's own label: electrical or mechanical. The manual's parts list decides when it lists the part. Missing means electrical.",
+        ),
       models: listOf("model").optional().describe("Device models the listing says it suits."),
       part_numbers: listOf("part number").optional().describe("Part numbers the listing claims."),
       rated_volts: rangeSchema.optional().describe("Voltage range the listing rates the part for."),
@@ -116,3 +173,4 @@ export const candidateSchema = z
   .describe("What the listing claims. These are the seller's statements, not measurements.");
 
 export type CandidateInput = z.infer<typeof candidateSchema>;
+export type PlateInput = NonNullable<z.infer<typeof plateField>>;
