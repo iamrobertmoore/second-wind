@@ -17,9 +17,9 @@ export function PlatterDrawing() {
       drawing="platter"
       height={560}
       labels={[
-        { x: 410, y: 100, children: "New belt" },
-        { x: 716, y: 262, align: "end", children: "Motor pulley" },
-        { x: 40, y: 538, children: "Platter, turned upside down" },
+        { x: 440, y: 100, to: [388, 118], children: "New belt" },
+        { x: 680, y: 250, align: "end", to: [590, 346], children: "Motor pulley" },
+        { x: 680, y: 520, align: "end", to: [400, 474], children: "Platter, turned upside down" },
       ]}
     >
       <defs>
@@ -72,10 +72,6 @@ export function PlatterDrawing() {
         <ellipse cx="300" cy="120" rx="86" ry="43" strokeWidth="12" />
         <ellipse cx="300" cy="120" rx="86" ry="43" stroke={BRICK} strokeWidth="7" />
       </g>
-
-      {/* Label leaders */}
-      <path d="M400 112 L386 118" />
-      <path d="M660 284 L590 346" />
     </DrawingFrame>
   );
 }

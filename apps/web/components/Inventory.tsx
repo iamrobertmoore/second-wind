@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CaseView } from "../lib/case-view";
-import { candidateName, citationLabel, claimLine, identityCitation } from "../lib/home-case";
+import { candidateName, citationLabel, identityCitation, inventoryClaim } from "../lib/home-case";
 import { Badge } from "./Evidence";
 import { BeltGlyph } from "./Marks";
 
@@ -28,7 +28,7 @@ export function Inventory({
               <span className="part-text">
                 <span className="part-name">{candidateName(cand, view.partDescription)}</span>
                 <span className="sr-only">: </span>
-                <span className="part-claim"> {claimLine(cand.claims)}</span>
+                <span className="part-claim">{inventoryClaim(cand.claims)}</span>
               </span>
               <span className="part-verdict">
                 <Badge result={cand.verdict.verdict} />

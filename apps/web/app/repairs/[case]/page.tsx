@@ -8,7 +8,7 @@ import { Photo } from "../../../components/Photo";
 import { StepPanels } from "../../../components/StepPanels";
 import { buildCaseView, longDate } from "../../../lib/case-view";
 import { CASE_PHOTOS, CASE_TARGETS, cases, findCase, findDevice } from "../../../lib/data";
-import { candidateName, newPartView } from "../../../lib/home-case";
+import { candidateName, newPartView, ownerContext } from "../../../lib/home-case";
 import { findRepairSteps } from "../../../lib/spec-steps";
 
 type Params = { case: string };
@@ -129,7 +129,9 @@ export default async function RepairPage({ params }: { params: Promise<Params> }
                   Type {variant.variant.typeCode} <span className="muted">({variant.variant.markets.join(", ")})</span>
                 </p>
                 <p>
-                  {variant.status === "confirmed" ? "Printed on the plate." : "Inferred from the plate."}
+                  {variant.status === "confirmed"
+                    ? "Printed on the plate."
+                    : `The variant worked out from your plate (type ${variant.variant.typeCode}).`}
                   {printed ? "" : " The plate does not print the type letters."}
                 </p>
                 <p>Where the manual lists this type:</p>
@@ -236,9 +238,14 @@ export default async function RepairPage({ params }: { params: Promise<Params> }
         {repair && repair.steps.length > 0 ? (
           <>
             <p className="chapter-intro">
-              {done} of {repair.steps.length} steps done. From the spec <code>{repair.spec}</code>.
+              {done} of {repair.steps.length} steps done. Written as a Kiro spec you can follow.
             </p>
-            <StepPanels steps={repair.steps} {...(newPart ? { part: newPart } : {})} idPrefix="card" />
+            <StepPanels
+              steps={repair.steps}
+              {...(newPart ? { part: newPart } : {})}
+              owner={ownerContext(view)}
+              idPrefix="card"
+            />
           </>
         ) : (
           <p>The repair spec has not been written yet, so there are no steps to show.</p>

@@ -68,33 +68,26 @@ test.describe("the home page", () => {
     await expect(live.locator(".missing")).toContainText("Photograph the rating plate");
   });
 
-  test("shows the repair as eleven numbered panels with no ghost tabs", async ({ page }) => {
+  test("shows the repair as twelve numbered panels with no ghost tabs", async ({ page }) => {
     await page.goto("/");
     const steps = page.locator("[data-steps] > li");
-    await expect(steps).toHaveCount(11);
+    await expect(steps).toHaveCount(12);
     await expect(steps.first()).toContainText("Unplug the device from the mains");
     await expect(page.locator(".step-ghost")).toHaveCount(0);
     await expect(page.locator("[data-step='1']")).toContainText("Unplug from the mains");
   });
 
-  test("gives every step that is not a pure check one drawing, with a title", async ({ page }) => {
+  test("gives every step one drawing, with a title, and leaves no text-only panel", async ({ page }) => {
     await page.goto("/");
     const steps = page.locator("[data-steps] > li");
     const total = await steps.count();
-    let drawn = 0;
+    expect(total).toBe(12);
     for (let i = 0; i < total; i++) {
-      const step = steps.nth(i);
-      const pure = (await step.getAttribute("data-pure-check")) === "yes";
-      const drawing = step.locator("svg[role='img']");
-      if (pure) {
-        await expect(drawing, `step ${i + 1} is a pure check`).toHaveCount(0);
-      } else {
-        drawn += 1;
-        await expect(drawing, `step ${i + 1} has a drawing`).toHaveCount(1);
-        await expect(drawing.locator("title")).not.toHaveText("");
-      }
+      const drawing = steps.nth(i).locator("svg[role='img']");
+      await expect(drawing, `step ${i + 1} has a drawing`).toHaveCount(1);
+      await expect(drawing.locator("title")).not.toHaveText("");
+      await expect(drawing.locator("desc")).not.toHaveText("");
     }
-    expect(drawn).toBe(8);
     const pureMoves = await page.locator("[data-pure-check='yes']").evaluateAll((els) => els.map((e) => e.getAttribute("data-move")));
     expect(pureMoves).toEqual(["variant", "part", "dimensions"]);
   });
@@ -233,9 +226,9 @@ test.describe("the first viewport on a phone (390 by 844)", () => {
     expect(check && inv && check.y < inv.y).toBe(true);
     expect(check?.y ?? 9999).toBeLessThan(844);
 
-    const lead = await page.locator(".first-lead").boundingBox();
-    const visible = Math.min(844, (lead?.y ?? 0) + (lead?.height ?? 0)) - Math.max(0, lead?.y ?? 0);
-    expect(visible / (lead?.height ?? 1)).toBeGreaterThanOrEqual(0.5);
+    const first = await page.locator("section.first").boundingBox();
+    const visible = Math.min(844, (first?.y ?? 0) + (first?.height ?? 0)) - Math.max(0, first?.y ?? 0);
+    expect(visible / (first?.height ?? 1), "share of the first section in view").toBeGreaterThanOrEqual(0.5);
   });
 
   test("keeps every step drawing's labels at 14px or more", async ({ page }) => {
@@ -289,5 +282,127 @@ test.describe("motion", () => {
     await page.goto("/");
     const name = await page.locator(".belt-drop").evaluate((el) => getComputedStyle(el).animationName);
     expect(name).toBe("none");
+  });
+});
+
+test.describe("the new step drawings", () => {
+  test("draws the plate with the supply range, the model, and the two eliminations", async ({ page }) => {
+    await page.goto("/");
+    const step = page.locator("[data-step='2']");
+    await expect(step.locator(".dprint")).toHaveText(["220-240V~", "BEAB", "PL-225"]);
+    const keys = step.locator(".dkey li");
+    await expect(keys).toHaveCount(3);
+    await expect(keys.nth(0)).toContainText("RD");
+    await expect(keys.nth(0)).toContainText("single supply range");
+    await expect(keys.nth(1)).toContainText("WEM");
+    await expect(keys.nth(1)).toContainText("BEAB mark");
+    await expect(keys.nth(2)).toContainText("WB");
+    await expect(step.locator("svg[role='img'] desc")).toContainText("Type RD has a red X");
+  });
+
+  test("shows the belt 1:1 in a call-out with FITS and the manual page", async ({ page }) => {
+    await page.goto("/");
+    const step = page.locator("[data-step='3']");
+    await expect(step.locator(".dprint")).toHaveText(["1:1", "PEB1060"]);
+    await expect(step.locator(".dkey [data-badge='fits']")).toContainText("FITS");
+    await expect(step.locator(".dkey a.cite")).toHaveText("PEB1060, ARP1552 parts list, page 6");
+    await expect(step.locator(".dkey a.cite")).toHaveAttribute("href", /page=6/);
+    await expect(step.locator("svg[role='img'] rect[data-ground]")).toHaveCount(1);
+  });
+
+  test("shows the belt with a dashed size outline and the yellow question mark", async ({ page }) => {
+    await page.goto("/");
+    const svg = page.locator("[data-step='4'] svg[role='img']");
+    await expect(svg.locator("ellipse[stroke-dasharray]")).toHaveCount(1);
+    await expect(svg.locator("svg.mark rect")).toHaveAttribute("fill", /#ffcd00/i);
+    await expect(page.locator("[data-step='4'] .dkey")).toContainText("Size not in the manual");
+  });
+
+  test("draws the strobe disc check as its own panel, last", async ({ page }) => {
+    await page.goto("/");
+    const step = page.locator("[data-step='12']");
+    await expect(step).toHaveAttribute("data-move", "strobe");
+    await expect(step.locator("svg[role='img'] title")).toHaveText("Check the speed with the strobe disc");
+  });
+});
+
+test.describe("owner language", () => {
+  for (const path of ["/", "/repairs/pioneer-pl-225-unit-1"]) {
+    test(`shows no spec file name or internal id in the steps on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      const text = await page.locator("[data-steps-wrap]").innerText();
+      expect(text).not.toMatch(/\b(requirements|design|tasks)\.md\b/);
+      expect(text).not.toMatch(/\bbelt-[A-Z]\b/);
+      expect(text).not.toContain("repair-pioneer");
+      expect(text).toContain("the belt you ordered (listed as fitting the PL-225)");
+      expect(text).toContain("the variant worked out from your plate (type WB)");
+    });
+  }
+
+  test("says the variant was worked out from your plate on the evidence card", async ({ page }) => {
+    await page.goto("/repairs/pioneer-pl-225-unit-1");
+    await expect(page.locator("body")).toContainText("The variant worked out from your plate (type WB).");
+    await expect(page.locator("body")).not.toContainText("requirements.md");
+  });
+});
+
+test.describe("the inventory rows", () => {
+  for (const [w, h] of [
+    [390, 844],
+    [1440, 900],
+  ] as const) {
+    test(`have the same structure and height at ${w} wide`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto("/");
+      const rows = page.locator("[data-inventory] li");
+      await expect(rows).toHaveCount(3);
+      const shape = await rows.evaluateAll((els) =>
+        els.map((li) => ({
+          height: Math.round(li.getBoundingClientRect().height),
+          name: li.querySelectorAll(".part-name").length,
+          claim: li.querySelectorAll(".part-claim").length,
+          badge: li.querySelectorAll(".part-verdict [data-badge]").length,
+          cite: li.querySelectorAll(".part-verdict a[data-cite]").length,
+          claimLines: Math.round((li.querySelector(".part-claim") as HTMLElement).getBoundingClientRect().height / 14),
+          citeLines: Math.round((li.querySelector("a[data-cite]") as HTMLElement).getBoundingClientRect().height / 18),
+          apart:
+            (li.querySelector("[data-badge]") as HTMLElement).getBoundingClientRect().right <=
+              (li.querySelector("a[data-cite]") as HTMLElement).getBoundingClientRect().left + 1 ||
+            (li.querySelector("[data-badge]") as HTMLElement).getBoundingClientRect().bottom <=
+              (li.querySelector("a[data-cite]") as HTMLElement).getBoundingClientRect().top + 1,
+        })),
+      );
+      for (const r of shape) {
+        expect(r).toMatchObject({ name: 1, claim: 1, badge: 1, cite: 1, claimLines: 1 });
+        expect(r.apart, "the badge does not run into the citation").toBe(true);
+      }
+      // The first row has no top padding, so compare the other two, and the line counts of all three.
+      expect(new Set(shape.map((r) => r.citeLines)).size).toBe(1);
+      expect(Math.abs((shape[1]?.height ?? 0) - (shape[2]?.height ?? 99))).toBeLessThanOrEqual(2);
+    });
+  }
+});
+
+test.describe("the step grid on a desktop (1440 by 900)", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("sizes each card to its content and fills the last row", async ({ page }) => {
+    await page.goto("/");
+    const cards = await page.locator("[data-steps] > li").evaluateAll((els) =>
+      els.map((li) => {
+        const card = li.querySelector(".step-card") as HTMLElement;
+        const r = card.getBoundingClientRect();
+        const last = card.lastElementChild as HTMLElement;
+        return { top: Math.round(r.top), left: r.left, right: r.right, bottom: r.bottom, content: last.getBoundingClientRect().bottom };
+      }),
+    );
+    for (const c of cards) expect(c.bottom - c.content, "empty space at the foot of a card").toBeLessThan(40);
+    const rows = [...new Set(cards.map((c) => c.top))];
+    const perRow = rows.map((t) => cards.filter((c) => c.top === t));
+    expect(perRow.map((r) => r.length)).toEqual([3, 3, 3, 3]);
+    const grid = await page.locator("[data-steps]").boundingBox();
+    const lastRow = perRow[perRow.length - 1] ?? [];
+    const spanRight = Math.max(...lastRow.map((c) => c.right));
+    expect(spanRight).toBeGreaterThan((grid?.x ?? 0) + (grid?.width ?? 0) - 40);
   });
 });

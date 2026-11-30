@@ -86,9 +86,11 @@ describe("house rules in the web sources", () => {
     for (const s of sources) expect(s.text.includes("step-ghost"), s.file).toBe(false);
   });
 
-  it("keep drawing labels at 14px or more", () => {
-    const rule = /\.dlabel\s*{[^}]*font-size:\s*([\d.]+)rem/.exec(css);
-    expect(Number(rule?.[1]) * 16).toBeGreaterThanOrEqual(14);
+  it("keep drawing labels, pins and printed text at 14px or more", () => {
+    for (const cls of ["dlabel", "dpin", "dprint", "dkey-n"]) {
+      const rule = new RegExp(`\\.${cls}\\s*{[^}]*font-size:\\s*([\\d.]+)rem`).exec(css);
+      expect(Number(rule?.[1]) * 16, cls).toBeGreaterThanOrEqual(14);
+    }
   });
 
   it("ship none of the design brief's labels", () => {

@@ -2,8 +2,20 @@
 import type { Step, StepParts } from "./spec-steps";
 import { splitStep } from "./spec-steps";
 
-export type DrawingKey = "unplug" | "lift" | "turn" | "rim" | "loop" | "lower" | "release" | "plug";
-export type MoveKey = DrawingKey | "variant" | "part" | "dimensions" | "other";
+export type DrawingKey =
+  | "unplug"
+  | "variant"
+  | "part"
+  | "dimensions"
+  | "lift"
+  | "turn"
+  | "rim"
+  | "loop"
+  | "lower"
+  | "release"
+  | "plug"
+  | "strobe";
+export type MoveKey = DrawingKey | "other";
 
 export type StepLine = { n?: number; body: string; check?: string; done: boolean };
 
@@ -12,9 +24,9 @@ export type StepGroup = {
   n: number;
   move: MoveKey;
   title: string;
-  /** Set for every move that is not a pure check. */
+  /** Set for every move the grouping knows. Only an unknown line has no drawing. */
   drawing?: DrawingKey;
-  /** A step that only asks the owner to check something: the variant, the part, the dimensions. */
+  /** A step that asks the owner to check something, not to do something: the plate, the part, the size. */
   pureCheck: boolean;
   /** The new part in the drawing is the belt. */
   belt: boolean;
@@ -39,7 +51,8 @@ const TITLES: Record<MoveKey, string> = {
   loop: "Pull a loop through the hole",
   lower: "Lower the platter onto the spindle",
   release: "Release the belt onto the pulley",
-  plug: "Plug in and check the speed",
+  plug: "Put it back and plug in",
+  strobe: "Check the speed with the strobe disc",
   other: "Another step",
 };
 
@@ -63,7 +76,8 @@ export function classify(body: string): MoveKey {
   if (/^get the part\b/i.test(body)) return "part";
   if (/^dimensions?\b/i.test(body)) return "dimensions";
   if (/^lift the platter\b/i.test(body)) return "lift";
-  if (/^(put every|reassembly|try it|if anything)/i.test(body)) return "plug";
+  if (/^(put every|reassembly)/i.test(body)) return "plug";
+  if (/^(try it|if anything)/i.test(body)) return "strobe";
   return "other";
 }
 
@@ -95,7 +109,7 @@ export function groupSteps(steps: Step[]): StepGroups {
       done: step.done,
       lines: [line],
     };
-    if (!PURE_CHECKS.has(move) && move !== "other") group.drawing = move as DrawingKey;
+    if (move !== "other") group.drawing = move;
     groups.push(group);
   }
   return run === undefined ? { groups } : { groups, run };

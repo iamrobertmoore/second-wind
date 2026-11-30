@@ -1,7 +1,7 @@
 import { decide, resolveVariant } from "@second-wind/rules";
 import { describe, expect, it } from "vitest";
 import { toRulesDevice } from "../lib/adapter";
-import { candidateName, claimLine, heroCase } from "../lib/home-case";
+import { candidateName, claimLine, heroCase, inventoryClaim } from "../lib/home-case";
 import { findRepairSteps, splitStep } from "../lib/spec-steps";
 
 describe("splitting a repair step", () => {
@@ -54,6 +54,12 @@ describe("the home page's hero case", () => {
     expect(claimLine({ models: [], partNumbers: [] })).toBe("Claims no model and no part number");
     expect(claimLine({ models: ["PL-225"], partNumbers: [] })).toBe("Claims model PL-225");
     expect(claimLine({ models: ["A", "B", "C", "D"], partNumbers: ["P1"] })).toBe("Claims model A, B, C and more; part P1");
+  });
+
+  it("says what each listing claims in the parts panel, in one short line", () => {
+    expect(inventoryClaim({ models: [], partNumbers: [] })).toBe("No model, no part number");
+    expect(inventoryClaim({ models: ["PL-225"], partNumbers: [] })).toBe("Model PL-225");
+    expect(inventoryClaim({ models: ["A", "B", "C"], partNumbers: ["P1"] })).toBe("Model A and 2 more; part P1");
   });
 
   it("gives the browser the same verdicts the evidence card shows", () => {

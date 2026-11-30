@@ -1,17 +1,30 @@
 import type { NewPartView } from "../lib/home-case";
 import { citationLabel } from "../lib/home-case";
 import type { Step } from "../lib/spec-steps";
+import { ownerText } from "../lib/owner-text";
+import type { OwnerContext } from "../lib/owner-text";
 import { groupSteps } from "../lib/step-groups";
 import { Badge, CitationLine } from "./Evidence";
 import { BeltGlyph, LookSign, UnplugSign } from "./Marks";
 import { StepDrawing } from "./StepDrawings";
 
 /**
- * The repair as booklet panels. Each panel teaches one move with one drawing; a panel that is only a
- * check (variant, part, dimensions) has none. The manual's page is cited once for the run.
+ * The repair as booklet panels. Each panel teaches one move with one drawing. The manual's page is cited
+ * once for the run. The text is shown in the owner's words (see `ownerText`); the spec files keep theirs.
  */
-export function StepPanels({ steps, part, idPrefix = "sd" }: { steps: Step[]; part?: NewPartView; idPrefix?: string }) {
+export function StepPanels({
+  steps,
+  part,
+  owner,
+  idPrefix = "sd",
+}: {
+  steps: Step[];
+  part?: NewPartView;
+  owner?: OwnerContext;
+  idPrefix?: string;
+}) {
   const { groups, run } = groupSteps(steps);
+  const say = (text: string): string => (owner ? ownerText(text, owner) : text);
   return (
     <div data-steps-wrap>
       {run ? (
@@ -41,10 +54,10 @@ export function StepPanels({ steps, part, idPrefix = "sd" }: { steps: Step[]; pa
               </h3>
               {g.drawing ? (
                 <div className="step-fig">
-                  <StepDrawing kind={g.drawing} idPrefix={idPrefix} />
+                  <StepDrawing kind={g.drawing} idPrefix={idPrefix} {...(part ? { part } : {})} />
                 </div>
               ) : null}
-              {g.move === "unplug" || g.move === "dimensions" || (g.belt && part) ? (
+              {g.move === "unplug" || g.move === "dimensions" || (g.belt && g.move !== "part" && part) ? (
                 <div className="callout step-callout">
                   {g.move === "unplug" ? (
                     <p className="callout-part">
@@ -79,13 +92,13 @@ export function StepPanels({ steps, part, idPrefix = "sd" }: { steps: Step[]; pa
                           Done{" "}
                         </span>
                       ) : null}
-                      {line.body}
+                      {say(line.body)}
                     </p>
                     {line.check ? (
                       <p className="step-check">
                         <LookSign size={20} />
                         <span>
-                          <strong>Check:</strong> {line.check}
+                          <strong>Check:</strong> {say(line.check)}
                         </span>
                       </p>
                     ) : null}

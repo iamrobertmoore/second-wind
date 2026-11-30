@@ -189,10 +189,14 @@ main.wrap { padding-top: 2rem; padding-bottom: 3rem; }
 }
 .inventory li:first-child { border-top: 0; padding-top: 0; }
 .inventory .part-glyph { padding-top: 0.1rem; }
-.inventory .part-name { font-weight: 750; }
-.inventory .part-text { line-height: 1.3; font-size: 0.9375rem; }
-.inventory .part-verdict { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.75rem; }
-.inventory .cite { font-size: 0.9375rem; }
+.inventory li { grid-template-rows: auto auto; }
+.inventory .part-glyph { grid-row: 1 / span 2; }
+.inventory .part-text { grid-column: 2; display: grid; line-height: 1.3; }
+.inventory .part-name { font-weight: 750; font-size: 1rem; }
+.inventory .part-claim { font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inventory .part-verdict { grid-column: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.1rem 0.5rem; align-items: start; }
+@media (min-width: 30rem) { .inventory .part-verdict { grid-template-columns: 9rem minmax(0, 1fr); } }
+.inventory .cite { font-size: 0.875rem; line-height: 1.3; }
 .inventory .foot { margin: 0.5rem 0 0; padding-top: 0.5rem; border-top: 2px solid var(--ink); font-size: 0.9375rem; }
 .inventory a { color: var(--ink); text-decoration-color: var(--ink); font-weight: 700; }
 
@@ -269,14 +273,40 @@ input::placeholder { color: var(--ink-2); opacity: 1; }
   margin: 1rem 0 0; flex: 1; display: flex; align-items: center;
   background: var(--sky-light); border: var(--line); border-radius: var(--radius); padding: 0.75rem;
 }
+/* Labels sit over a wide drawing. On a narrow one each becomes a numbered pin, named in a key below. */
+.dfig { container-type: inline-size; width: 100%; }
 .dstage { position: relative; width: 100%; }
 .dstage > svg { display: block; width: 100%; height: auto; }
 .dlabel {
-  position: absolute; z-index: 1; max-width: 60%;
+  position: absolute; z-index: 1;
   background: var(--paper); border: var(--line); border-radius: 6px; padding: 0.1rem 0.45rem;
   font-size: 0.9375rem; font-weight: 750; line-height: 1.25; white-space: nowrap;
 }
 .dlabel .badge { font-size: 0.9375rem; }
+.dprint {
+  position: absolute; z-index: 1; font-size: 0.9375rem; font-weight: 850; line-height: 1.2; white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.dpin {
+  display: none; position: absolute; z-index: 1; transform: translate(-50%, -50%);
+  width: 1.625rem; height: 1.625rem; align-items: center; justify-content: center;
+  background: var(--paper); border: var(--line); border-radius: 50%;
+  font-size: 0.875rem; font-weight: 850; line-height: 1;
+}
+.dkey { display: none; list-style: none; margin: 0.5rem 0 0; padding: 0; gap: 0.35rem; }
+.dkey li { display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.9375rem; font-weight: 650; line-height: 1.3; max-width: none; }
+.dkey li > span:last-child { min-width: 0; }
+.dkey-n {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 1.625rem; height: 1.625rem; border: var(--line); border-radius: 50%; background: var(--paper);
+  font-size: 0.875rem; font-weight: 850; line-height: 1;
+}
+.dkey .badge { font-size: 0.875rem; margin-left: 0.25rem; }
+@container (max-width: 36rem) {
+  .dlabel { display: none; }
+  .dpin { display: flex; }
+  .dkey { display: grid; }
+}
 .drawing figcaption { font-size: 0.95rem; color: var(--ink-2); }
 .step-drawing > svg *, .drawing .dstage > svg * { vector-effect: non-scaling-stroke; }
 
@@ -300,6 +330,17 @@ input::placeholder { color: var(--ink-2); opacity: 1; }
   .first-lead { align-self: start; }
 }
 @media (max-width: 30rem) {
+  /* The phone's first section: the belts' claims are in the parts panel, so the check keeps only its choices. */
+  .first-check .lede-sm { display: none; }
+  .first-check fieldset.choices:first-of-type .choice small { display: none; }
+  .first { gap: 1rem; }
+  .first-check { padding: 0.75rem 1rem; }
+  .first-check .choice { padding: 0.2rem 0.6rem; margin-bottom: 0.25rem; }
+  .first-check .state { padding: 0.5rem 0.75rem; }
+  .first-check .live .result { margin-top: 0.6rem; }
+  .inventory li { padding: 0.35rem 0; }
+  .inventory li:first-child { padding-top: 0; }
+  .dkey { gap: 0.15rem; margin-top: 0.4rem; }
   .lead-head { gap: 0.75rem; }
   .lead-head .numeral { font-size: 4rem; }
   .lead-head h1 { font-size: 1.75rem; }
@@ -321,8 +362,19 @@ input::placeholder { color: var(--ink-2); opacity: 1; }
 .run-source svg { flex: none; margin-top: 0.15rem; }
 .booklet {
   list-style: none; margin: 0; padding: 0.75rem 0 0 0.75rem;
-  display: grid; gap: 2.5rem 1.5rem;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  display: grid; gap: 2.5rem 1.5rem; align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+/* One column on a phone, two on a tablet, three on a desktop. A card as tall as its own content. */
+@media (min-width: 44rem) { .booklet { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .booklet { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* A last card that would stand alone takes the free columns, so the last row is always full. */
+@media (min-width: 44rem) and (max-width: 63.99rem) {
+  .booklet > .step:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (min-width: 64rem) {
+  .booklet > .step:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+  .booklet > .step:last-child:nth-child(3n + 2) { grid-column: span 2; }
 }
 .step { position: relative; isolation: isolate; display: flex; }
 .step::before {

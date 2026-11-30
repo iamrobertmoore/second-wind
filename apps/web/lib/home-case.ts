@@ -6,6 +6,7 @@ import { plateEvidence } from "./adapter";
 import { buildCaseView } from "./case-view";
 import type { CandidateView, CaseView } from "./case-view";
 import { CASE_TARGETS, cases, findDevice } from "./data";
+import type { OwnerContext } from "./owner-text";
 
 export type LiveCandidate = { id: string; name: string; claimLine: string; candidate: Candidate };
 
@@ -33,6 +34,15 @@ export function claimLine(claims: { models: string[]; partNumbers: string[] }): 
   return bits.length > 0 ? `Claims ${bits.join("; ")}` : "Claims no model and no part number";
 }
 
+/** The claim in a short line for the parts panel: the first model, a count of the rest, the part numbers. */
+export function inventoryClaim(claims: { models: string[]; partNumbers: string[] }): string {
+  const bits: string[] = [];
+  const [first, ...rest] = claims.models;
+  if (first !== undefined) bits.push(`Model ${first}${rest.length > 0 ? ` and ${rest.length} more` : ""}`);
+  if (claims.partNumbers.length > 0) bits.push(`part ${claims.partNumbers.join(", ")}`);
+  return bits.length > 0 ? bits.join("; ") : "No model, no part number";
+}
+
 /** The citation the identity rule gave a verdict: the manual's parts list entry. */
 export function identityCitation(verdict: Verdict): Citation | undefined {
   const identity = verdict.checks.find((c) => c.rule === "identity" && c.citations.length > 0);
@@ -58,6 +68,13 @@ export function newPartView(view: CaseView): NewPartView | undefined {
     result: cand.verdict.verdict,
     citation,
   };
+}
+
+/** What `ownerText` needs to speak about this case in the owner's words. */
+export function ownerContext(view: CaseView): OwnerContext {
+  const names: Record<string, string> = {};
+  for (const cand of view.candidates) names[cand.id] = candidateName(cand, view.partDescription);
+  return { part: view.partDescription.toLowerCase(), model: view.device.model, names };
 }
 
 export type HeroCase = { case: RepairCase; view: CaseView; live: LiveCheckInput };

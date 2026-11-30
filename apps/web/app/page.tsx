@@ -7,7 +7,7 @@ import { Photo } from "../components/Photo";
 import { PlatterDrawing } from "../components/PlatterDrawing";
 import { StepPanels } from "../components/StepPanels";
 import { CASE_PHOTOS, UNSUPPORTED_SINCE, cases } from "../lib/data";
-import { heroCase, newPartView } from "../lib/home-case";
+import { heroCase, newPartView, ownerContext } from "../lib/home-case";
 import { JUDGE_STEPS } from "../lib/judge-path";
 import { findRepairSteps } from "../lib/spec-steps";
 
@@ -66,10 +66,14 @@ export default function Home() {
         {repair && repair.steps.length > 0 ? (
           <>
             <p className="chapter-intro">
-              From the Kiro spec <code>{repair.spec}</code>. Keep the turntable unplugged until the last step says
+              Written as a Kiro spec you can follow. Keep the turntable unplugged until the plug-in step says
               otherwise.
             </p>
-            <StepPanels steps={repair.steps} {...(newPart ? { part: newPart } : {})} />
+            <StepPanels
+              steps={repair.steps}
+              {...(newPart ? { part: newPart } : {})}
+              {...(hero ? { owner: ownerContext(hero.view) } : {})}
+            />
           </>
         ) : (
           <p>The repair spec has not been written yet, so there are no steps to show.</p>

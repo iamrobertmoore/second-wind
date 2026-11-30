@@ -1,11 +1,13 @@
-// The eight step drawings, in the idiom of PlatterDrawing: 2:1 isometric, 2px ink keylines, flat fills.
+// The twelve step drawings, in the idiom of PlatterDrawing: 2:1 isometric, 2px ink keylines, flat fills.
 // Each one shows the earlier state ghosted in plate gray, the new part solid (the belt in brick red),
 // a dashed outline where the part goes, and an arrow. Labels are HTML (see DrawingFrame).
 import type { ReactNode } from "react";
+import type { NewPartView } from "../lib/home-case";
+import { citationLabel } from "../lib/home-case";
 import type { DrawingKey } from "../lib/step-groups";
 import { Badge } from "./Evidence";
 import { DrawingFrame } from "./DrawingFrame";
-import type { DrawingLabel } from "./DrawingFrame";
+import type { DrawingLabel, DrawingPrint } from "./DrawingFrame";
 import { VerdictMark } from "./Marks";
 
 const INK = "#111111";
@@ -173,7 +175,24 @@ function Plug({ k, look }: { k: P; look: Look }) {
 }
 
 /** Marker for the shared look of all step drawings. */
-function Scene({ id, title, desc, labels, children }: { id: string; title: string; desc: string; labels?: DrawingLabel[]; children: ReactNode }) {
+function Scene({
+  id,
+  title,
+  desc,
+  labels,
+  prints,
+  height,
+  children,
+}: {
+  id: string;
+  title: string;
+  desc: string;
+  labels?: DrawingLabel[];
+  prints?: DrawingPrint[];
+  /** Drawing units down, for a drawing shorter than the shared 440. */
+  height?: number;
+  children: ReactNode;
+}) {
   return (
     <DrawingFrame
       id={id}
@@ -182,6 +201,8 @@ function Scene({ id, title, desc, labels, children }: { id: string; title: strin
       className="step-drawing"
       drawing={id.split("-").slice(-1)[0] ?? id}
       {...(labels ? { labels } : {})}
+      {...(prints ? { prints } : {})}
+      {...(height ? { height } : {})}
     >
       {children}
     </DrawingFrame>
@@ -195,9 +216,9 @@ function UnplugDrawing({ id }: { id: string }) {
       title="Unplug the turntable at the wall"
       desc="The turntable, in gray, stands on the left. On the right a plug sits in a wall socket. A dashed arrow shows the plug pulled out, and a dashed outline marks where it ends up."
       labels={[
-        { x: 20, y: 424, children: "Turntable" },
-        { x: 700, y: 330, align: "end", children: "Wall socket" },
-        { x: 300, y: 214, align: "end", children: "Pull the plug out" },
+        { x: 60, y: 100, to: [190, 258], children: "Turntable" },
+        { x: 470, y: 62, align: "end", to: [510, 222], children: "Pull the plug out" },
+        { x: 680, y: 400, align: "end", to: [596, 282], children: "Wall socket" },
       ]}
     >
       <Box k={[190, 250]} a={70} b={70} h={22} look="ghost" />
@@ -218,9 +239,9 @@ function LiftDrawing({ id }: { id: string }) {
       title="Lift the platter straight up off the spindle"
       desc="The deck, spindle and motor pulley are gray. The platter sits on the spindle. A dashed outline shows the platter lifted straight up, with a dashed arrow beside it."
       labels={[
-        { x: 360, y: 424, align: "middle", children: "Deck and spindle" },
-        { x: 560, y: 150, children: "Straight up" },
-        { x: 150, y: 236, align: "end", children: "Platter" },
+        { x: 60, y: 236, to: [236, 236], children: "Platter" },
+        { x: 680, y: 60, align: "end", to: [540, 96], children: "Straight up" },
+        { x: 680, y: 400, align: "end", to: [520, 336], children: "Deck and spindle" },
       ]}
     >
       <Deck />
@@ -228,7 +249,6 @@ function LiftDrawing({ id }: { id: string }) {
       <ellipse cx="360" cy="236" rx="6" ry="3" fill={INK} stroke="none" />
       <Cyl cx={360} cy={66} rx={130} ry={65} h={20} look="dashed" />
       <Arrow x1={540} y1={236} x2={540} y2={90} />
-      <path d="M150 236 L228 236" />
     </Scene>
   );
 }
@@ -240,9 +260,9 @@ function TurnDrawing({ id }: { id: string }) {
       title="Turn the platter upside down"
       desc="The deck is gray. The platter, right way up, is on the left. A dashed outline on the right shows it upside down, with the drive rim facing you. A curved arrow joins them."
       labels={[
-        { x: 170, y: 214, align: "middle", children: "Right way up" },
-        { x: 540, y: 300, align: "middle", children: "Upside down" },
-        { x: 360, y: 424, align: "middle", children: "Rim faces you" },
+        { x: 100, y: 300, to: [150, 192], children: "Right way up" },
+        { x: 680, y: 60, align: "end", to: [560, 150], children: "Rim faces you" },
+        { x: 680, y: 300, align: "end", to: [600, 224], children: "Upside down" },
       ]}
     >
       <Box k={[360, 270]} a={70} b={70} h={16} look="ghost" />
@@ -265,16 +285,15 @@ function RimDrawing({ id }: { id: string }) {
       title="Put the belt round the inner rim"
       desc="The platter, upside down and gray, shows its drive rim. The new belt, in red, is above it. A dashed outline round the rim marks where the belt goes, with a dashed arrow down to it."
       labels={[
-        { x: 60, y: 60, children: "New belt" },
-        { x: 640, y: 330, align: "end", children: "Inner rim" },
-        { x: 40, y: 424, children: "Platter, upside down" },
+        { x: 200, y: 100, align: "end", to: [246, 100], children: "New belt" },
+        { x: 680, y: 60, align: "end", to: [480, 236], children: "Platter, upside down" },
+        { x: 680, y: 300, align: "end", to: [404, 308], children: "Inner rim" },
       ]}
     >
       <Underside uid={`${id}-u`} cx={330} cy={300} s={0.9} look="ghost" />
       <ellipse cx="330" cy="302" rx="76" ry="38" strokeDasharray={DASH} />
       <Arrow x1={330} y1={150} x2={330} y2={252} />
       <BeltPath d="M250 100 A80 40 0 1 0 410 100 A80 40 0 1 0 250 100 Z" />
-      <path d="M560 330 L420 312" />
     </Scene>
   );
 }
@@ -286,17 +305,17 @@ function LoopDrawing({ id }: { id: string }) {
       title="Pull a loop of belt through the hole"
       desc="The platter, upside down and gray, has the red belt on its rim. A thumb goes into the finger hole and draws a loop of belt through it. A dashed outline shows a finger coming up from the other side to take the loop."
       labels={[
-        { x: 700, y: 150, align: "end", children: "Thumb" },
-        { x: 700, y: 424, align: "end", children: "Finger from the other side" },
-        { x: 40, y: 424, children: "Belt on the rim" },
+        { x: 60, y: 60, to: [172, 248], children: "Belt on the rim" },
+        { x: 680, y: 120, align: "end", to: [490, 195], children: "Thumb" },
+        { x: 680, y: 400, align: "end", to: [636, 352], children: "Finger from the other side" },
       ]}
     >
-      <Underside uid={`${id}-u`} cx={290} cy={280} s={0.95} look="ghost" />
-      <BeltPath d="M210 282 A80 40 0 1 0 370 282 A80 40 0 1 0 210 282 Z" />
-      <BeltPath d="M350 304 C 385 318, 400 322, 410 330 C 395 335, 375 330, 345 318" width={6} />
-      <Digit x1={520} y1={230} x2={420} y2={322} r={13} look="solid" />
-      <Digit x1={660} y1={390} x2={450} y2={352} r={13} look="dashed" />
-      <Arrow x1={640} y1={330} x2={540} y2={312} />
+      <Underside uid={`${id}-u`} cx={250} cy={250} s={0.95} look="ghost" />
+      <BeltPath d="M170 252 A80 40 0 1 0 330 252 A80 40 0 1 0 170 252 Z" />
+      <BeltPath d="M310 274 C 345 288, 360 292, 370 300 C 355 305, 335 300, 305 288" width={6} />
+      <Digit x1={480} y1={200} x2={380} y2={292} r={13} look="solid" />
+      <Digit x1={620} y1={360} x2={410} y2={322} r={13} look="dashed" />
+      <Arrow x1={600} y1={300} x2={500} y2={282} />
     </Scene>
   );
 }
@@ -308,9 +327,9 @@ function LowerDrawing({ id }: { id: string }) {
       title="Lower the platter onto the spindle"
       desc="The deck, spindle and pulley are gray. The platter hangs above the spindle with a finger through its hole, holding a loop of red belt. A dashed outline shows the platter seated on the spindle, with a dashed arrow down."
       labels={[
-        { x: 20, y: 70, children: "Finger holds the loop" },
-        { x: 700, y: 330, align: "end", children: "Spindle" },
-        { x: 700, y: 60, align: "end", children: "Straight down" },
+        { x: 50, y: 60, to: [425, 62], children: "Loop on a finger" },
+        { x: 680, y: 60, align: "end", to: [612, 104], children: "Straight down" },
+        { x: 680, y: 340, align: "end", to: [366, 284], children: "Spindle" },
       ]}
     >
       <Deck />
@@ -320,8 +339,7 @@ function LowerDrawing({ id }: { id: string }) {
       <ellipse cx="438" cy="106" rx="16" ry="8" fill={SKY} />
       <Digit x1={438} y1={104} x2={438} y2={52} r={9} look="solid" />
       <BeltPath d="M416 66 A22 11 0 1 0 460 66 A22 11 0 1 0 416 66 Z" width={5} />
-      <Arrow x1={610} y1={100} x2={610} y2={250} />
-      <path d="M120 70 L250 70 M390 330 L640 330" />
+      <Arrow x1={610} y1={110} x2={610} y2={250} />
     </Scene>
   );
 }
@@ -347,10 +365,26 @@ function ReleaseDrawing({ id }: { id: string }) {
       title="Release the belt onto the pulley, flat and untwisted"
       desc="Two small scenes. On the left the red belt runs flat from the gray platter hub round the pulley, marked as correct with a tick. On the right the belt is twisted into a figure of eight and crossed out with a red X marked incorrect."
       labels={[
-        { x: 190, y: 360, align: "middle", children: <Badge result="fits" /> },
-        { x: 550, y: 360, align: "middle", children: <Badge result="does_not_fit" /> },
-        { x: 190, y: 120, align: "middle", children: "Flat on the pulley" },
-        { x: 550, y: 120, align: "middle", children: "Twisted" },
+        {
+          x: 190,
+          y: 350,
+          align: "middle",
+          children: (
+            <>
+              Flat belt <Badge result="fits" />
+            </>
+          ),
+        },
+        {
+          x: 550,
+          y: 350,
+          align: "middle",
+          children: (
+            <>
+              Twisted belt <Badge result="does_not_fit" />
+            </>
+          ),
+        },
       ]}
     >
       <ReleaseScene x={20} twisted={false} />
@@ -367,20 +401,18 @@ function PlugDrawing({ id }: { id: string }) {
   return (
     <Scene
       id={id}
-      title="Plug in, then check the speed with the strobe disc"
-      desc="The turntable, in gray, has a strobe disc on its platter. The plug is out of the wall socket. A dashed outline in the socket shows where it goes, with a dashed arrow towards it."
+      title="Put the mat and covers back, then plug in last"
+      desc="The turntable, in gray, has its mat on the platter. The plug is out of the wall socket. A dashed outline in the socket shows where it goes, with a dashed arrow towards it."
       labels={[
-        { x: 20, y: 424, children: "Strobe disc on the platter" },
-        { x: 700, y: 330, align: "end", children: "Plug in last" },
-        { x: 20, y: 120, children: "Check the speed" },
+        { x: 60, y: 100, to: [225, 236], children: "Mat on the platter" },
+        { x: 60, y: 400, to: [120, 319], children: "Turntable" },
+        { x: 680, y: 400, align: "end", to: [544, 246], children: "Plug in last" },
       ]}
     >
       <Box k={[260, 200]} a={90} b={90} h={18} look="ghost" />
       <Cyl cx={260} cy={262} rx={100} ry={50} h={14} look="ghost" />
       <ellipse cx="260" cy="262" rx="84" ry="42" fill={PAPER} />
-      <ellipse cx="260" cy="262" rx="66" ry="33" strokeDasharray="2 6" strokeWidth="3" />
-      <ellipse cx="260" cy="262" rx="50" ry="25" strokeDasharray="2 6" strokeWidth="3" />
-      <ellipse cx="260" cy="262" rx="34" ry="17" strokeDasharray="2 6" strokeWidth="3" />
+      <ellipse cx="260" cy="262" rx="5" ry="2.5" fill={INK} stroke="none" />
       <Wall />
       <path d="M518 272 C 520 360, 470 330, 440 296" />
       <Plug k={SEATED} look="dashed" />
@@ -390,8 +422,153 @@ function PlugDrawing({ id }: { id: string }) {
   );
 }
 
-const DRAWINGS: Record<DrawingKey, (props: { id: string }) => ReactNode> = {
+function StrobeDrawing({ id }: { id: string }) {
+  return (
+    <Scene
+      id={id}
+      title="Check the speed with the strobe disc"
+      desc="The turntable, in gray, has a strobe disc on its platter, drawn as rings. One ring is drawn solid: the ring that should stand still under mains light. A curved arrow shows the platter turning."
+      labels={[
+        { x: 60, y: 100, to: [200, 250], children: "Strobe disc" },
+        { x: 680, y: 100, align: "end", to: [314, 262], children: "Ring stands still" },
+        { x: 680, y: 400, align: "end", children: "If it drifts, unplug and stop" },
+      ]}
+    >
+      <Box k={[260, 200]} a={90} b={90} h={18} look="ghost" />
+      <Cyl cx={260} cy={262} rx={100} ry={50} h={14} look="ghost" />
+      <ellipse cx="260" cy="262" rx="84" ry="42" fill={PAPER} />
+      <ellipse cx="260" cy="262" rx="70" ry="35" strokeDasharray="2 6" strokeWidth="3" />
+      <ellipse cx="260" cy="262" rx="54" ry="27" strokeWidth="4" />
+      <ellipse cx="260" cy="262" rx="38" ry="19" strokeDasharray="2 6" strokeWidth="3" />
+      <ellipse cx="260" cy="262" rx="22" ry="11" strokeDasharray="2 6" strokeWidth="3" />
+      <g strokeWidth="2.5">
+        <path d="M392 214 C 430 226, 436 262, 410 286" strokeDasharray="9 8" />
+        <path d="M424 280 L410 286 L412 270" />
+      </g>
+    </Scene>
+  );
+}
+
+function PlateDrawing({ id }: { id: string }) {
+  const rows = [105, 195, 285];
+  return (
+    <Scene
+      id={id}
+      height={380}
+      title="Read the rating plate and rule out the other types"
+      desc="A rating plate prints the model PL-225, a supply range of 220 to 240 volts and a BEAB mark. Three lines lead from it to three small marks. Type RD has a red X: the single supply range rules it out. Type WEM has a red X: the BEAB mark rules it out. Type WB has a blue tick: it is the one left."
+      prints={[
+        { x: 70, y: 105, children: "220-240V~" },
+        { x: 125, y: 195, align: "middle", children: "BEAB" },
+        { x: 70, y: 285, children: "PL-225" },
+      ]}
+      labels={[
+        {
+          x: 540,
+          y: 105,
+          short: "RD out: range",
+          children: "Type RD is ruled out by the single supply range on your plate",
+        },
+        { x: 540, y: 195, short: "WEM out: BEAB", children: "Type WEM is ruled out by the BEAB mark" },
+        { x: 540, y: 285, short: "WB left", children: "Type WB is the one left" },
+      ]}
+    >
+      <rect x="40" y="50" width="360" height="290" rx="18" fill={PAPER} data-ground="" />
+      {[66, 374].flatMap((x) => [76, 314].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="6" fill={PLATE} />))}
+      <path d="M64 150 L376 150 M64 240 L376 240" />
+      <rect x="70" y="170" width="110" height="50" rx="8" />
+      {rows.map((y) => (
+        <path key={y} d={`M400 ${y} L448 ${y}`} strokeDasharray={DASH} />
+      ))}
+      <g transform="translate(452 77)">
+        <VerdictMark result="does_not_fit" size={56} />
+      </g>
+      <g transform="translate(452 167)">
+        <VerdictMark result="does_not_fit" size={56} />
+      </g>
+      <g transform="translate(452 257)">
+        <VerdictMark result="fits" size={56} />
+      </g>
+    </Scene>
+  );
+}
+
+function PartDrawing({ id, part }: { id: string; part?: NewPartView }) {
+  const fits = part !== undefined && part.result === "fits";
+  const labels: DrawingLabel[] = fits
+    ? [
+        { x: 70, y: 360, children: <Badge result="fits" /> },
+        {
+          x: 210,
+          y: 360,
+          short: (
+            <a className="cite" href={part.citation.url}>
+              {part.citation.manual}, page {part.citation.page}
+            </a>
+          ),
+          children: (
+            <a className="cite" href={part.citation.url}>
+              {citationLabel(part.citation, part.number)}
+            </a>
+          ),
+        },
+      ]
+    : [
+        { x: 70, y: 360, children: <Badge result="unknown" /> },
+        { x: 210, y: 360, children: "Photograph your rating plate first" },
+      ];
+  return (
+    <Scene
+      id={id}
+      height={400}
+      title="Get the belt that fits"
+      desc="A call-out box shows the new belt, in red, at its real size, marked 1 to 1. A dashed line joins the box to the same belt on the rim of a gray platter, turned upside down."
+      prints={[
+        { x: 84, y: 88, children: "1:1" },
+        ...(part ? [{ x: 230, y: 276, align: "middle" as const, children: part.number }] : []),
+      ]}
+      labels={labels}
+    >
+      <rect x="60" y="60" width="340" height="240" rx="18" fill={PAPER} data-ground="" />
+      {fits ? (
+        <BeltPath d="M120 185 A110 55 0 1 0 340 185 A110 55 0 1 0 120 185 Z" />
+      ) : (
+        <ellipse cx="230" cy="185" rx="110" ry="55" strokeWidth="7" strokeDasharray={DASH} />
+      )}
+      <path d="M400 160 L516 190" strokeDasharray={DASH} />
+      <Underside uid={`${id}-u`} cx={560} cy={190} s={0.5} look="ghost" />
+      <BeltPath d="M518 192 A42 21 0 1 0 602 192 A42 21 0 1 0 518 192 Z" width={4} />
+    </Scene>
+  );
+}
+
+function SizeDrawing({ id }: { id: string }) {
+  return (
+    <Scene
+      id={id}
+      height={400}
+      title="The manual gives no size for the belt"
+      desc="The new belt, in red, sits inside a dashed outline that marks a size nobody has given. A dashed measuring line runs beneath it with a yellow question mark in the middle: the size is unknown."
+      labels={[
+        { x: 680, y: 110, align: "end", to: [338, 182], children: "Belt" },
+        { x: 680, y: 330, align: "end", to: [392, 330], children: "Size not in the manual" },
+      ]}
+    >
+      <ellipse cx="240" cy="200" rx="150" ry="78" strokeDasharray={DASH} />
+      <BeltPath d="M140 200 A100 50 0 1 0 340 200 A100 50 0 1 0 140 200 Z" />
+      <path d="M90 330 L390 330 M90 316 L90 344 M390 316 L390 344" strokeDasharray={DASH} />
+      <g transform="translate(205 295)">
+        <VerdictMark result="unknown" size={70} />
+      </g>
+    </Scene>
+  );
+}
+
+const DRAWINGS: Record<DrawingKey, (props: { id: string; part?: NewPartView }) => ReactNode> = {
   unplug: UnplugDrawing,
+  variant: PlateDrawing,
+  part: PartDrawing,
+  dimensions: SizeDrawing,
   lift: LiftDrawing,
   turn: TurnDrawing,
   rim: RimDrawing,
@@ -399,10 +576,11 @@ const DRAWINGS: Record<DrawingKey, (props: { id: string }) => ReactNode> = {
   lower: LowerDrawing,
   release: ReleaseDrawing,
   plug: PlugDrawing,
+  strobe: StrobeDrawing,
 };
 
 /** The drawing for one move. `idPrefix` keeps the SVG ids unique when a page shows the drawings twice. */
-export function StepDrawing({ kind, idPrefix = "sd" }: { kind: DrawingKey; idPrefix?: string }) {
+export function StepDrawing({ kind, idPrefix = "sd", part }: { kind: DrawingKey; idPrefix?: string; part?: NewPartView }) {
   const Drawing = DRAWINGS[kind];
-  return <Drawing id={`${idPrefix}-${kind}`} />;
+  return <Drawing id={`${idPrefix}-${kind}`} {...(part ? { part } : {})} />;
 }

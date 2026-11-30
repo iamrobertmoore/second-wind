@@ -8,7 +8,7 @@ if (repair === undefined) throw new Error("no repair spec");
 const { groups, run } = groupSteps(repair.steps);
 
 describe("grouping the repair into drawn panels", () => {
-  it("makes eleven panels in the order of the repair", () => {
+  it("makes twelve panels in the order of the repair, so two and three columns both fill", () => {
     expect(groups.map((g) => g.move)).toEqual([
       "unplug",
       "variant",
@@ -21,15 +21,14 @@ describe("grouping the repair into drawn panels", () => {
       "lower",
       "release",
       "plug",
+      "strobe",
     ]);
-    expect(groups.map((g) => g.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(groups.map((g) => g.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(groups.length % 6).toBe(0);
   });
 
-  it("gives every panel a drawing unless it is a pure check", () => {
-    for (const g of groups) {
-      if (g.pureCheck) expect(g.drawing, g.title).toBeUndefined();
-      else expect(g.drawing, g.title).toBeDefined();
-    }
+  it("gives every panel a drawing, including the plate, part and size checks", () => {
+    for (const g of groups) expect(g.drawing, g.title).toBe(g.move);
     expect(groups.filter((g) => g.pureCheck).map((g) => g.move)).toEqual(["variant", "part", "dimensions"]);
   });
 
@@ -40,6 +39,12 @@ describe("grouping the repair into drawn panels", () => {
 
   it("puts the thumb and the finger in one panel", () => {
     expect(groups[7]?.lines).toHaveLength(2);
+  });
+
+  it("splits the last moves: mat, put back and plug in, then try it with the strobe disc", () => {
+    expect(groups[10]?.lines).toHaveLength(3);
+    expect(groups[11]?.lines).toHaveLength(2);
+    expect(groups[11]?.lines[0]?.body).toMatch(/^Try it/);
   });
 
   it("keeps every line of the spec exactly once", () => {
