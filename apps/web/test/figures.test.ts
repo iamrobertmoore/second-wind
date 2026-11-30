@@ -17,8 +17,6 @@ describe("the public figures", () => {
 
   it("match the saving in docs/sources.md", () => {
     expect(sources).toContain(`GBP ${SAVING.newPriceGbp}`);
-    expect(sources).toContain(SAVING.newItem);
-    expect(sources).toContain(SAVING.newSeller);
     expect(sources).toContain(SAVING.readOn);
     expect(sources).toContain(`GBP ${SAVING.repairGbp}`);
     expect(sources).toContain(`GBP ${SAVING.deckGbp}`);

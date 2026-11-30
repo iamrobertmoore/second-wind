@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { findBannedName } from "../test/banned-names";
 
 async function liveCheck(page: Page) {
   await page.goto("/");
@@ -67,13 +68,106 @@ test.describe("the home page", () => {
     await expect(live.locator(".missing")).toContainText("Photograph the rating plate");
   });
 
-  test("shows the repair as numbered step panels, each later step over a ghost of the one before", async ({ page }) => {
+  test("shows the repair as eleven numbered panels with no ghost tabs", async ({ page }) => {
     await page.goto("/");
     const steps = page.locator("[data-steps] > li");
+    await expect(steps).toHaveCount(11);
     await expect(steps.first()).toContainText("Unplug the device from the mains");
-    await expect(steps.first().locator(".step-ghost")).toHaveCount(0);
-    await expect(steps.nth(1).locator(".step-ghost")).toHaveCount(1);
-    await expect(page.locator("[data-step='5'] .callout")).toContainText("PL-225 operating instructions, page 3");
+    await expect(page.locator(".step-ghost")).toHaveCount(0);
+    await expect(page.locator("[data-step='1']")).toContainText("Unplug from the mains");
+  });
+
+  test("gives every step that is not a pure check one drawing, with a title", async ({ page }) => {
+    await page.goto("/");
+    const steps = page.locator("[data-steps] > li");
+    const total = await steps.count();
+    let drawn = 0;
+    for (let i = 0; i < total; i++) {
+      const step = steps.nth(i);
+      const pure = (await step.getAttribute("data-pure-check")) === "yes";
+      const drawing = step.locator("svg[role='img']");
+      if (pure) {
+        await expect(drawing, `step ${i + 1} is a pure check`).toHaveCount(0);
+      } else {
+        drawn += 1;
+        await expect(drawing, `step ${i + 1} has a drawing`).toHaveCount(1);
+        await expect(drawing.locator("title")).not.toHaveText("");
+      }
+    }
+    expect(drawn).toBe(8);
+    const pureMoves = await page.locator("[data-pure-check='yes']").evaluateAll((els) => els.map((e) => e.getAttribute("data-move")));
+    expect(pureMoves).toEqual(["variant", "part", "dimensions"]);
+  });
+
+  test("cites the manual page once for the run and gives each manual step its own check", async ({ page }) => {
+    await page.goto("/");
+    const run = page.locator("[data-run-source]");
+    await expect(run).toHaveCount(1);
+    await expect(run).toContainText("PL-225 operating instructions, page 3");
+    await expect(page.locator("[data-steps]").getByText("Source:")).toHaveCount(0);
+    await expect(page.locator("[data-steps]").getByText("the step is done as the manual says")).toHaveCount(0);
+    const checks = await page.locator("[data-steps] .step-lines li", { hasText: "Manual step" }).locator(".step-check").allInnerTexts();
+    expect(checks).toHaveLength(8);
+    expect(new Set(checks).size).toBe(8);
+    await expect(page.locator("[data-step='7']")).toContainText("the belt sits in the groove all the way round");
+    await expect(page.locator("[data-step='8']")).toContainText("the loop is on your finger");
+  });
+
+  test("shows the new part with its FITS mark and page, and step 4 as UNKNOWN with the question mark", async ({ page }) => {
+    await page.goto("/");
+    const part = page.locator("[data-step='7'] [data-new-part]");
+    await expect(part.locator("[data-badge='fits']")).toContainText("FITS");
+    await expect(part.locator("a.cite")).toHaveText("PEB1060, ARP1552 parts list, page 6");
+    await expect(part.locator("a.cite")).toHaveAttribute("href", /page=6/);
+    const dims = page.locator("[data-step='4'] [data-dimensions]");
+    await expect(dims.locator("[data-badge='unknown']")).toContainText("UNKNOWN");
+    const fill = await dims.locator("[data-badge='unknown'] svg rect").getAttribute("fill");
+    expect(fill?.toLowerCase()).toBe("#ffcd00");
+    await expect(dims.locator("[data-badge='unknown'] svg path")).toHaveCount(1);
+  });
+
+  test("puts the manual citation beside the badge in every inventory row", async ({ page }) => {
+    await page.goto("/");
+    const rows = page.locator("[data-inventory] li");
+    await expect(rows).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      const verdict = rows.nth(i).locator(".part-verdict");
+      await expect(verdict.locator("[data-badge]")).toHaveCount(1);
+      await expect(verdict.locator("a[data-cite]")).toHaveText("PEB1060, ARP1552 parts list, page 6");
+    }
+  });
+
+  test("states the saving without naming a shop or a product, and links the source file", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText("A new entry-level belt-drive turntable was listed at £119 on 25 Nov 2026.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "docs/sources.md" })).toHaveAttribute("href", /docs\/sources\.md$/);
+  });
+
+  test("marks the current page in the nav on every page that has a nav link", async ({ page }) => {
+    for (const [path, name] of [
+      ["/", "Home"],
+      ["/check", "Check a part"],
+      ["/kiro", "Use it in Kiro"],
+    ] as const) {
+      await page.goto(path);
+      const current = page.locator("nav[aria-label='Main'] a[aria-current='page']");
+      await expect(current, path).toHaveCount(1);
+      await expect(current, path).toHaveText(name, { useInnerText: true });
+    }
+    await page.goto("/repairs/pioneer-pl-225-unit-1");
+    await expect(page.locator("nav[aria-label='Main'] a[aria-current]")).toHaveCount(0);
+  });
+
+  test("names no retailer, marketplace or third-party brand on any page", async ({ page }) => {
+    for (const path of ["/", "/check", "/kiro", "/repairs/pioneer-pl-225-unit-1"]) {
+      await page.goto(path);
+      const text = await page.evaluate(() => {
+        const titles = [...document.querySelectorAll("svg title, svg desc")].map((e) => e.textContent ?? "");
+        const alts = [...document.querySelectorAll("img")].map((e) => e.getAttribute("alt") ?? "");
+        return [document.body.innerText, ...titles, ...alts, document.title].join("\n");
+      });
+      expect(findBannedName(text), path).toBeUndefined();
+    }
   });
 
   test("shows the planned strobe-disc check, the sourced figures and the Kiro path", async ({ page }) => {
@@ -107,9 +201,75 @@ test.describe("at 375px wide", () => {
       expect(width, path).toBeLessThanOrEqual(375);
     }
     await page.goto("/");
-    const callout = await page.locator("[data-step='5'] .callout").boundingBox();
-    const body = await page.locator("[data-step='5'] .step-body").boundingBox();
+    const callout = await page.locator("[data-step='7'] .step-callout").boundingBox();
+    const body = await page.locator("[data-step='7'] .step-lines").boundingBox();
     expect(callout && body && callout.y < body.y).toBe(true);
+  });
+
+  test("keeps the citation link in a narrow call-out to at most two lines", async ({ page }) => {
+    await page.goto("/");
+    const box = await page.locator("[data-step='7'] a.cite").boundingBox();
+    expect(box?.height ?? 999).toBeLessThan(60);
+  });
+});
+
+test.describe("the first viewport on a phone (390 by 844)", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("has a one-row header, 14px labels, the check before the inventory and half the lead in view", async ({ page }) => {
+    await page.goto("/");
+    const wordmark = await page.locator(".wordmark").boundingBox();
+    const links = await page.locator("nav[aria-label='Main'] a").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
+    const header = await page.locator(".site-header").boundingBox();
+    expect(header?.height ?? 999).toBeLessThan(64);
+    for (const top of links) expect(Math.abs(top - (wordmark?.y ?? 0))).toBeLessThan(20);
+
+    const sizes = await page.locator(".drawing .dlabel").evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).fontSize)));
+    expect(sizes.length).toBeGreaterThan(0);
+    for (const size of sizes) expect(size).toBeGreaterThanOrEqual(14);
+
+    const check = await page.locator("[data-live-check]").boundingBox();
+    const inv = await page.locator("[data-inventory]").boundingBox();
+    expect(check && inv && check.y < inv.y).toBe(true);
+    expect(check?.y ?? 9999).toBeLessThan(844);
+
+    const lead = await page.locator(".first-lead").boundingBox();
+    const visible = Math.min(844, (lead?.y ?? 0) + (lead?.height ?? 0)) - Math.max(0, lead?.y ?? 0);
+    expect(visible / (lead?.height ?? 1)).toBeGreaterThanOrEqual(0.5);
+  });
+
+  test("keeps every step drawing's labels at 14px or more", async ({ page }) => {
+    await page.goto("/");
+    const sizes = await page.locator("[data-steps] .dlabel").evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).fontSize)));
+    expect(sizes.length).toBeGreaterThan(8);
+    for (const size of sizes) expect(size).toBeGreaterThanOrEqual(14);
+  });
+});
+
+test.describe("the first viewport on a desktop (1440 by 900)", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("has the live check's first inputs inside 900px and a balanced left column", async ({ page }) => {
+    await page.goto("/");
+    const radio = await page.locator("[data-live-check] input[type='radio']").first().boundingBox();
+    expect(radio?.y ?? 9999).toBeLessThan(900);
+    const lead = await page.locator(".first-lead").boundingBox();
+    const check = await page.locator("[data-live-check]").boundingBox();
+    const leadEnd = (lead?.y ?? 0) + (lead?.height ?? 0);
+    const checkEnd = (check?.y ?? 0) + (check?.height ?? 0);
+    expect(Math.abs(leadEnd - checkEnd)).toBeLessThan(150);
+    const drawing = await page.locator(".drawing svg").boundingBox();
+    const drawingEnd = (drawing?.y ?? 0) + (drawing?.height ?? 0);
+    expect(leadEnd - drawingEnd).toBeLessThan(250);
+  });
+
+  test("keeps the giant 1 over the question and the parts panel at the top right", async ({ page }) => {
+    await page.goto("/");
+    const numeral = await page.locator(".lead-head .numeral").boundingBox();
+    const inv = await page.locator("[data-inventory]").boundingBox();
+    expect(numeral?.x ?? 9999).toBeLessThan(200);
+    expect(inv?.x ?? 0).toBeGreaterThan(800);
+    expect(inv?.y ?? 9999).toBeLessThan(200);
   });
 });
 

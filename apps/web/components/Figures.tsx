@@ -1,4 +1,4 @@
-import { EWASTE, SAVING } from "../lib/figures";
+import { EWASTE, SAVING, SOURCES_HREF, SOURCES_PATH } from "../lib/figures";
 
 export function Figures() {
   return (
@@ -20,13 +20,11 @@ export function Figures() {
         <div className="callout">
           <p className="figure-num">About £{SAVING.savedGbp} saved</p>
           <p>
-            A new entry-level belt-drive turntable is listed at £{SAVING.newPriceGbp} ({SAVING.newItem},{" "}
-            {SAVING.newSeller}, read {SAVING.readOn}). This repair costs about £{SAVING.repairGbp}: the deck at £
-            {SAVING.deckGbp} plus the belt at £{SAVING.beltGbp}.
+            A new entry-level belt-drive turntable was listed at £{SAVING.newPriceGbp} on {SAVING.readOn}. This repair
+            costs about £{SAVING.repairGbp}: the deck at £{SAVING.deckGbp} plus the belt at £{SAVING.beltGbp}.
           </p>
           <p className="source">
-            Sources: the {SAVING.newSeller} listing, and the purchase prices in the repair case file. Details in{" "}
-            <code>docs/sources.md</code>.
+            Source: <a href={SOURCES_HREF}>{SOURCES_PATH}</a>.
           </p>
         </div>
       </div>

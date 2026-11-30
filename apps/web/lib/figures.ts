@@ -11,11 +11,16 @@ export const EWASTE = {
 
 export const SAVING = {
   newPriceGbp: 119,
-  newItem: "Audio-Technica AT-LP60X",
-  newSeller: "Richer Sounds",
   readOn: "25 Nov 2026",
   repairGbp: 35,
   deckGbp: 27.99,
   beltGbp: 6.75,
   savedGbp: 84,
 } as const;
+
+/** Where the figures are sourced. The page names no shop or product; the document holds the detail. */
+export const SOURCES_PATH = "docs/sources.md";
+/** Set NEXT_PUBLIC_REPO_URL (for example the repository's blob/main address) to make this an absolute link. */
+export const SOURCES_HREF = process.env["NEXT_PUBLIC_REPO_URL"]
+  ? `${process.env["NEXT_PUBLIC_REPO_URL"].replace(/\/+$/, "")}/${SOURCES_PATH}`
+  : `/${SOURCES_PATH}`;

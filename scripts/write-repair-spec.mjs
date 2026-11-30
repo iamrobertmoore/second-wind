@@ -199,8 +199,19 @@ function tasks(input, chosen) {
   if (procedure.length === 0) {
     steps.push(`Fitting steps and routing: UNKNOWN. The manual pages held for this device give no drawing or steps for the ${input.part}. Find the fitting steps in the manual before you go on, and stop if you cannot. Check: you have a manual page that shows the routing.`);
   } else {
+    // One citation for the run: it is printed on the first step that has it, not on every step.
+    const cited = new Set();
     for (const p of procedure) {
-      steps.push(`${clean(p.text)} Source: ${cite(p.citation)}. Check: the step is done as the manual says.`);
+      let line = clean(p.text);
+      if (p.citation) {
+        const key = `${p.citation.manual}|${p.citation.page}|${p.citation.url}`;
+        if (!cited.has(key)) {
+          cited.add(key);
+          line += ` Source: ${cite(p.citation)}.`;
+        }
+      }
+      const check = p.check ? bare(p.check) : "the step is done as the manual says";
+      steps.push(`${line} Check: ${check}.`);
     }
   }
   steps.push("Put every cover and part back as it was. Do not plug in yet. Check: nothing is left over.");

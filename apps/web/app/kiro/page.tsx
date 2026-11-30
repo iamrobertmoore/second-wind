@@ -14,11 +14,6 @@ export default function KiroPage() {
       <ol className="booklet kiro-steps">
         {JUDGE_STEPS.map((s, i) => (
           <li key={s.title} className="step">
-            {i > 0 ? (
-              <div className="step-ghost" aria-hidden="true">
-                Step {i}: {JUDGE_STEPS[i - 1]?.title}
-              </div>
-            ) : null}
             <div className="step-card">
               <span className="numeral numeral-md" aria-hidden="true">
                 {i + 1}

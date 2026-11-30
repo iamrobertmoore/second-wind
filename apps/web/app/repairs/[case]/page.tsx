@@ -8,7 +8,7 @@ import { Photo } from "../../../components/Photo";
 import { StepPanels } from "../../../components/StepPanels";
 import { buildCaseView, longDate } from "../../../lib/case-view";
 import { CASE_PHOTOS, CASE_TARGETS, cases, findCase, findDevice } from "../../../lib/data";
-import { candidateName } from "../../../lib/home-case";
+import { candidateName, newPartView } from "../../../lib/home-case";
 import { findRepairSteps } from "../../../lib/spec-steps";
 
 type Params = { case: string };
@@ -54,6 +54,7 @@ export default async function RepairPage({ params }: { params: Promise<Params> }
   const variant = view.variant;
   const printed = c.plate.type_code_printed;
   const part = view.partDescription.toLowerCase();
+  const newPart = newPartView(view);
 
   return (
     <>
@@ -237,7 +238,7 @@ export default async function RepairPage({ params }: { params: Promise<Params> }
             <p className="chapter-intro">
               {done} of {repair.steps.length} steps done. From the spec <code>{repair.spec}</code>.
             </p>
-            <StepPanels steps={repair.steps} />
+            <StepPanels steps={repair.steps} {...(newPart ? { part: newPart } : {})} idPrefix="card" />
           </>
         ) : (
           <p>The repair spec has not been written yet, so there are no steps to show.</p>

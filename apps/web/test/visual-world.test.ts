@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { findBannedName } from "./banned-names";
 import { repoRoot } from "../lib/spec-steps";
 
 const web = path.join(repoRoot(), "apps", "web");
@@ -28,7 +29,12 @@ describe("the booklet world", () => {
 
   it("uses brick red only in the belt drawing, the belt mark and the INCORRECT mark", () => {
     const users = sources.filter((s) => /#e53935|var\(--brick\)/i.test(s.text)).map((s) => s.file).sort();
-    expect(users).toEqual(["app/globals.css", "components/Marks.tsx", "components/PlatterDrawing.tsx"]);
+    expect(users).toEqual([
+      "app/globals.css",
+      "components/Marks.tsx",
+      "components/PlatterDrawing.tsx",
+      "components/StepDrawings.tsx",
+    ]);
     expect(css.match(/#e53935|var\(--brick\)/gi)).toEqual(["#e53935"]);
   });
 
@@ -70,6 +76,19 @@ describe("house rules in the web sources", () => {
   it("use authored icons, never emoji or symbol glyphs", () => {
     const glyphs = /[\p{Extended_Pictographic}\u2190-\u21FF\u2500-\u27BF\u2B00-\u2BFF]/u;
     for (const s of sources) expect(glyphs.test(s.text), s.file).toBe(false);
+  });
+
+  it("name no retailer, marketplace or third-party product brand", () => {
+    for (const s of sources) expect(findBannedName(s.text), s.file).toBeUndefined();
+  });
+
+  it("have no ghost tabs: no step-ghost class in the markup or the stylesheet", () => {
+    for (const s of sources) expect(s.text.includes("step-ghost"), s.file).toBe(false);
+  });
+
+  it("keep drawing labels at 14px or more", () => {
+    const rule = /\.dlabel\s*{[^}]*font-size:\s*([\d.]+)rem/.exec(css);
+    expect(Number(rule?.[1]) * 16).toBeGreaterThanOrEqual(14);
   });
 
   it("ship none of the design brief's labels", () => {

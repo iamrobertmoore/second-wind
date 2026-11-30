@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { CaseView } from "../lib/case-view";
-import { candidateName, claimLine } from "../lib/home-case";
+import { candidateName, citationLabel, claimLine, identityCitation } from "../lib/home-case";
 import { Badge } from "./Evidence";
 import { BeltGlyph } from "./Marks";
 
-/** The booklet's parts inventory: each candidate with the verdict the rules gave it. */
+/** The booklet's parts inventory: each candidate with its verdict and the manual page behind it. */
 export function Inventory({
   view,
   headingId,
@@ -18,23 +18,32 @@ export function Inventory({
     <section className="inventory" aria-labelledby={headingId} data-inventory>
       <h2 id={headingId}>Parts for this repair</h2>
       <ul>
-        {view.candidates.map((cand) => (
-          <li key={cand.id} data-candidate={cand.id} data-result={cand.verdict.verdict}>
-            <span className="part-glyph">
-              <BeltGlyph size={32} />
-            </span>
-            <span>
-              <span className="part-name">{candidateName(cand, view.partDescription)}</span>
-              <span className="sr-only">: </span>
-              <span className="part-claim">{claimLine(cand.claims)}</span>
-            </span>
-            <Badge result={cand.verdict.verdict} />
-          </li>
-        ))}
+        {view.candidates.map((cand) => {
+          const citation = identityCitation(cand.verdict);
+          return (
+            <li key={cand.id} data-candidate={cand.id} data-result={cand.verdict.verdict}>
+              <span className="part-glyph">
+                <BeltGlyph size={28} />
+              </span>
+              <span className="part-text">
+                <span className="part-name">{candidateName(cand, view.partDescription)}</span>
+                <span className="sr-only">: </span>
+                <span className="part-claim"> {claimLine(cand.claims)}</span>
+              </span>
+              <span className="part-verdict">
+                <Badge result={cand.verdict.verdict} />
+                {citation ? (
+                  <a className="cite" href={citation.url} data-cite>
+                    {citationLabel(citation, view.partNumber)}
+                  </a>
+                ) : null}
+              </span>
+            </li>
+          );
+        })}
       </ul>
       <p className="foot">
-        Manual part {view.partNumber}, {view.device.make} {view.device.model}.{" "}
-        {showLink ? <Link href={`/repairs/${view.id}`}>See every check and page</Link> : null}
+        {showLink ? <Link href={`/repairs/${view.id}`}>Every check and page</Link> : `Manual part ${view.partNumber}`}
       </p>
     </section>
   );

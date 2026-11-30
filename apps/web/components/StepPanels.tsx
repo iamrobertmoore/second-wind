@@ -1,76 +1,101 @@
+import type { NewPartView } from "../lib/home-case";
+import { citationLabel } from "../lib/home-case";
 import type { Step } from "../lib/spec-steps";
-import { splitStep } from "../lib/spec-steps";
-import { CitationLine } from "./Evidence";
+import { groupSteps } from "../lib/step-groups";
+import { Badge, CitationLine } from "./Evidence";
 import { BeltGlyph, LookSign, UnplugSign } from "./Marks";
+import { StepDrawing } from "./StepDrawings";
 
-const firstWords = (text: string, n: number): string => {
-  const words = text.split(/\s+/).filter((w) => w !== "");
-  return words.length > n ? `${words.slice(0, n).join(" ")} ...` : words.join(" ");
-};
-
-/** The repair as booklet steps: big numeral, the step, its check, and a call-out with the manual page. */
-export function StepPanels({ steps }: { steps: Step[] }) {
-  const parts = steps.map((s, i) => ({ ...splitStep(s.text), done: s.done, n: splitStep(s.text).n ?? i + 1 }));
+/**
+ * The repair as booklet panels. Each panel teaches one move with one drawing; a panel that is only a
+ * check (variant, part, dimensions) has none. The manual's page is cited once for the run.
+ */
+export function StepPanels({ steps, part, idPrefix = "sd" }: { steps: Step[]; part?: NewPartView; idPrefix?: string }) {
+  const { groups, run } = groupSteps(steps);
   return (
-    <ol className="booklet" data-steps>
-      {parts.map((p, i) => {
-        const prev = i > 0 ? parts[i - 1] : undefined;
-        const newBelt = /\bbelt\b/i.test(p.body);
-        const unplug = /\bunplug/i.test(p.body);
-        const hasCallout = p.citation !== undefined || newBelt || unplug;
-        return (
-          <li key={i} className={p.done ? "step step-done" : "step"} data-step={p.n}>
-            {prev ? (
-              <div className="step-ghost" aria-hidden="true">
-                Step {prev.n}: {firstWords(prev.body, 6)}
-              </div>
-            ) : null}
+    <div data-steps-wrap>
+      {run ? (
+        <p className="run-source callout" data-run-source>
+          <LookSign size={20} />
+          <span>
+            The manual&apos;s own steps below are from <CitationLine c={run} />
+          </span>
+        </p>
+      ) : null}
+      <ol className="booklet" data-steps>
+        {groups.map((g) => (
+          <li
+            key={g.n}
+            className={g.done ? "step step-done" : "step"}
+            data-step={g.n}
+            data-move={g.move}
+            data-pure-check={g.pureCheck ? "yes" : "no"}
+          >
             <div className="step-card">
               <span className="numeral numeral-md" aria-hidden="true">
-                {p.n}
+                {g.n}
               </span>
-              {hasCallout ? (
-                <div className="callout">
-                  {unplug ? (
+              <h3 className="step-title">
+                <span className="sr-only">Step {g.n}, {g.done ? "done" : "not done"}: </span>
+                {g.title}
+              </h3>
+              {g.drawing ? (
+                <div className="step-fig">
+                  <StepDrawing kind={g.drawing} idPrefix={idPrefix} />
+                </div>
+              ) : null}
+              {g.move === "unplug" || g.move === "dimensions" || (g.belt && part) ? (
+                <div className="callout step-callout">
+                  {g.move === "unplug" ? (
                     <p className="callout-part">
                       <UnplugSign /> Unplug from the mains
                     </p>
                   ) : null}
-                  {newBelt ? (
-                    <p className="callout-part">
-                      <BeltGlyph size={28} /> New part: the belt
+                  {g.move === "dimensions" ? (
+                    <p className="callout-part" data-dimensions>
+                      <Badge result="unknown" /> <span>The manual gives no size</span>
                     </p>
                   ) : null}
-                  {p.citation ? (
-                    <p>
-                      <CitationLine c={p.citation} />
+                  {g.belt && part ? (
+                    <p className="callout-part" data-new-part>
+                      <BeltGlyph size={28} />
+                      <span>
+                        New part: the {part.name}, {part.number}
+                      </span>
+                      <Badge result={part.result} />
+                      <a className="cite" href={part.citation.url}>
+                        {citationLabel(part.citation, part.number)}
+                      </a>
                     </p>
                   ) : null}
                 </div>
               ) : null}
-              <p className="step-body">
-                <span className="sr-only">
-                  Step {p.n}, {p.done ? "done" : "not done"}:{" "}
-                </span>
-                {p.done ? (
-                  <span className="step-state" aria-hidden="true">
-                    Done{" "}
-                  </span>
-                ) : null}
-                {p.body}
-              </p>
-              {p.check ? (
-                <p className="step-check">
-                  <LookSign size={20} />
-                  <span>
-                    <strong>Check:</strong> {p.check}
-                  </span>
-                </p>
-              ) : null}
+              <ol className="step-lines">
+                {g.lines.map((line, i) => (
+                  <li key={i}>
+                    <p className="step-body">
+                      {line.done ? (
+                        <span className="step-state" aria-hidden="true">
+                          Done{" "}
+                        </span>
+                      ) : null}
+                      {line.body}
+                    </p>
+                    {line.check ? (
+                      <p className="step-check">
+                        <LookSign size={20} />
+                        <span>
+                          <strong>Check:</strong> {line.check}
+                        </span>
+                      </p>
+                    ) : null}
+                  </li>
+                ))}
+              </ol>
             </div>
           </li>
-        );
-      })}
-    </ol>
+        ))}
+      </ol>
+    </div>
   );
 }

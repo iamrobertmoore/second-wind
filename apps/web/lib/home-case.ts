@@ -1,6 +1,6 @@
 // The hero case for the home page: the evidence card's view, plus the plain data
 // the live check needs to run the rules engine again in the browser.
-import type { Candidate, PlateEvidence } from "@second-wind/rules";
+import type { Candidate, Citation, PlateEvidence, Result, Verdict } from "@second-wind/rules";
 import type { Device as RegistryDevice, RepairCase } from "@second-wind/registry";
 import { plateEvidence } from "./adapter";
 import { buildCaseView } from "./case-view";
@@ -31,6 +31,33 @@ export function claimLine(claims: { models: string[]; partNumbers: string[] }): 
   if (claims.models.length > 0) bits.push(`model ${claims.models.slice(0, 3).join(", ")}${claims.models.length > 3 ? " and more" : ""}`);
   if (claims.partNumbers.length > 0) bits.push(`part ${claims.partNumbers.join(", ")}`);
   return bits.length > 0 ? `Claims ${bits.join("; ")}` : "Claims no model and no part number";
+}
+
+/** The citation the identity rule gave a verdict: the manual's parts list entry. */
+export function identityCitation(verdict: Verdict): Citation | undefined {
+  const identity = verdict.checks.find((c) => c.rule === "identity" && c.citations.length > 0);
+  return identity?.citations[0] ?? verdict.checks.find((c) => c.citations.length > 0)?.citations[0];
+}
+
+/** "PEB1060, ARP1552 parts list, page 6". */
+export function citationLabel(c: Pick<Citation, "manual" | "page">, partNumber: string): string {
+  return `${partNumber}, ${c.manual} parts list, page ${c.page}`;
+}
+
+export type NewPartView = { name: string; number: string; result: Result; citation: Citation };
+
+/** The new part in the repair: only a part the rules proved to fit, with the page that says so. */
+export function newPartView(view: CaseView): NewPartView | undefined {
+  const cand = view.candidates.find((c) => c.canOrder);
+  if (cand === undefined) return undefined;
+  const citation = identityCitation(cand.verdict);
+  if (citation === undefined) return undefined;
+  return {
+    name: view.partDescription.toLowerCase(),
+    number: view.partNumber,
+    result: cand.verdict.verdict,
+    citation,
+  };
 }
 
 export type HeroCase = { case: RepairCase; view: CaseView; live: LiveCheckInput };

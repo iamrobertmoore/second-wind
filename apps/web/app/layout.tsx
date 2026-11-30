@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { WordmarkSign } from "../components/Marks";
+import { NavLinks } from "../components/NavLinks";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -28,19 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <WordmarkSign size={30} />
               Second Wind
             </Link>
-            <nav aria-label="Main">
-              <ul>
-                <li>
-                  <Link href="/">Home</Link>
-                </li>
-                <li>
-                  <Link href="/check">Check a part</Link>
-                </li>
-                <li>
-                  <Link href="/kiro">Use it in Kiro</Link>
-                </li>
-              </ul>
-            </nav>
+            <NavLinks />
           </div>
         </header>
         <main id="main" className="wrap">

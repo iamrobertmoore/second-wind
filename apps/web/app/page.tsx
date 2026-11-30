@@ -7,7 +7,7 @@ import { Photo } from "../components/Photo";
 import { PlatterDrawing } from "../components/PlatterDrawing";
 import { StepPanels } from "../components/StepPanels";
 import { CASE_PHOTOS, UNSUPPORTED_SINCE, cases } from "../lib/data";
-import { heroCase } from "../lib/home-case";
+import { heroCase, newPartView } from "../lib/home-case";
 import { JUDGE_STEPS } from "../lib/judge-path";
 import { findRepairSteps } from "../lib/spec-steps";
 
@@ -19,7 +19,7 @@ export default function Home() {
   // The claim is shown only when the case file records an outcome and a sourced year exists.
   const revived = hero?.view.outcome !== undefined && year !== undefined;
   const repair = c ? findRepairSteps(c.device.make, c.device.model) : undefined;
-  const done = repair ? repair.steps.filter((s) => s.done).length : 0;
+  const newPart = hero ? newPartView(hero.view) : undefined;
   const typeCode = hero?.view.variant.variant?.typeCode;
 
   return (
@@ -33,8 +33,8 @@ export default function Home() {
             <h1 id="home-title">Will this part fit your exact model?</h1>
           </div>
           <p className="explainer">
-            Second Wind reads the rating plate on your old device, checks by rules whether a replacement part fits
-            your exact unit, and shows the evidence.
+            Photograph the rating plate. Second Wind checks by rules whether a part fits, and shows the page that
+            proves it.
           </p>
           <figure className="drawing">
             <PlatterDrawing />
@@ -48,11 +48,10 @@ export default function Home() {
             </div>
             <section className="first-check callout" aria-labelledby="live-title" data-live-check>
               <h2 id="live-title">
-                Check a belt for the {hero.view.device.make} {hero.view.device.model}
+                Check a belt for the <span className="nowrap">{hero.view.device.make} {hero.view.device.model}</span>
               </h2>
               <p className="lede-sm">
-                Pick a listing, or type what yours claims. The rules run in your browser and show the manual page
-                for every check.
+                Pick a listing, or type what yours claims.
               </p>
               <LiveCheck input={hero.live} {...(typeCode ? { typeCode } : {})} />
             </section>
@@ -67,10 +66,10 @@ export default function Home() {
         {repair && repair.steps.length > 0 ? (
           <>
             <p className="chapter-intro">
-              {done} of {repair.steps.length} steps done. From the Kiro spec <code>{repair.spec}</code>. Keep the
-              turntable unplugged until the reassembly step says otherwise.
+              From the Kiro spec <code>{repair.spec}</code>. Keep the turntable unplugged until the last step says
+              otherwise.
             </p>
-            <StepPanels steps={repair.steps} />
+            <StepPanels steps={repair.steps} {...(newPart ? { part: newPart } : {})} />
           </>
         ) : (
           <p>The repair spec has not been written yet, so there are no steps to show.</p>

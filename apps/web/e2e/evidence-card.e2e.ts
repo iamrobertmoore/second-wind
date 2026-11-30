@@ -59,11 +59,22 @@ test.describe("the PL-225 evidence card", () => {
     await expect(identity).toContainText("ARP1552, page 6");
   });
 
+  test("draws each step that is not a pure check and shows the new part with its page", async ({ page }) => {
+    await expect(page.locator("[data-steps] svg[role='img']")).toHaveCount(8);
+    await expect(page.locator("[data-pure-check='yes'] svg[role='img']")).toHaveCount(0);
+    const part = page.locator("[data-step='7'] [data-new-part]");
+    await expect(part.locator("[data-badge='fits']")).toBeVisible();
+    await expect(part.locator("a.cite")).toHaveText("PEB1060, ARP1552 parts list, page 6");
+    await expect(page.locator("[data-step='4'] [data-badge='unknown']")).toContainText("UNKNOWN");
+    await expect(page.locator("[data-inventory] a[data-cite]")).toHaveCount(3);
+  });
+
   test("opens with the parts inventory and numbers its sections", async ({ page }) => {
     const items = page.locator("[data-inventory] li");
     await expect(items).toHaveCount(3);
     await expect(items.nth(2)).toHaveAttribute("data-result", "does_not_fit");
     await expect(page.locator(".chapter-head .numeral")).toHaveText(["1", "2", "3", "4", "5", "6", "7"]);
-    await expect(page.locator("[data-steps] > li")).toHaveCount(16);
+    await expect(page.locator("[data-steps] > li")).toHaveCount(11);
+    await expect(page.locator(".step-ghost")).toHaveCount(0);
   });
 });

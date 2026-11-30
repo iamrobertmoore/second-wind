@@ -28,6 +28,22 @@ function plateFromCase() {
 }
 
 type Server = Awaited<ReturnType<typeof connect>>;
+
+/** An observable check for each of the manual's eight steps. They are authored, not manual facts. */
+const PL225_CHECKS = [
+  "the dust cover is off and set aside",
+  "the underside faces up and you can see the rim the belt runs on",
+  "the belt sits in the groove all the way round",
+  "your thumb is through the hole with a loop of belt on it",
+  "the loop is on your finger",
+  "the platter sits flat on the spindle and the loop is still on your finger",
+  "the belt runs flat on the pulley, with no twist, and the platter spins freely by hand",
+  "the mat lies flat on the platter",
+];
+const LIFT_STEP = {
+  text: "Lift the platter straight up off the spindle. The manual's next step assumes it is off.",
+  check: "the spindle is bare and the platter is in your hands",
+};
 let server: Server;
 let input: Record<string, unknown> & { candidates: { id: string; check: Record<string, unknown> }[] };
 
@@ -49,7 +65,17 @@ async function buildInput(chosen: string) {
     steps: { number: number; text: string }[];
     citation: Record<string, unknown>;
   }[];
-  const procedure = found.flatMap((p) => p.steps.map((s) => ({ text: `Manual step ${s.number} of ${p.steps.length}: ${s.text}`, citation: p.citation })));
+  const procedure = found.flatMap((p) =>
+    p.steps.flatMap((s) => {
+      const manualStep = {
+        text: `Manual step ${s.number} of ${p.steps.length}: ${s.text}`,
+        citation: p.citation,
+        check: PL225_CHECKS[s.number - 1],
+      };
+      // The manual's next step assumes the platter is off the spindle, so the repair says so once.
+      return s.number === 1 ? [manualStep, LIFT_STEP] : [manualStep];
+    }),
+  );
   return {
     device: pl225!.device,
     part: "belt",
@@ -160,14 +186,19 @@ describe("repair spec for the Pioneer PL-225 belt, from real registry data", () 
     expect(byNumber).toContain("packaging shows PEB1060");
   });
 
-  it("uses the manual's eight steps for attaching the platter belt, each citing page 3", () => {
+  it("uses the manual's eight steps for attaching the platter belt, citing page 3 once for the run", () => {
     const tasks = renderRepairSpec(input).files["tasks.md"] as string;
     const fitting = tasks.split("\n").filter((l) => l.includes("Manual step "));
     expect(fitting).toHaveLength(8);
     fitting.forEach((l, i) => {
       expect(l).toContain(`Manual step ${i + 1} of 8: `);
-      expect(l).toContain("PL-225 operating instructions, page 3, https://www.manualslib.com/manual/1861664/Pioneer-Pl-225.html?page=3");
     });
+    const source = "PL-225 operating instructions, page 3, https://www.manualslib.com/manual/1861664/Pioneer-Pl-225.html?page=3";
+    expect(tasks.split(source)).toHaveLength(2);
+    expect(fitting[0]).toContain(source);
+    const checks = fitting.map((l) => l.slice(l.lastIndexOf(" Check: ")));
+    expect(new Set(checks).size).toBe(8);
+    expect(tasks).not.toContain("the step is done as the manual says");
     expect(fitting[0]).toContain("Pull dust cover up and off of rear hinges.");
     expect(fitting[3]).toContain("Slip belt over thumb and pull out, inserting thumb in hole.");
     expect(fitting[6]).toContain("flat on the pulley, not twisted");
