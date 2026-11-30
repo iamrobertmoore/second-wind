@@ -1,0 +1,222 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
+import { decide, resolveVariant } from "@second-wind/rules";
+import type { Candidate, MeasuredDimension, Verdict } from "@second-wind/rules";
+import type { Device } from "@second-wind/registry";
+import { toRulesDevice } from "../lib/adapter";
+import { VerdictPanel } from "./Evidence";
+
+const NOT_SURE = "__not_sure__";
+
+const list = (text: string): string[] =>
+  text
+    .split(/[,\n]/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+
+/** Blank means "not stated". Anything else must be a finite number. */
+function num(text: string): number | undefined {
+  if (text.trim() === "") return undefined;
+  const n = Number(text);
+  return Number.isFinite(n) ? n : undefined;
+}
+
+/** One dimension per line: a name, then a number, for example "length 195". */
+function dimensions(text: string): MeasuredDimension[] {
+  const out: MeasuredDimension[] = [];
+  for (const line of text.split("\n")) {
+    const m = /^\s*(.+?)\s*[:=]?\s*(-?\d+(?:\.\d+)?)\s*(?:mm|cm|in)?\s*$/.exec(line);
+    if (m?.[1] !== undefined && m[2] !== undefined) out.push({ name: m[1], value: Number(m[2]) });
+  }
+  return out;
+}
+
+export function FitForm({ devices }: { devices: Device[] }) {
+  const makes = useMemo(() => [...new Set(devices.map((d) => d.make))], [devices]);
+  const [make, setMake] = useState(makes[0] ?? "");
+  const models = devices.filter((d) => d.make === make);
+  const [model, setModel] = useState(models[0]?.model ?? "");
+  const [type, setType] = useState("");
+  const [partNumber, setPartNumber] = useState("");
+  const [claimedParts, setClaimedParts] = useState("");
+  const [claimedModels, setClaimedModels] = useState("");
+  const [vMin, setVMin] = useState("");
+  const [vMax, setVMax] = useState("");
+  const [connType, setConnType] = useState("");
+  const [connPins, setConnPins] = useState("");
+  const [dims, setDims] = useState("");
+  const [result, setResult] = useState<{ verdict: Verdict; partChecked: string } | null>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+
+  const registryDevice = devices.find((d) => d.make === make && d.model === model);
+  const view = useMemo(() => (registryDevice ? toRulesDevice(registryDevice) : undefined), [registryDevice]);
+
+  function onMake(next: string) {
+    setMake(next);
+    setModel(devices.find((d) => d.make === next)?.model ?? "");
+    setType("");
+    setPartNumber("");
+    setResult(null);
+  }
+
+  function onModel(next: string) {
+    setModel(next);
+    setType("");
+    setPartNumber("");
+    setResult(null);
+  }
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (!view) return;
+    const variant =
+      type === NOT_SURE || type === ""
+        ? resolveVariant(view.device, {})
+        : resolveVariant(view.device, { printedTypeCode: type });
+    const part = view.parts.find((p) => p.partNumber === partNumber);
+    const min = num(vMin);
+    const max = num(vMax);
+    const pins = num(connPins);
+    const claims: Candidate["claims"] = {
+      models: list(claimedModels),
+      partNumbers: list(claimedParts),
+    };
+    if (min !== undefined && max !== undefined) claims.ratedVolts = { min, max };
+    if (connType.trim() !== "") {
+      claims.connector = pins === undefined ? { type: connType.trim() } : { type: connType.trim(), pins };
+    }
+    const measured = dimensions(dims);
+    if (measured.length > 0) claims.dimensions = measured;
+
+    const ctx = { device: view.device, variant, candidate: { claims } };
+    setResult({
+      verdict: decide(part ? { ...ctx, part } : ctx),
+      partChecked: part ? `${part.description} ${part.partNumber}` : "no listed part",
+    });
+  }
+
+  const variants = registryDevice?.variants ?? [];
+  const parts = view?.parts ?? [];
+  const canOrder = result !== null && result.verdict.verdict === "fits" && !result.verdict.requiresTechnician;
+
+  return (
+    <>
+      <form className="fit" onSubmit={onSubmit} data-ready={ready ? "yes" : "no"}>
+        <label>
+          Make
+          <select value={make} onChange={(e) => onMake(e.target.value)}>
+            {makes.map((m) => (
+              <option key={m} value={m}>{m}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Model
+          <select value={model} onChange={(e) => onModel(e.target.value)}>
+            {models.map((d) => (
+              <option key={d.model} value={d.model}>{d.model}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Type
+          <span className="hint">The type letters are in the manual&apos;s table. If your plate does not print them, choose &quot;I am not sure&quot;.</span>
+          <select value={type} onChange={(e) => setType(e.target.value)} required>
+            <option value="">Choose a type</option>
+            {variants.map((v) => (
+              <option key={v.type} value={v.type}>
+                {v.type} ({v.destination})
+              </option>
+            ))}
+            <option value={NOT_SURE}>I am not sure</option>
+          </select>
+        </label>
+        {variants.length === 0 ? (
+          <p className="status">
+            The registry has no verified types for this model yet. Photograph the rating plate on the back.
+          </p>
+        ) : null}
+
+        <label>
+          Part to replace
+          <select value={partNumber} onChange={(e) => setPartNumber(e.target.value)} disabled={parts.length === 0}>
+            <option value="">{parts.length === 0 ? "No parts listed" : "Choose a part"}</option>
+            {parts.map((p) => (
+              <option key={p.partNumber} value={p.partNumber}>
+                {p.description} ({p.partNumber}){p.safetyCritical ? ", safety-critical" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+        {parts.length === 0 ? (
+          <p className="status">
+            The registry lists no parts for this model, so only the checks that need no part can run.
+          </p>
+        ) : null}
+
+        <fieldset>
+          <legend>What the listing says</legend>
+          <label>
+            Part numbers it claims
+            <span className="hint">Separate with commas. Leave blank if it names none.</span>
+            <input type="text" value={claimedParts} onChange={(e) => setClaimedParts(e.target.value)} />
+          </label>
+          <label>
+            Models it claims
+            <span className="hint">For example PL-225. Leave blank if it names none.</span>
+            <input type="text" value={claimedModels} onChange={(e) => setClaimedModels(e.target.value)} />
+          </label>
+          <div className="row">
+            <div>
+              <label>
+                Rated from (volts)
+                <input type="text" inputMode="decimal" value={vMin} onChange={(e) => setVMin(e.target.value)} />
+              </label>
+            </div>
+            <div>
+              <label>
+                Rated up to (volts)
+                <input type="text" inputMode="decimal" value={vMax} onChange={(e) => setVMax(e.target.value)} />
+              </label>
+            </div>
+          </div>
+          <div className="row">
+            <div>
+              <label>
+                Connector type
+                <input type="text" value={connType} onChange={(e) => setConnType(e.target.value)} />
+              </label>
+            </div>
+            <div>
+              <label>
+                Pins
+                <input type="text" inputMode="numeric" value={connPins} onChange={(e) => setConnPins(e.target.value)} />
+              </label>
+            </div>
+          </div>
+          <label>
+            Dimensions
+            <span className="hint">One per line: a name, then a number. For example: length 195</span>
+            <textarea rows={3} value={dims} onChange={(e) => setDims(e.target.value)} />
+          </label>
+        </fieldset>
+
+        <button className="primary" type="submit">Check the part</button>
+      </form>
+
+      <section aria-labelledby="result-title" aria-live="polite" id="result">
+        {result ? (
+          <>
+            <h2 id="result-title">
+              Result for {make} {model}, {result.partChecked}
+            </h2>
+            <VerdictPanel verdict={result.verdict} canOrder={canOrder} />
+          </>
+        ) : null}
+      </section>
+    </>
+  );
+}
