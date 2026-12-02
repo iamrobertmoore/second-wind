@@ -428,27 +428,29 @@ function PlugDrawing({ id }: { id: string }) {
   );
 }
 
-function StrobeDrawing({ id }: { id: string }) {
+function TryDrawing({ id }: { id: string }) {
   return (
     <Scene
       id={id}
-      title="Check the speed with the strobe disc"
-      desc="The turntable, in gray, has a strobe disc on its platter, drawn as rings. One ring is drawn solid: the ring that should stand still under mains light. A curved arrow shows the platter turning."
+      title="Try it: swing the arm in"
+      desc="The turntable, in gray, with its platter back on. The tonearm, drawn solid, has been swung in over the platter. A curved arrow shows the platter turning."
       labels={[
-        { x: 60, y: 100, to: [200, 250], children: "Strobe disc" },
-        { x: 680, y: 100, align: "end", to: [314, 262], children: "Ring stands still" },
+        { x: 60, y: 100, to: [200, 250], children: "Platter" },
+        { x: 680, y: 100, align: "end", to: [402, 236], children: "Arm swung in" },
       ]}
     >
       <Box k={[260, 200]} a={90} b={90} h={18} look="ghost" />
       <Cyl cx={260} cy={262} rx={100} ry={50} h={14} look="ghost" />
       <ellipse cx="260" cy="262" rx="84" ry="42" fill={PAPER} />
-      <ellipse cx="260" cy="262" rx="70" ry="35" strokeDasharray="2 6" strokeWidth="3" />
-      <ellipse cx="260" cy="262" rx="54" ry="27" strokeWidth="4" />
-      <ellipse cx="260" cy="262" rx="38" ry="19" strokeDasharray="2 6" strokeWidth="3" />
-      <ellipse cx="260" cy="262" rx="22" ry="11" strokeDasharray="2 6" strokeWidth="3" />
+      <ellipse cx="260" cy="262" rx="5" ry="2.5" fill={INK} stroke="none" />
+      <g strokeWidth="6" strokeLinecap="round">
+        <path d="M392 246 L320 262" />
+        <path d="M320 262 L304 260" strokeWidth="11" />
+        <circle cx="392" cy="246" r="11" fill={PAPER} strokeWidth="4" />
+      </g>
       <g strokeWidth="2.5">
-        <path d="M392 214 C 430 226, 436 262, 410 286" strokeDasharray="9 8" />
-        <path d="M424 280 L410 286 L412 270" />
+        <path d="M150 300 C 190 330, 260 336, 320 318" strokeDasharray="9 8" />
+        <path d="M306 312 L320 318 L308 328" />
       </g>
     </Scene>
   );
@@ -574,7 +576,7 @@ const DRAWINGS: Record<DrawingKey, (props: { id: string; part?: NewPartView }) =
   lower: LowerDrawing,
   release: ReleaseDrawing,
   plug: PlugDrawing,
-  strobe: StrobeDrawing,
+  try: TryDrawing,
 };
 
 /** The drawing for one move. `idPrefix` keeps the SVG ids unique when a page shows the drawings twice. */

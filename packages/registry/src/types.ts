@@ -144,4 +144,8 @@ export interface RepairCase {
   candidate_parts: CandidatePart[];
   /** How the repair will be proved once it is done. */
   planned_check?: string;
+  /** What happened once the repair was done, in the owner's words. */
+  outcome?: string;
+  /** Tasks in the repair spec that did not apply to this unit, by task number. */
+  skipped_steps?: { task: number; reason: string }[];
 }

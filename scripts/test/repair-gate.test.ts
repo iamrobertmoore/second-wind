@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { evaluate } from "../repair-gate.mjs";
 
 const script = join(dirname(fileURLToPath(import.meta.url)), "..", "repair-gate.mjs");
+const committed = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".kiro", "specs", "repair-pioneer-pl-225-belt", "verdict.json");
 
 let root: string;
 beforeEach(() => {
@@ -37,11 +38,28 @@ function write(path: string, key = "path") {
 }
 
 describe("repair gate, as a command", () => {
-  it("allows the write when the recorded verdict is fits", () => {
+  it("allows the write when the rules, run again on the recorded input, still say fits", () => {
+    record(readFileSync(committed, "utf8"));
+    const out = run(write(tasksPath()));
+    expect(out.stderr).toBe("");
+    expect(out.code).toBe(0);
+  });
+
+  it("blocks a fits record whose own input does not fit when the rules run again", () => {
+    const real = JSON.parse(readFileSync(committed, "utf8"));
+    // The generic belt C, claiming nothing, with the verdict edited to fits.
+    real.input.candidate = { part: "belt", models: [], part_numbers: [] };
+    record(real);
+    const out = run(write(tasksPath()));
+    expect(out.code).toBe(2);
+    expect(out.stderr).toContain("say does_not_fit");
+  });
+
+  it("blocks a fits record that does not hold its input", () => {
     record({ verdict: "fits", checks: [{ rule: "identity", result: "fits" }, { rule: "voltage", result: "skipped" }] });
     const out = run(write(tasksPath()));
-    expect(out.code).toBe(0);
-    expect(out.stderr).toBe("");
+    expect(out.code).toBe(2);
+    expect(out.stderr).toContain("cannot run the rules again");
   });
 
   it("blocks the write when the recorded verdict is unknown, and says to photograph the plate", () => {

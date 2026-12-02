@@ -121,7 +121,7 @@ export function CandidateCallout({ verdict, canOrder }: { verdict: Verdict; canO
           <span>The manual marks this part as safety-critical. This repair needs a qualified technician.</span>
         </p>
       ) : null}
-      {canOrder ? <p>This part is proven to fit by the rules.</p> : null}
+      {canOrder ? <p>No rule found a reason it does not fit. Checks the manual has no data for are listed as skipped.</p> : null}
       {shown.length > 0 ? <CheckList checks={shown} /> : null}
       {skipped ? (
         <p className="skipped" data-skipped>
@@ -181,7 +181,7 @@ export function VerdictPanel({
           <span>The manual marks this part as safety-critical. This repair needs a qualified technician.</span>
         </p>
       ) : null}
-      {canOrder ? <p>This part is proven to fit by the rules below.</p> : null}
+      {canOrder ? <p>No rule below found a reason it does not fit. Checks the manual has no data for are skipped.</p> : null}
       <p className="muted">A listing&apos;s claim is the seller&apos;s statement, not a measurement.</p>
       <CheckList checks={shown} />
       {skipped ? (

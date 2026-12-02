@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { heroCase, citationLabel, identityCitation, newPartView } from "../lib/home-case";
-import { findRepairSteps } from "../lib/spec-steps";
+import { applySkipped, findRepairSteps } from "../lib/spec-steps";
 import { classify, groupSteps } from "../lib/step-groups";
 
 const repair = findRepairSteps("Pioneer", "PL-225");
@@ -21,7 +21,7 @@ describe("grouping the repair into drawn panels", () => {
       "lower",
       "release",
       "plug",
-      "strobe",
+      "try",
     ]);
     expect(groups.map((g) => g.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     expect(groups.length % 6).toBe(0);
@@ -41,7 +41,7 @@ describe("grouping the repair into drawn panels", () => {
     expect(groups[7]?.lines).toHaveLength(2);
   });
 
-  it("splits the last moves: mat, put back and plug in, then try it with the strobe disc", () => {
+  it("splits the last moves: mat, put back and plug in, then try it", () => {
     expect(groups[10]?.lines).toHaveLength(3);
     expect(groups[11]?.lines).toHaveLength(2);
     expect(groups[11]?.lines[0]?.body).toMatch(/^Try it/);
@@ -109,5 +109,26 @@ describe("the new part in the steps", () => {
     for (const c of hero.view.candidates) {
       expect(identityCitation(c.verdict), c.id).toMatchObject({ manual: "ARP1552", page: "6" });
     }
+  });
+});
+
+describe("the finished repair", () => {
+  const hero = heroCase()!;
+  const steps = applySkipped(repair.steps, hero.case.skipped_steps);
+  const done = groupSteps(steps).groups;
+
+  it("ticks tasks only on a case that records an outcome", () => {
+    expect(repair.steps.some((s) => s.done)).toBe(true);
+    expect(hero.view.outcome).toBeDefined();
+  });
+
+  it("marks the dust cover and the mat as not needed, with the reason, and not as done", () => {
+    const skipped = steps.filter((s) => s.skipped !== undefined);
+    expect(skipped.map((s) => s.done)).toEqual([false, false]);
+    expect(skipped.map((s) => s.skipped)).toEqual(["This deck has no dust cover.", "This deck has no platter mat."]);
+  });
+
+  it("closes every panel once each task is ticked or not needed", () => {
+    expect(done.every((g) => g.done)).toBe(true);
   });
 });

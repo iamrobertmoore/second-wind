@@ -26,7 +26,7 @@ The Pioneer PL-225 has this problem: Platter does not rotate. This spec repairs 
 - Variant: type WB, inferred from the plate.
 - Manual variant table: ARP1722, page 2, https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=2, "WB ... AC220V-240V ... United kingdom".
 - The plate prints no type letters, so the variant is worked out by elimination:
-  1. The plate prints 220 to 240 V. Removed: RD. Left: WEM, WB. Source: ARP1722, page 2, https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=2, "RD ... 110V-127V, 220V-240V ... General export".
+  1. The plate prints one supply range, 220 to 240 V. A dual-voltage type's plate prints both of its ranges. Removed: RD. Left: WEM, WB. Source: ARP1722, page 2, https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=2, "RD ... 110V-127V, 220V-240V ... General export".
   2. The plate carries the BEAB mark, which belongs to United Kingdom. Removed: WEM. Left: WB. Source: ARP1722, page 2, https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=2, "WEM ... AC220V-240V ... European continent".
 - One step rests on an approval mark. The mark is evidence from the plate, outside the manual.
 
@@ -37,7 +37,7 @@ The Pioneer PL-225 has this problem: Platter does not rotate. This spec repairs 
 - Verdict: `fits` (the part this repair uses).
 - The listing claims: models: PL-225. This is the seller's statement, not a measurement.
 - Rule `voltage`: `skipped`. mechanical part: no electrical rating
-- Rule `identity`: `fits`. The listing claims model PL-225, the exact model. A listing's claim is the seller's statement, not a measurement.
+- Rule `identity`: `fits`. The listing claims model PL-225, the exact model, but no part number. A part-number match would be stronger. A listing's claim is the seller's statement, not a measurement.
   - Evidence: ARP1552, page 6, https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=6, "6 PEB1060 Belt".
 - Rule `connector`: `skipped`. The manual gives no connector for this part.
 - Rule `dimension`: `skipped`. The manual gives no dimensions for this part.
@@ -67,6 +67,6 @@ The Pioneer PL-225 has this problem: Platter does not rotate. This spec repairs 
 
 ## Outcome
 
-The original symptom no longer occurs. The platter turns again at the right speed.
+The original symptom no longer occurs. Belt A fitted on 2 December 2026 with the manual's eight steps. The platter turns again.
 
-Planned check: platter turns at 33 1/3 rpm and at 45 rpm; the matching ring of a 50 Hz strobe disc stands still under mains lighting.
+Planned check: the platter turns when the tonearm is swung in.

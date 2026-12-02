@@ -34,7 +34,7 @@ export function identity(ctx: FitContext): Check {
     return requireEvidence({
       rule: "identity",
       result: "fits",
-      summary: `The listing claims model ${modelClaim}, the exact model. ${SELLER_NOTE}`,
+      summary: `The listing claims model ${modelClaim}, the exact model, but no part number. A part-number match would be stronger. ${SELLER_NOTE}`,
       citations: [part.citation],
     });
   }

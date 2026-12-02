@@ -20,8 +20,9 @@ export function Figures() {
         <div className="callout">
           <p className="figure-num">About £{SAVING.savedGbp} saved</p>
           <p>
-            A new entry-level belt-drive turntable was listed at £{SAVING.newPriceGbp} on {SAVING.readOn}. This repair
-            costs about £{SAVING.repairGbp}: the deck at £{SAVING.deckGbp} plus the belt at £{SAVING.beltGbp}.
+            A new entry-level belt-drive turntable was listed at £{SAVING.newPriceGbp} on {SAVING.readOn}. The
+            broken deck and its new belt cost about £{SAVING.repairGbp} together: £{SAVING.deckGbp} and{" "}
+            £{SAVING.beltGbp}, before postage.
           </p>
           <p className="source">
             Source: <a href={SOURCES_HREF}>{SOURCES_PATH}</a>.

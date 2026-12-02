@@ -70,7 +70,7 @@ export function observationText(text: string): string {
   out = out.replace(/^runs:\s*(\w)/i, (_m, first: string) => first.toUpperCase());
   out = out.replace(/^unknown;\s*video frames suggest\s+/i, "Not known. The video suggests ");
   out = out.replace(/^unknown;\s*(\w)/i, (_m, first: string) => `Not known. ${first.toUpperCase()}`);
-  out = out.replace(/\s*Irrelevant to the strobe-disc payoff\.?/i, " It does not matter for the speed check.");
+  out = out.replace(/\s*Irrelevant to the belt repair\.?/i, " It does not matter for the belt repair.");
   out = out.replace(/\b(\d{1,2}) Nov (\d{4})/g, "$1 November $2");
   out = capital(out);
   if (!/[.!?]$/.test(out)) out = `${out}.`;

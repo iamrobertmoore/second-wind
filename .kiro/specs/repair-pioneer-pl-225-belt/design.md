@@ -16,7 +16,7 @@ plate photo
 | Candidate | Rule | Result | Why | Evidence |
 | --- | --- | --- | --- | --- |
 | belt-A | voltage | skipped | mechanical part: no electrical rating |  |
-| belt-A | identity | fits | The listing claims model PL-225, the exact model. A listing's claim is the seller's statement, not a measurement. | ARP1552, page 6, https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=6, "6 PEB1060 Belt" |
+| belt-A | identity | fits | The listing claims model PL-225, the exact model, but no part number. A part-number match would be stronger. A listing's claim is the seller's statement, not a measurement. | ARP1552, page 6, https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=6, "6 PEB1060 Belt" |
 | belt-A | connector | skipped | The manual gives no connector for this part. |  |
 | belt-A | dimension | skipped | The manual gives no dimensions for this part. |  |
 | belt-A | supply_source | skipped | The manual does not say the device is powered from another unit. |  |
@@ -33,4 +33,4 @@ plate photo
 
 ## Verdict record
 
-`verdict.json` is the `check_fit` verdict for the chosen part, copied unchanged. The gate reads it before `tasks.md` is written.
+`verdict.json` is the `check_fit` verdict for the chosen part, copied unchanged, with the input it was given. Before `tasks.md` is written, the gate runs the rules again on that input and blocks the write unless they still say fits.

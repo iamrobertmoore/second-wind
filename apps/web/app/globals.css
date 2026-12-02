@@ -416,6 +416,7 @@ input::placeholder { color: var(--ink-2); opacity: 1; }
 .step-card .callout p { margin: 0.2rem 0; }
 .cite, .citation a { overflow-wrap: normal; word-break: normal; hyphens: manual; }
 .cite { font-weight: 650; }
+.step-skip { margin: 0 0 0.25rem; font-size: 0.9375rem; font-weight: 600; }
 .step-state { display: inline-block; border: var(--line); border-radius: 4px; padding: 0 0.35rem; margin-right: 0.35rem; font-weight: 800; font-size: 0.875rem; background: var(--paper); }
 .callout cite { font-style: normal; }
 .step-done .step-card { background: var(--paper); }

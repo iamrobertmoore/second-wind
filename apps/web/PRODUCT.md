@@ -15,14 +15,14 @@ Second Wind brings abandoned electronics back to life. The owner photographs the
 
 ## Positioning
 - The exact variant, read from the plate and confirmed (or inferred by elimination, with every step shown) against the manual's variant table.
-- A part proven to fit by deterministic rules, or rejected with the rule and the manual page that rejected it. The model proposes; the rules decide; "unknown" is never "fits".
+- A part accepted by deterministic rules, or rejected with the rule and the manual page that rejected it. The model proposes; the rules decide; "unknown" is never "fits".
 - The repair written as a real Kiro spec with numbered, checkable steps.
 - Never a generic "AI repair assistant" or camera-based fault diagnosis.
 
 ## Operating Context
 - The website shows evidence cards for repaired devices and a "check a part" form that runs the same rules engine in the browser. Plate reading from a photo happens inside Kiro (the power), not on the site.
 - No API keys, no server-side model calls, no tracking.
-- The hero case: a Pioneer PL-225 bought "spares or repairs" because its belt had perished; plate infers type WB (UK, 220 to 240 V); the belt is accepted on its PL-225 claim; the fitting steps come from the owner's manual, page 3; the proof is a 50 Hz strobe disc standing still at 33 1/3 and 45 rpm.
+- The hero case: a Pioneer PL-225 bought "spares or repairs" because its belt had perished; plate infers type WB (UK, 220 to 240 V); the belt is accepted on its PL-225 claim; the fitting steps come from the owner's manual, page 3; it was fitted on 2 December 2026 and the platter turns again.
 
 ## Capabilities and Constraints
 - Stack: Next.js App Router, static, deployed on Vercel; rules engine and registry are shared TypeScript packages.

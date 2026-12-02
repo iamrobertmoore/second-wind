@@ -152,7 +152,7 @@ function design(input, chosen) {
   }
   out.push("");
   out.push("## Verdict record", "");
-  out.push("`verdict.json` is the `check_fit` verdict for the chosen part, copied unchanged. The gate reads it before `tasks.md` is written.", "");
+  out.push("`verdict.json` is the `check_fit` verdict for the chosen part, copied unchanged, with the input it was given. Before `tasks.md` is written, the gate runs the rules again on that input and blocks the write unless they still say fits.", "");
   return out.join("\n");
 }
 
@@ -229,6 +229,8 @@ function tasks(input, chosen) {
 export function renderRepairSpec(input) {
   const chosen = checkInput(input);
   const record = { ...chosen.check.verdict, requires_technician: chosen.check.verdict.requiresTechnician === true };
+  // The check_fit input, so the gate can run the rules again instead of trusting this file.
+  if (chosen.check.input !== undefined) record.input = chosen.check.input;
   return {
     folder: folderName(input.device, input.part),
     files: {

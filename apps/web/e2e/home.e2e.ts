@@ -163,13 +163,14 @@ test.describe("the home page", () => {
     }
   });
 
-  test("shows the planned strobe-disc check, the sourced figures and the Kiro path", async ({ page }) => {
+  test("shows the check that was run, the sourced figures and the Kiro path", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("[data-planned-check]")).toContainText("50 Hz strobe disc");
+    await expect(page.locator("[data-planned-check]")).toContainText("the platter turns when the tonearm is swung in");
     await expect(page.getByRole("link", { name: "Global E-waste Monitor 2024, ITU and UNITAR" })).toBeVisible();
     await expect(page.getByText("About £84 saved")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Use it in Kiro", level: 2 })).toBeVisible();
-    await expect(page.getByText("Repair in progress")).toBeVisible();
+    await expect(page.getByText("The platter turns again.").first()).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(/rpm|strobe/i);
   });
 
   test("draws a 3px accent focus ring", async ({ page }) => {
@@ -328,11 +329,13 @@ test.describe("the new step drawings", () => {
     await expect(page.locator("[data-step='4'] .dkey")).toContainText("Size not in the manual");
   });
 
-  test("draws the strobe disc check as its own panel, last", async ({ page }) => {
+  test("draws trying it as its own panel, last, and marks every panel finished", async ({ page }) => {
     await page.goto("/");
     const step = page.locator("[data-step='12']");
-    await expect(step).toHaveAttribute("data-move", "strobe");
-    await expect(step.locator("svg[role='img'] title")).toHaveText("Check the speed with the strobe disc");
+    await expect(step).toHaveAttribute("data-move", "try");
+    await expect(step.locator("svg[role='img'] title")).toHaveText("Try it: swing the arm in");
+    await expect(page.locator("[data-steps] > li.step-done")).toHaveCount(12);
+    await expect(page.locator("[data-steps]")).toContainText("This deck has no dust cover.");
   });
 });
 

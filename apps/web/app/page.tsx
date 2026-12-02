@@ -10,7 +10,7 @@ import { Rich } from "../components/Rich";
 import { CASE_PHOTOS, UNSUPPORTED_SINCE, cases } from "../lib/data";
 import { heroCase, newPartView, ownerContext } from "../lib/home-case";
 import { JUDGE_STEPS } from "../lib/judge-path";
-import { findRepairSteps } from "../lib/spec-steps";
+import { applySkipped, findRepairSteps } from "../lib/spec-steps";
 
 export default function Home() {
   const hero = heroCase();
@@ -34,8 +34,7 @@ export default function Home() {
             <h1 id="home-title">Will this part fit your exact model?</h1>
           </div>
           <p className="explainer">
-            Photograph the rating plate. Second Wind checks by rules whether a part fits, and shows the page that
-            proves it.
+            In Kiro, photograph the rating plate. Fixed rules check whether a part fits, and show the manual page.
           </p>
           <figure className="drawing">
             <PlatterDrawing />
@@ -71,7 +70,7 @@ export default function Home() {
               otherwise.
             </p>
             <StepPanels
-              steps={repair.steps}
+              steps={applySkipped(repair.steps, c?.skipped_steps)}
               {...(newPart ? { part: newPart } : {})}
               {...(hero ? { owner: ownerContext(hero.view) } : {})}
             />
@@ -84,7 +83,7 @@ export default function Home() {
       {hero ? (
         <section className="chapter" aria-labelledby="proof-title">
           <div className="chapter-head">
-            <h2 id="proof-title">How you will know it works</h2>
+            <h2 id="proof-title">How you know it works</h2>
           </div>
           <div className="split">
             <div className="callout">
@@ -92,14 +91,10 @@ export default function Home() {
                 <p className="step-check" data-planned-check>
                   <LookSign size={20} />
                   <span>
-                    <strong>Planned check:</strong> {hero.view.plannedCheck}.
+                    <strong>The check:</strong> {hero.view.plannedCheck}.
                   </span>
                 </p>
               ) : null}
-              <p>
-                A strobe disc is a printed card of rings. Under mains lighting, the ring for the right speed seems to
-                stand still. If it drifts, the speed is wrong.
-              </p>
               {revived ? (
                 <p className="status">Unsupported since {year}. Working again today.</p>
               ) : hero.view.outcome ? (
@@ -108,7 +103,7 @@ export default function Home() {
                 <p className="status">Repair in progress. The turntable is not working again yet.</p>
               )}
             </div>
-            {photo ? <Photo photo={photo} caption="A 1980s belt-drive turntable" /> : null}
+            {photo ? <Photo photo={photo} caption={`The ${hero.view.device.model} after the repair`} /> : null}
           </div>
         </section>
       ) : null}

@@ -34,7 +34,7 @@ export function resolveVariant(device: Device, plate: PlateEvidence): VariantRes
 
   const apply = (
     kind: EliminationStep["kind"],
-    evidence: string,
+    evidence: string | ((removed: Variant[]) => string),
     keep: (variant: Variant) => boolean,
   ): void => {
     const removed = remaining.filter((v) => !keep(v));
@@ -44,7 +44,7 @@ export function resolveVariant(device: Device, plate: PlateEvidence): VariantRes
     if (source === undefined) return;
     steps.push({
       kind,
-      evidence,
+      evidence: typeof evidence === "string" ? evidence : evidence(removed),
       removed: removed.map((v) => v.typeCode),
       remaining: kept.map((v) => v.typeCode),
       citation: source.citation,
@@ -54,7 +54,11 @@ export function resolveVariant(device: Device, plate: PlateEvidence): VariantRes
   if (supply !== undefined) {
     apply(
       "supply_range",
-      `The plate prints ${formatRange(supply, "V")}.`,
+      // Say why a type whose table row includes the printed range is still removed.
+      (removed) =>
+        removed.some((v) => (v.supplyRanges?.length ?? 0) > 1)
+          ? `The plate prints one supply range, ${formatRange(supply, "V")}. A dual-voltage type's plate prints both of its ranges.`
+          : `The plate prints ${formatRange(supply, "V")}.`,
       // A type with several separate ranges prints all of them, so one printed range rules it out.
       (v) =>
         isValidRange(v.supplyVolts) &&

@@ -10,7 +10,7 @@ import { buildCaseView, longDate } from "../../../lib/case-view";
 import { CASE_PHOTOS, CASE_TARGETS, cases, findCase, findDevice } from "../../../lib/data";
 import { candidateName, newPartView, ownerContext } from "../../../lib/home-case";
 import { observationLabel, observationText, stepCountLine } from "../../../lib/owner-text";
-import { findRepairSteps } from "../../../lib/spec-steps";
+import { applySkipped, findRepairSteps } from "../../../lib/spec-steps";
 import { groupSteps } from "../../../lib/step-groups";
 
 type Params = { case: string };
@@ -234,7 +234,7 @@ export default async function RepairPage({ params }: { params: Promise<Params> }
               </p>
             ) : null}
             <StepPanels
-              steps={repair.steps}
+              steps={applySkipped(repair.steps, c.skipped_steps)}
               {...(newPart ? { part: newPart } : {})}
               owner={ownerContext(view)}
               idPrefix="card"
@@ -261,12 +261,17 @@ export default async function RepairPage({ params }: { params: Promise<Params> }
       </Chapter>
 
       <Chapter n={6} id="outcome-title" title="The outcome">
-        <div className="callout">
-          <p>{view.outcome ?? "Outcome pending. This page shows a result only when the case file records one."}</p>
-          {view.plannedCheck ? (
-            <p data-planned-check>
-              Planned check: <strong>{view.plannedCheck}</strong>.
-            </p>
+        <div className="split">
+          <div className="callout">
+            <p>{view.outcome ?? "Outcome pending. This page shows a result only when the case file records one."}</p>
+            {view.plannedCheck ? (
+              <p data-planned-check>
+                The check: <strong>{view.plannedCheck}</strong>.
+              </p>
+            ) : null}
+          </div>
+          {view.outcome && photos?.hero && !photos.hero.placeholder ? (
+            <Photo photo={photos.hero} caption={`The ${view.device.model} after the repair`} />
           ) : null}
         </div>
       </Chapter>

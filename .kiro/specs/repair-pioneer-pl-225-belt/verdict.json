@@ -10,7 +10,7 @@
     {
       "rule": "identity",
       "result": "fits",
-      "summary": "The listing claims model PL-225, the exact model. A listing's claim is the seller's statement, not a measurement.",
+      "summary": "The listing claims model PL-225, the exact model, but no part number. A part-number match would be stronger. A listing's claim is the seller's statement, not a measurement.",
       "citations": [
         {
           "manual": "ARP1552",
@@ -60,7 +60,7 @@
     "steps": [
       {
         "kind": "supply_range",
-        "evidence": "The plate prints 220 to 240 V.",
+        "evidence": "The plate prints one supply range, 220 to 240 V. A dual-voltage type's plate prints both of its ranges.",
         "removed": [
           "RD"
         ],
@@ -94,5 +94,32 @@
     ]
   },
   "requiresTechnician": false,
-  "requires_technician": false
+  "requires_technician": false,
+  "input": {
+    "make": "Pioneer",
+    "model": "PL-225",
+    "plate": {
+      "supply_volts": {
+        "min": 220,
+        "max": 240
+      },
+      "frequency_hz": {
+        "min": 50,
+        "max": 60
+      },
+      "approval_marks": [
+        {
+          "mark": "BEAB",
+          "market": "United Kingdom"
+        }
+      ]
+    },
+    "candidate": {
+      "part": "belt",
+      "models": [
+        "PL-225"
+      ],
+      "part_numbers": []
+    }
+  }
 }

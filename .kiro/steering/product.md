@@ -11,7 +11,7 @@ People who own a good device its maker no longer supports: a 1980s turntable, an
 ## What it is not
 Not a general "AI repair assistant" and not fault diagnosis from a camera. It does three narrow things and proves each one:
 1. The exact variant, read from the plate and confirmed against the manual's variant table.
-2. A part proven to fit by rules, or rejected with the rule and the manual page that rejected it.
+2. A part accepted by rules, or rejected with the rule and the manual page that rejected it.
 3. The repair written as a spec, ending with the device working.
 
 ## Principles

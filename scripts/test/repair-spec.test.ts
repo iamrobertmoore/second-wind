@@ -80,7 +80,7 @@ async function buildInput(chosen: string) {
     device: pl225!.device,
     part: "belt",
     symptom: pl225!.observed.symptom,
-    outcome: "The platter turns again at the right speed.",
+    outcome: pl225!.outcome!,
     planned_check: pl225!.planned_check,
     plate: { photo: pl225!.plate.photo, printed: pl225!.plate.printed },
     chosen,
@@ -206,22 +206,27 @@ describe("repair spec for the Pioneer PL-225 belt, from real registry data", () 
     expect(tasks).not.toContain("Hook belt over pulley");
   });
 
-  it("proves the repair with the strobe-disc check, not with music", () => {
+  it("ends the repair with the check the case file records, and claims no speed", () => {
     const { files } = renderRepairSpec(input);
     const tasks = files["tasks.md"] as string;
     const last = tasks.split("\n").filter((l) => l.startsWith("- [ ]")).find((l) => l.includes("Try it."))!;
-    expect(last).toContain(
-      "platter turns at 33 1/3 rpm and at 45 rpm; the matching ring of a 50 Hz strobe disc stands still under mains lighting",
-    );
-    expect(files["requirements.md"]).toContain("Planned check: platter turns at 33 1/3 rpm and at 45 rpm");
+    expect(last).toContain("the platter turns when the tonearm is swung in");
+    expect(files["requirements.md"]).toContain("Planned check: the platter turns when the tonearm is swung in");
+    for (const text of Object.values(files) as string[]) expect(text).not.toMatch(/rpm|right speed|strobe/i);
     for (const text of Object.values(files) as string[]) expect(text).not.toMatch(/record plays/i);
   });
 
   it("matches the committed repair spec for the PL-225 belt", () => {
     const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".kiro", "specs", "repair-pioneer-pl-225-belt");
     const { files } = renderRepairSpec(input);
+    // UPDATE_REPAIR_SPEC=1 rewrites the committed files from the generator (ticks are then added by hand).
+    if (process.env["UPDATE_REPAIR_SPEC"] === "1") {
+      for (const name of Object.keys(files)) writeFileSync(join(dir, name), files[name] as string);
+    }
     for (const name of Object.keys(files)) {
-      expect(readFileSync(join(dir, name), "utf8"), name).toBe(files[name]);
+      // The owner ticks tasks as they finish them, so a tick is not a difference from the generated spec.
+      const committed = readFileSync(join(dir, name), "utf8").replace(/^- \[x\] /gm, "- [ ] ");
+      expect(committed, name).toBe(files[name]);
     }
   });
 

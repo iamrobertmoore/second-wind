@@ -16,7 +16,7 @@ const KINDS: DrawingKey[] = [
   "lower",
   "release",
   "plug",
-  "strobe",
+  "try",
 ];
 
 const count = (html: string, pattern: RegExp): number => html.match(pattern)?.length ?? 0;
@@ -39,9 +39,9 @@ describe("numbered markers in the step drawings", () => {
     expect(html).toContain("UNKNOWN");
   });
 
-  it("strobe: the drift warning is in the step text, not in the drawing", () => {
-    const html = renderToStaticMarkup(createElement(StepDrawing, { kind: "strobe" }));
-    expect(html).not.toContain("If it drifts");
+  it("try: the drawing shows the arm swung in and claims no speed", () => {
+    const html = renderToStaticMarkup(createElement(StepDrawing, { kind: "try" }));
+    expect(html).not.toMatch(/strobe|rpm|speed/i);
     expect(count(html, /data-pin=/g)).toBe(2);
   });
 });

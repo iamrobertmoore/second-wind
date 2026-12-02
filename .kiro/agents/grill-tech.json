@@ -1,6 +1,6 @@
 {
   "name": "grill-tech",
-  "description": "Writes a repair spec for a pellet grill, only for a part the rules proved fits. Mains wiring is out of scope.",
+  "description": "The pattern for a second device family, pellet grills. No grill is in the registry yet, so until one is added it can only say the device is not known. Writes a repair spec only for a part the rules say fits. Mains wiring is out of scope.",
   "tools": [
     "read",
     "write",

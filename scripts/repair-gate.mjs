@@ -2,7 +2,8 @@
 // Repair gate. Runs before a write to .kiro/specs/repair-*/tasks.md.
 // Reads the hook event as JSON on standard input.
 // Exit 0 allows the write. Exit 2 blocks it and the reason goes to standard error.
-// It reads one file (verdict.json beside tasks.md) and changes nothing.
+// It reads verdict.json beside tasks.md and changes nothing. A "fits" record is not trusted:
+// the gate runs the rules again on the check_fit input the record holds, and blocks unless they agree.
 
 import { readFileSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
@@ -30,9 +31,11 @@ function targetPath(event) {
  * @param {unknown} event the hook event, already parsed
  * @param {(path: string) => string} readText returns file text, or throws if it cannot be read
  * @param {string} [fallbackDir] used to resolve a relative path when the event has no cwd
+ * @param {(input: unknown) => { verdict?: { verdict: string, checks: { rule: string, result: string }[] }, error?: string }} [recheck]
+ *   runs check_fit again on a recorded input. When given, a "fits" record must hold its input and the rules must agree.
  * @returns {{ allow: true } | { allow: false, reason: string }}
  */
-export function evaluate(event, readText, fallbackDir = ".") {
+export function evaluate(event, readText, fallbackDir = ".", recheck = undefined) {
   if (event === null || typeof event !== "object") {
     return block("The repair gate could not read the hook event, so it blocked the write.");
   }
@@ -83,21 +86,62 @@ export function evaluate(event, readText, fallbackDir = ".") {
   if (record.requires_technician === true || record.requiresTechnician === true) {
     return block("This repair needs a qualified technician. Second Wind does not write steps for it.");
   }
+  if (recheck !== undefined) {
+    if (record.input === undefined) {
+      return block(
+        "verdict.json does not record the check_fit input, so the gate cannot run the rules again. Save the check_fit result again, with its input, then write the tasks.",
+      );
+    }
+    const again = recheck(record.input);
+    if (again.error !== undefined || again.verdict === undefined) {
+      return block(`The gate ran the rules again on the recorded input and got no verdict: ${again.error ?? "no answer"}`);
+    }
+    if (again.verdict.verdict !== "fits") {
+      return block(
+        `verdict.json says fits, but the rules, run again on the input it records, say ${again.verdict.verdict}. Do not write the repair tasks. Run check_fit again.`,
+      );
+    }
+    const before = (record.checks ?? []).map((c) => `${c.rule}:${c.result}`).join(",");
+    const after = again.verdict.checks.map((c) => `${c.rule}:${c.result}`).join(",");
+    if (before !== after) {
+      return block("verdict.json does not match the rules run again on its own input. Save the check_fit result again.");
+    }
+  }
   return { allow: true };
 }
 
-function main() {
+/** check_fit itself, from the built packages, so the gate decides with the same rules as the server. */
+async function loadRecheck() {
+  const at = (path) => new URL(path, import.meta.url).href;
+  try {
+    const [{ checkFit }, { Catalogue }, { loadDevices }] = await Promise.all([
+      import(at("../packages/mcp/dist/tools/check-fit.js")),
+      import(at("../packages/mcp/dist/catalogue.js")),
+      import(at("../packages/registry/dist/src/load.js")),
+    ]);
+    const catalogue = new Catalogue(loadDevices().values());
+    return (input) => {
+      const result = checkFit(catalogue, input);
+      if (result.isError) return { error: result.content?.[0]?.text ?? "check_fit failed" };
+      return { verdict: result.structuredContent?.verdict };
+    };
+  } catch {
+    return () => ({ error: "the rules are not built. Run npm run build, then try again." });
+  }
+}
+
+async function main() {
   let event;
   try {
     event = JSON.parse(readFileSync(0, "utf8"));
   } catch {
     event = null;
   }
-  const result = evaluate(event, (path) => readFileSync(path, "utf8"), process.cwd());
+  const result = evaluate(event, (path) => readFileSync(path, "utf8"), process.cwd(), await loadRecheck());
   if (!result.allow) {
     process.stderr.write(`${result.reason}\n`);
     process.exit(2);
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) main();
+if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) await main();

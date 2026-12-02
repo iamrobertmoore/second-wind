@@ -215,9 +215,7 @@ describe("seed facts", () => {
   });
 
   it("records the planned check of the PL-225 case", () => {
-    expect(cases.get("case-pioneer-pl-225-unit-1")!.planned_check).toBe(
-      "platter turns at 33 1/3 rpm and at 45 rpm; the matching ring of a 50 Hz strobe disc stands still under mains lighting",
-    );
+    expect(cases.get("case-pioneer-pl-225-unit-1")!.planned_check).toBe("the platter turns when the tonearm is swung in");
   });
 
   it("records the Sony PS-LX45P as supplied from the HST-D3 or HST-D4", () => {

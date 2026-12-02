@@ -100,9 +100,14 @@ export function StepPanels({
                         <span className="step-state" aria-hidden="true">
                           Done{" "}
                         </span>
+                      ) : line.skipped ? (
+                        <span className="step-state" aria-hidden="true">
+                          Not needed{" "}
+                        </span>
                       ) : null}
                       {say(line.body)}
                     </p>
+                    {line.skipped ? <p className="step-skip">{line.skipped}</p> : null}
                     {line.check ? (
                       <p className="step-check">
                         <LookSign size={20} />

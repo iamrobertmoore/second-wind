@@ -34,10 +34,14 @@
     "manual_troubleshooting": {"manual": "PL-225 operating instructions", "url": "https://www.manualslib.com/manual/1861664/Pioneer-Pl-225.html?page=7", "quote": "Platter does not rotate ... Platter belt is not on pulley ... Hook belt over pulley"},
     "start_procedure": {"manual": "PL-225 operating instructions", "url": "https://www.manualslib.com/manual/1861664/Pioneer-Pl-225.html?page=5", "quote": "BEGINNING PLAY 1. Set ARM-ELEVATION control to UP 2. Move tonearm so it [is] above desired track 3. Set ARM-ELEVATION control to DOWN", "note": "No power button on the deck; the before-video shows the speed slider being moved, not the tonearm"},
     "motor": "runs: the motor pulley turns when the tonearm is moved inward (owner's video, 30 Nov 2026)",
-    "cartridge": "UNKNOWN; video frames suggest exposed headshell leads, possibly no cartridge. Irrelevant to the strobe-disc payoff."
+    "cartridge": "UNKNOWN; video frames suggest exposed headshell leads, possibly no cartridge. Irrelevant to the belt repair."
   },
   "outcome": "Belt A fitted on 2 December 2026 with the manual's eight steps. The platter turns again.",
-  "planned_check": "platter turns at 33 1/3 rpm and at 45 rpm; the matching ring of a 50 Hz strobe disc stands still under mains lighting",
+  "planned_check": "the platter turns when the tonearm is swung in",
+  "skipped_steps": [
+    {"task": 5, "reason": "This deck has no dust cover."},
+    {"task": 13, "reason": "This deck has no platter mat."}
+  ],
   "candidate_parts": [
     {"id": "belt-A", "kind": "mechanical", "status": "fitted", "status_date": "2026-12-02", "listing": "Seller listing titled 'Replacement Drive Belt Pioneer Record Player Turntable PL-225 PL225'", "claims": {"models": ["PL-225"], "part_numbers": []}, "price_gbp": 6.75, "postage": "Royal Mail Special Delivery 1pm, GBP 11.99"},
     {"id": "belt-B", "kind": "mechanical", "listing": "Seller listing titled 'Pioneer Turntable Belt PEB1060, PLZ81, PLZ82 ...'", "claims": {"models": ["PL-Z81", "PL-Z82", "PL-Z83", "PL-Z91", "PL-Z92", "PL-Z93", "PL-Z94"], "part_numbers": ["PEB1060"]}, "price_gbp": 4.65},

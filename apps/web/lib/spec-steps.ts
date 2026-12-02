@@ -1,7 +1,16 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
-export type Step = { done: boolean; text: string };
+/** `skipped` holds the reason when the case file says this task did not apply to the unit. */
+export type Step = { done: boolean; text: string; skipped?: string };
+
+/** Marks the tasks the case file records as not applying (by 1-based task number) as skipped, with the reason. */
+export function applySkipped(steps: Step[], skipped: { task: number; reason: string }[] = []): Step[] {
+  return steps.map((step, i) => {
+    const hit = skipped.find((s) => s.task === i + 1);
+    return hit ? { ...step, skipped: hit.reason } : step;
+  });
+}
 
 /** Reads `- [x] text` and `- [ ] text` lines at the top level of a tasks.md. */
 export function parseSteps(markdown: string): Step[] {

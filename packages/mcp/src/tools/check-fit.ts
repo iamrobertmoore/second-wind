@@ -1,4 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { decide } from "@second-wind/rules";
 import type { Candidate, Part } from "@second-wind/rules";
 import { Catalogue } from "../catalogue.js";
@@ -44,81 +45,89 @@ function toCandidate(input: CandidateInput): Candidate {
   return input.kind === undefined ? { claims } : { kind: input.kind, claims };
 }
 
+/**
+ * The check_fit tool's work, without the server: parse, look up, resolve the variant, decide.
+ * The repair gate calls this too, to re-run the rules on the input a saved verdict records.
+ */
+export function checkFit(catalogue: Catalogue, args: unknown): CallToolResult {
+  const parsed = input.parse(args);
+  if (!parsed.ok) return fail(parsed.message);
+  const { make, model, type_code, plate, candidate } = parsed.value;
+  if (type_code === undefined && plate === undefined) return fail(NEED_TYPE_OR_PLATE);
+  const entry = catalogue.find(make, model);
+  if (entry === undefined) return deviceNotInRegistry(make, model, catalogue.knownDevices());
+
+  let part: Part | undefined;
+  if (entry.parts.length > 0) {
+    const wanted = candidate.part?.trim() ?? "";
+    if (wanted === "") {
+      return fail(
+        `Say which part the listing is meant to replace, in candidate.part. The manual lists: ${partList(entry.parts)}.`,
+      );
+    }
+    const matches = Catalogue.matchParts(entry, wanted);
+    if (matches.length === 0) {
+      return fail(`"${wanted}" is not a part in the manual. The manual lists: ${partList(entry.parts)}.`);
+    }
+    if (matches.length > 1) {
+      return fail(
+        `"${wanted}" could mean more than one part. Use the part number. It could be: ${partList(matches)}.`,
+      );
+    }
+    part = matches[0];
+  }
+
+  const resolved = resolveFor(entry, type_code, plate);
+  const variant = resolved.resolution;
+  const verdict = decide({
+    device: entry.device,
+    variant,
+    ...(part !== undefined ? { part } : {}),
+    candidate: toCandidate(candidate),
+  });
+
+  const notes: string[] = [...resolved.notes];
+  if (verdict.requiresTechnician) notes.push(SAFETY_CRITICAL_NOTE);
+  const data: Record<string, unknown> = {
+    status: "checked",
+    device: { make: entry.make, model: entry.model },
+    verdict,
+    variant_status: variant.status,
+    notes,
+    // The input, echoed, so a saved verdict can be checked again by re-running the rules on it.
+    input: parsed.value,
+  };
+  if (resolved.plateRead !== undefined) {
+    data["plate_read"] = resolved.plateRead;
+    data["types_left"] = resolved.typesLeft;
+  }
+  if (part !== undefined) {
+    data["part"] = {
+      part_number: part.partNumber,
+      description: part.description,
+      safety_critical: part.safetyCritical === true,
+    };
+  }
+  if (variant.status === "unknown" && type_code !== undefined) {
+    const known = entry.device.variants.map((v) => v.typeCode);
+    data["known_types"] = known;
+    notes.push(
+      `Type ${type_code.trim()} is not in the registry for ${entry.make} ${entry.model}. Known types: ${known.length > 0 ? known.join(", ") : "none"}.`,
+    );
+  }
+  return ok(data);
+}
+
 export function registerCheckFit(server: McpServer, catalogue: Catalogue): void {
   server.registerTool(
     "check_fit",
     {
       title: "Check whether a part fits",
       description:
-        "Checks a candidate part against the exact variant of a device by explicit rules, and returns the rules engine's verdict (fits, does_not_fit or unknown) with every check and its manual citation. Only a verdict of fits means the part is proven to fit. Say which part it replaces in candidate.part. Give type_code when the plate prints the type letters. Otherwise give plate (printed supply range, frequency, approval marks with their markets): the rules engine infers the variant by elimination and the answer lists every step. Voltage is checked for electrical parts only: a mechanical part such as a belt has its voltage check skipped.",
+        "Checks a candidate part against the exact variant of a device by explicit rules, and returns the rules engine's verdict (fits, does_not_fit or unknown) with every check and its manual citation. Only a verdict of fits lets a repair go ahead. Say which part it replaces in candidate.part. Give type_code when the plate prints the type letters. Otherwise give plate (printed supply range, frequency, approval marks with their markets): the rules engine infers the variant by elimination and the answer lists every step. Voltage is checked for electrical parts only: a mechanical part such as a belt has its voltage check skipped.",
       inputSchema: input.advert,
       annotations: { readOnlyHint: true },
     },
-    (args) => {
-      const parsed = input.parse(args);
-      if (!parsed.ok) return fail(parsed.message);
-      const { make, model, type_code, plate, candidate } = parsed.value;
-      if (type_code === undefined && plate === undefined) return fail(NEED_TYPE_OR_PLATE);
-      const entry = catalogue.find(make, model);
-      if (entry === undefined) return deviceNotInRegistry(make, model, catalogue.knownDevices());
-
-      let part: Part | undefined;
-      if (entry.parts.length > 0) {
-        const wanted = candidate.part?.trim() ?? "";
-        if (wanted === "") {
-          return fail(
-            `Say which part the listing is meant to replace, in candidate.part. The manual lists: ${partList(entry.parts)}.`,
-          );
-        }
-        const matches = Catalogue.matchParts(entry, wanted);
-        if (matches.length === 0) {
-          return fail(`"${wanted}" is not a part in the manual. The manual lists: ${partList(entry.parts)}.`);
-        }
-        if (matches.length > 1) {
-          return fail(
-            `"${wanted}" could mean more than one part. Use the part number. It could be: ${partList(matches)}.`,
-          );
-        }
-        part = matches[0];
-      }
-
-      const resolved = resolveFor(entry, type_code, plate);
-      const variant = resolved.resolution;
-      const verdict = decide({
-        device: entry.device,
-        variant,
-        ...(part !== undefined ? { part } : {}),
-        candidate: toCandidate(candidate),
-      });
-
-      const notes: string[] = [...resolved.notes];
-      if (verdict.requiresTechnician) notes.push(SAFETY_CRITICAL_NOTE);
-      const data: Record<string, unknown> = {
-        status: "checked",
-        device: { make: entry.make, model: entry.model },
-        verdict,
-        variant_status: variant.status,
-        notes,
-      };
-      if (resolved.plateRead !== undefined) {
-        data["plate_read"] = resolved.plateRead;
-        data["types_left"] = resolved.typesLeft;
-      }
-      if (part !== undefined) {
-        data["part"] = {
-          part_number: part.partNumber,
-          description: part.description,
-          safety_critical: part.safetyCritical === true,
-        };
-      }
-      if (variant.status === "unknown" && type_code !== undefined) {
-        const known = entry.device.variants.map((v) => v.typeCode);
-        data["known_types"] = known;
-        notes.push(
-          `Type ${type_code.trim()} is not in the registry for ${entry.make} ${entry.model}. Known types: ${known.length > 0 ? known.join(", ") : "none"}.`,
-        );
-      }
-      return ok(data);
-    },
+    (args) => checkFit(catalogue, args),
   );
 }

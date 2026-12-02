@@ -14,10 +14,10 @@ export type DrawingKey =
   | "lower"
   | "release"
   | "plug"
-  | "strobe";
+  | "try";
 export type MoveKey = DrawingKey | "other";
 
-export type StepLine = { n?: number; body: string; check?: string; done: boolean };
+export type StepLine = { n?: number; body: string; check?: string; done: boolean; skipped?: string };
 
 export type StepGroup = {
   /** The panel number: the order of the groups, from 1. */
@@ -52,7 +52,7 @@ const TITLES: Record<MoveKey, string> = {
   lower: "Lower the platter onto the spindle",
   release: "Release the belt onto the pulley",
   plug: "Put it back and plug in",
-  strobe: "Check the speed with the strobe disc",
+  try: "Try it: swing the arm in",
   other: "Another step",
 };
 
@@ -77,7 +77,7 @@ export function classify(body: string): MoveKey {
   if (/^dimensions?\b/i.test(body)) return "dimensions";
   if (/^lift the platter\b/i.test(body)) return "lift";
   if (/^(put every|reassembly)/i.test(body)) return "plug";
-  if (/^(try it|if anything)/i.test(body)) return "strobe";
+  if (/^(try it|if anything)/i.test(body)) return "try";
   return "other";
 }
 
@@ -92,12 +92,15 @@ export function groupSteps(steps: Step[]): StepGroups {
     if (run === undefined && parts.citation !== undefined) run = parts.citation;
     const move = classify(parts.body);
     const line: StepLine = { body: parts.body, done: step.done };
+    if (step.skipped !== undefined) line.skipped = step.skipped;
+    // A task that did not apply to this unit counts as finished, so its panel is not left open.
+    const finished = step.done || step.skipped !== undefined;
     if (parts.n !== undefined) line.n = parts.n;
     if (parts.check !== undefined) line.check = parts.check;
     const last = groups[groups.length - 1];
     if (last !== undefined && last.move === move && move !== "other") {
       last.lines.push(line);
-      last.done = last.done && step.done;
+      last.done = last.done && finished;
       continue;
     }
     const group: StepGroup = {
@@ -106,7 +109,7 @@ export function groupSteps(steps: Step[]): StepGroups {
       title: TITLES[move],
       pureCheck: PURE_CHECKS.has(move),
       belt: BELT_MOVES.has(move),
-      done: step.done,
+      done: finished,
       lines: [line],
     };
     if (move !== "other") group.drawing = move;

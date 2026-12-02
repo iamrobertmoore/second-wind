@@ -61,7 +61,7 @@ describe("what was seen, in owner language", () => {
 
   it("writes the cartridge and the belt as plain sentences", () => {
     expect(textOf("cartridge")).toBe(
-      "Not known. The video suggests exposed headshell leads, possibly no cartridge. It does not matter for the speed check.",
+      "Not known. The video suggests exposed headshell leads, possibly no cartridge. It does not matter for the belt repair.",
     );
     expect(textOf("belt")).toBe("Absent. No belt on the motor pulley or platter rim.");
   });

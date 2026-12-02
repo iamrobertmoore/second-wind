@@ -48,7 +48,7 @@ describe("lookup_variant with the real plate", () => {
       ["supply_range", ["RD"], ["WEM", "WB"]],
       ["approval_mark", ["WEM"], ["WB"]],
     ]);
-    expect(steps[0]!.evidence).toBe("The plate prints 220 to 240 V.");
+    expect(steps[0]!.evidence).toBe("The plate prints one supply range, 220 to 240 V. A dual-voltage type's plate prints both of its ranges.");
     expect(steps[1]!.evidence).toContain("BEAB");
     expect(steps.every((x) => x.citation.manual === "ARP1722" && x.citation.page === "2")).toBe(true);
     expect(realCase.variant_inference.result).toBe("WB");

@@ -24,7 +24,7 @@ test.describe("the PL-225 evidence card", () => {
       "Cartridge",
     ]);
     await expect(table).not.toContainText(/IMG_|payoff|UNKNOWN/);
-    await expect(table.locator("tr[data-observed-key='cartridge']")).toContainText("It does not matter for the speed check.");
+    await expect(table.locator("tr[data-observed-key='cartridge']")).toContainText("It does not matter for the belt repair.");
     for (const th of await page.locator("th").all()) {
       const transform = await th.evaluate((el) => getComputedStyle(el).textTransform);
       expect(transform).toBe("none");
@@ -102,11 +102,10 @@ test.describe("the PL-225 evidence card", () => {
     }
   });
 
-  test("shows belt A as ordered, with its dates, and no other belt", async ({ page }) => {
+  test("shows belt A as fitted, with its date, and no other belt", async ({ page }) => {
     const beltA = page.locator("article[aria-labelledby='cand-belt-A']");
-    const order = beltA.locator("[data-order='ordered']");
-    await expect(order).toContainText("Ordered on 30 November 2026");
-    await expect(order).toContainText("Expected 1 December 2026 to 2 December 2026");
+    const order = beltA.locator("[data-order='fitted']");
+    await expect(order).toContainText("2 December 2026");
     await expect(page.locator("[data-order]")).toHaveCount(1);
   });
 
@@ -157,10 +156,9 @@ test.describe("the PL-225 evidence card", () => {
     await expect(section.locator(".chapter-intro")).not.toContainText(/done/i);
   });
 
-  test("shows the strobe-disc planned check, not music", async ({ page }) => {
-    await expect(page.locator("[data-planned-check]")).toContainText(
-      "platter turns at 33 1/3 rpm and at 45 rpm; the matching ring of a 50 Hz strobe disc stands still under mains lighting",
-    );
+  test("shows the check that was run and claims no speed", async ({ page }) => {
+    await expect(page.locator("[data-planned-check]")).toContainText("the platter turns when the tonearm is swung in");
+    await expect(page.locator("body")).not.toContainText(/rpm|strobe|proven to fit/i);
     await expect(page.locator("body")).not.toContainText(/record plays/i);
   });
 

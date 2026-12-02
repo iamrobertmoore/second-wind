@@ -49,7 +49,7 @@ Input:
   "device": { "make": "Pioneer", "model": "PL-225" },
   "part": "belt",
   "symptom": "Platter does not rotate",
-  "outcome": "The platter turns again at the right speed.",
+  "outcome": "The platter turns again.",
   "planned_check": "<optional, from the case file>",
   "plate": { "photo": "<path>", "printed": { "<label>": "<text>" }, "note": "<optional>" },
   "chosen": "belt-A",
