@@ -33,6 +33,13 @@ describe("voltage rule", () => {
     expect(result.citations[0]?.manual).toBe("ARP1722");
   });
 
+  it("names both ranges of a dual-voltage type, and needs a part to cover the whole span", () => {
+    const rd = resolveVariant(pl225, { printedTypeCode: "RD" });
+    const result = voltage(motor({ claims: { ratedVolts: { min: 220, max: 240 } } }, rd));
+    expect(result.result).toBe("does_not_fit");
+    expect(result.summary).toContain("runs on 110 to 127 V or 220 to 240 V, so a part must cover 110 to 240 V");
+  });
+
   it("does not fit a 120 V part on type WB", () => {
     expect(voltage(motor({ claims: { ratedVolts: { min: 120, max: 120 } } })).result).toBe("does_not_fit");
   });

@@ -6,6 +6,7 @@
 - The repair gate no longer trusts `verdict.json`. It runs the rules again on the `check_fit` input the record holds and blocks the tasks unless they still say fits. `check_fit` now echoes its input so the record can hold it.
 - A model-name claim with no part number now says a part-number match would be stronger. "Proven to fit" is gone from the site: it says no rule found a reason the part does not fit, and lists the checks the manual has no data for.
 - The variant step for a dual-voltage type now says why it is removed: its plate would print both ranges.
+- The voltage check names both ranges of a dual-voltage type (110 to 127 V or 220 to 240 V) instead of one span that hid the gap.
 - The PL-225 repair records what happened: tasks ticked as done, two marked not needed (this deck has no dust cover or platter mat), the photo after the repair, and a check that was actually run (the platter turns when the tonearm is swung in).
 - The home page says plate reading happens in Kiro, and the figures say the £35 covers the deck and the belt.
 - The grill agent is described as the pattern for a second device family, since no grill is in the registry yet.

@@ -38,7 +38,12 @@ export function voltage(ctx: FitContext): Check {
   const supply = variant.variant.supplyVolts;
   const rated = candidate.claims.ratedVolts;
   const citations = [variant.variant.citation];
-  const type = `Type ${variant.variant.typeCode} (${how}) runs on ${formatRange(supply, "V")}.`;
+  const ranges = variant.variant.supplyRanges ?? [];
+  const runsOn =
+    ranges.length > 1
+      ? `${ranges.map((r) => formatRange(r, "V")).join(" or ")}, so a part must cover ${formatRange(supply, "V")}`
+      : formatRange(supply, "V");
+  const type = `Type ${variant.variant.typeCode} (${how}) runs on ${runsOn}.`;
 
   if (!isValidRange(supply) || !isValidRange(rated)) {
     return {
