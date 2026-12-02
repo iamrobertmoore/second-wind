@@ -58,9 +58,11 @@ export const CASE_PHOTOS: Record<string, { plate: PhotoSource; hero: PhotoSource
       narrow: { src: "/photos/pl-225-rating-plate-narrow.jpg", width: 900, height: 528 },
     },
     hero: {
-      src: "/placeholders/turntable.svg",
-      alt: "Placeholder for the photo of the working turntable",
-      placeholder: true,
+      src: "/photos/pl-225-turning.jpg",
+      alt: "The PL-225 after the repair, with a record on the platter and the tonearm down. The record's label is covered with a plain circle.",
+      placeholder: false,
+      width: 864,
+      height: 880,
     },
   },
 };

@@ -57,10 +57,10 @@ describe("the PL-225 evidence card data", () => {
     ]);
   });
 
-  it("shows only belt A as ordered, with its dates", () => {
+  it("shows only belt A as fitted, with its date", () => {
     const orders = view.candidates.map((x) => [x.id, x.order]);
     expect(orders).toEqual([
-      ["belt-A", { status: "ordered", on: "2026-11-30", expected: { from: "2026-12-01", to: "2026-12-02" } }],
+      ["belt-A", { status: "fitted", on: "2026-12-02" }],
       ["belt-B", undefined],
       ["belt-C", undefined],
     ]);
@@ -72,8 +72,9 @@ describe("the PL-225 evidence card data", () => {
     expect(longDate("not a date")).toBe("not a date");
   });
 
-  it("has no outcome until the case file holds one", () => {
-    expect(view.outcome).toBeUndefined();
+  it("shows the outcome the case file records, and claims no speed", () => {
+    expect(view.outcome).toContain("The platter turns again.");
+    expect(view.outcome).not.toMatch(/rpm|speed/i);
   });
 
   it("gives every non-skipped check a citation", () => {

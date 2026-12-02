@@ -102,6 +102,8 @@ export default function Home() {
               </p>
               {revived ? (
                 <p className="status">Unsupported since {year}. Working again today.</p>
+              ) : hero.view.outcome ? (
+                <p className="status">{hero.view.outcome}</p>
               ) : (
                 <p className="status">Repair in progress. The turntable is not working again yet.</p>
               )}

@@ -154,12 +154,12 @@ describe("part kinds and today's facts", () => {
     ]);
   });
 
-  it("records belt A as ordered on 2026-11-30, arriving 2026-12-01 to 2026-12-02", () => {
+  it("records belt A as fitted on 2026-12-02, with no delivery window left", () => {
     const belts = cases.get("case-pioneer-pl-225-unit-1")!.candidate_parts;
     const a = belts.find((b) => b.id === "belt-A")!;
-    expect(a.status).toBe("ordered");
-    expect(a.status_date).toBe("2026-11-30");
-    expect(a.expected_delivery).toEqual({ from: "2026-12-01", to: "2026-12-02" });
+    expect(a.status).toBe("fitted");
+    expect(a.status_date).toBe("2026-12-02");
+    expect(a.expected_delivery).toBeUndefined();
     expect(belts.filter((b) => b.status !== undefined).map((b) => b.id)).toEqual(["belt-A"]);
   });
 
