@@ -14,7 +14,7 @@ const MARK_FILL: Record<Result, string> = {
   skipped: "#D9D9D9",
 };
 
-/** The verdict mark. Only `Badge` should draw it. */
+/** The verdict mark. `Badge` draws it with its word; the empty result box draws the UNKNOWN mark alone. */
 export function VerdictMark({ result, size = 22 }: { result: Result; size?: number }) {
   const symbol = {
     fits: <path d="M6.5 12.5l3.5 3.5 7.5-8.5" stroke="#FFFFFF" />,

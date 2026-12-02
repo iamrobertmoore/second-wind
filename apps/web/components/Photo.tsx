@@ -7,7 +7,17 @@ import type { PhotoSource } from "../lib/data";
 export function Photo({ photo, caption }: { photo: PhotoSource; caption: string }) {
   return (
     <figure className={photo.placeholder ? "photo placeholder" : "photo"}>
-      <img src={photo.src} alt={photo.alt} width={photo.width ?? 640} height={photo.height ?? 400} />
+      <picture>
+        {photo.narrow ? (
+          <source
+            media="(max-width: 39.99rem)"
+            srcSet={photo.narrow.src}
+            width={photo.narrow.width}
+            height={photo.narrow.height}
+          />
+        ) : null}
+        <img src={photo.src} alt={photo.alt} width={photo.width ?? 640} height={photo.height ?? 400} />
+      </picture>
       <figcaption>
         {caption}
         {photo.placeholder ? " (placeholder photo, to be replaced)" : ""}

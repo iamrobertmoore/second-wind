@@ -23,7 +23,8 @@
       "headline": { "displayName": "Headline", "purpose": "Chapter heads." },
       "title": { "displayName": "Title", "purpose": "Step titles, panel and call-out heads." },
       "body": { "displayName": "Body", "purpose": "Reading text, 70ch measure." },
-      "label": { "displayName": "Label", "purpose": "Uppercase verdict words and the inventory heading only." }
+      "label": { "displayName": "Label", "purpose": "Uppercase verdict words and the inventory heading only." },
+      "caption": { "displayName": "Caption", "purpose": "The one step below Label: drawing pins, page cites, the Done tag and small print under a choice. 0.875rem, never smaller." }
     },
     "shadows": [],
     "keylines": [
@@ -54,7 +55,7 @@
       "refersTo": "button-primary",
       "description": "The one action colour, inked and pressable, with an onward arrow.",
       "html": "<a class=\"ds-btn\" href=\"#\">Start in Kiro <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12h15M13.5 6.5L19 12l-5.5 5.5\"/></svg></a>",
-      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 0.6rem; font-family: Archivo, system-ui, sans-serif; font-size: 1.1875rem; font-weight: 800; padding: 0.65rem 1.25rem; border: 2px solid var(--ink, #111111); border-radius: 8px; background: var(--accent, #147bd1); color: var(--paper, #ffffff); text-decoration: none; cursor: pointer; } .ds-btn:hover { background: var(--accent-deep, #0f62a8); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 3px solid var(--accent, #147bd1); outline-offset: 2px; }"
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 0.6rem; font-family: Archivo, system-ui, sans-serif; font-size: 1.25rem; font-weight: 800; padding: 0.65rem 1.25rem; border: 2px solid var(--ink, #111111); border-radius: 8px; background: var(--accent, #147bd1); color: var(--paper, #ffffff); text-decoration: none; cursor: pointer; } .ds-btn:hover { background: var(--accent-deep, #0f62a8); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 3px solid var(--accent, #147bd1); outline-offset: 2px; }"
     },
     {
       "name": "Quiet Button",
@@ -62,7 +63,7 @@
       "refersTo": "button-quiet",
       "description": "Paper button for secondary actions.",
       "html": "<button class=\"ds-btn-quiet\" type=\"button\">Clear</button>",
-      "css": ".ds-btn-quiet { font-family: Archivo, system-ui, sans-serif; font-size: 1.1875rem; font-weight: 800; padding: 0.65rem 1.25rem; border: 2px solid var(--ink, #111111); border-radius: 8px; background: var(--paper, #ffffff); color: var(--ink, #111111); cursor: pointer; } .ds-btn-quiet:hover { background: var(--sky-light, #d9f1ff); } .ds-btn-quiet:active { transform: translateY(1px); } .ds-btn-quiet:focus-visible { outline: 3px solid var(--accent, #147bd1); outline-offset: 2px; } .ds-btn-quiet[disabled] { background: var(--plate, #d9d9d9); color: var(--ink-2, #2e4457); cursor: not-allowed; }"
+      "css": ".ds-btn-quiet { font-family: Archivo, system-ui, sans-serif; font-size: 1.25rem; font-weight: 800; padding: 0.65rem 1.25rem; border: 2px solid var(--ink, #111111); border-radius: 8px; background: var(--paper, #ffffff); color: var(--ink, #111111); cursor: pointer; } .ds-btn-quiet:hover { background: var(--sky-light, #d9f1ff); } .ds-btn-quiet:active { transform: translateY(1px); } .ds-btn-quiet:focus-visible { outline: 3px solid var(--accent, #147bd1); outline-offset: 2px; } .ds-btn-quiet[disabled] { background: var(--plate, #d9d9d9); color: var(--ink-2, #2e4457); cursor: not-allowed; }"
     },
     {
       "name": "Verdict Badges",
@@ -102,7 +103,7 @@
       "refersTo": "inventory",
       "description": "The yellow parts panel: each part with its belt glyph, verdict and manual page.",
       "html": "<section class=\"ds-inv\"><h2>Parts for this repair</h2><ul><li><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2.5\" aria-hidden=\"true\"><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"5.5\" stroke=\"#111111\" stroke-width=\"5\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"5.5\" stroke=\"#E53935\"/></svg><span><b>Belt A</b><br>Fits PL-225</span><span class=\"ds-inv-v\">FITS <a href=\"#\">ARP1552 p.6</a></span></li><li><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2.5\" aria-hidden=\"true\"><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"5.5\" stroke=\"#111111\" stroke-width=\"5\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"5.5\" stroke=\"#E53935\"/></svg><span><b>Generic belt</b><br>Universal</span><span class=\"ds-inv-v\">INCORRECT</span></li></ul></section>",
-      "css": ".ds-inv { background: var(--yellow, #ffcd00); border: 2px solid var(--ink, #111111); border-radius: 8px; padding: 1rem 1.125rem; font-family: Archivo, system-ui, sans-serif; color: var(--ink, #111111); max-width: 24rem; } .ds-inv h2 { font-size: 1rem; font-weight: 850; letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 0.75rem; } .ds-inv ul { list-style: none; margin: 0; padding: 0; } .ds-inv li { display: grid; grid-template-columns: 1.75rem 1fr auto; gap: 0.6rem; align-items: start; padding: 0.5rem 0; border-top: 2px solid var(--ink, #111111); line-height: 1.3; } .ds-inv li:first-child { border-top: 0; padding-top: 0; } .ds-inv-v { font-weight: 850; font-size: 0.9375rem; letter-spacing: 0.04em; } .ds-inv a { display: block; color: var(--ink, #111111); font-weight: 700; letter-spacing: 0; text-decoration-thickness: 2px; } .ds-inv a:focus-visible { outline: 3px solid var(--accent, #147bd1); outline-offset: 2px; }"
+      "css": ".ds-inv { background: var(--yellow, #ffcd00); border: 2px solid var(--ink, #111111); border-radius: 8px; padding: 1rem 1.125rem; font-family: Archivo, system-ui, sans-serif; color: var(--ink, #111111); max-width: 24rem; } .ds-inv h2 { font-size: 0.9375rem; font-weight: 850; letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 0.75rem; } .ds-inv ul { list-style: none; margin: 0; padding: 0; } .ds-inv li { display: grid; grid-template-columns: 1.75rem 1fr auto; gap: 0.6rem; align-items: start; padding: 0.5rem 0; border-top: 2px solid var(--ink, #111111); line-height: 1.3; } .ds-inv li:first-child { border-top: 0; padding-top: 0; } .ds-inv-v { font-weight: 850; font-size: 0.9375rem; letter-spacing: 0.04em; } .ds-inv a { display: block; color: var(--ink, #111111); font-weight: 700; letter-spacing: 0; text-decoration-thickness: 2px; } .ds-inv a:focus-visible { outline: 3px solid var(--accent, #147bd1); outline-offset: 2px; }"
     },
     {
       "name": "Step Card",

@@ -33,6 +33,11 @@ describe("the plate photo", () => {
     expect(existsSync(path.join(repoRoot(), "apps", "web", "public", "photos", "pl-225-rating-plate.jpg"))).toBe(true);
   });
 
+  it("has a narrow file for phones, with the same alt text", () => {
+    expect(plate?.narrow).toEqual({ src: "/photos/pl-225-rating-plate-narrow.jpg", width: 900, height: 528 });
+    expect(existsSync(path.join(repoRoot(), "apps", "web", "public", "photos", "pl-225-rating-plate-narrow.jpg"))).toBe(true);
+  });
+
   it("has alt text that names what the plate shows", () => {
     for (const word of ["PL-225", "220 to 240 V", "50 and 60 Hz", "2 W", "BEAB Approved", "no type code"]) {
       expect(plate?.alt, word).toContain(word);

@@ -51,6 +51,11 @@ typography:
     fontWeight: 850
     lineHeight: 1
     letterSpacing: "0.04em"
+  caption:
+    fontFamily: "Archivo, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.3
 rounded:
   tag: "4px"
   field: "6px"
@@ -181,12 +186,13 @@ A primary-colour toy palette held in check by black ink: sky ground, paper boxes
 **Character:** One plain grotesque doing everything, pushed to weight 900 for numerals and 850 for headings, so the booklet reads as printed instructions rather than a magazine. Weight carries hierarchy; there is no second display face.
 
 ### Hierarchy
-- **Numeral** (900, clamp(3.5rem, 9vw, 6rem), 0.82, -0.04em, tabular): the step number. Medium (clamp(2.75rem, 6vw, 4rem)) on step cards, small (2.25rem to 2.5rem) in short lists; the home lead numeral is 6rem, 4rem on a phone.
+- **Numeral** (900, clamp(3.5rem, 9vw, 6rem), 0.82, -0.04em, tabular): the step number. Medium (the Display size) on step cards and chapter heads above 40rem, the numeral step itself on a phone, small (the top of the Headline size, 2.125rem) in short lists; the home lead numeral is 6rem, 3.5rem on a phone.
 - **Display** (850, clamp(2rem, 4.6vw, 3.5rem), 1.12, -0.025em): one page headline, held to about 15ch beside its numeral.
 - **Headline** (800, clamp(1.5rem, 3vw, 2.125rem), 1.12): chapter heads.
-- **Title** (750, 1.25rem, 1.12): step titles, panel heads, call-out heads.
-- **Body** (400, 1.0625rem, 1.55): reading text, held to 70ch. The explainer under a headline is 1.1875rem.
-- **Label** (850, 0.9375rem, 0.04em, uppercase): verdict words and the inventory panel's heading only.
+- **Title** (750, 1.25rem, 1.12): step titles, panel heads, call-out heads, the wordmark, the explainer under a headline and button text.
+- **Body** (400, 1.0625rem, 1.55): reading text, held to 70ch. The wordmark on a phone, the part names in the inventory and the explainer on a phone use this size.
+- **Label** (850, 0.9375rem, 0.04em, uppercase): verdict words and the inventory panel's heading. Hints, sources and captions that run to a sentence also use this size, in sentence case and at a lighter weight.
+- **Caption** (400, 0.875rem, 1.3): the only step below the Label size. Drawing pins and key numbers, manual page cites in the inventory, the Done tag and the small print under a choice. Never below 14px.
 
 ### Named Rules
 **The Weight Ladder Rule.** Hierarchy moves by weight in steps of 50 (650 links and nav, 700 to 750 names and titles, 800 to 850 headings and labels, 900 numerals and the wordmark), not by adding faces or colours.
@@ -199,7 +205,7 @@ A centred column of 78rem with 1.25rem side gutters on a page ruled by a 32px gr
 
 Chapters sit 4rem apart, each opened by a headline. Step panels form a booklet grid: one column on a phone, two from 44rem, three from 64rem, with 2.5rem between rows and 1.5rem between columns. A last card that would stand alone spans the free columns so the last row is always full. Each card is as tall as its own content.
 
-Spacing is rem-based on a small reused set (0.35, 0.6, 0.75, 1, 1.25, 1.5rem). Cards and call-outs tighten at 40rem and 30rem: padding drops to 0.75rem, the home numeral to 4rem, the headline to 1.75rem. Breakpoints in use: 30rem, 40rem, 44rem, 60rem, 64rem, and a 36rem container query on drawings.
+Spacing is rem-based on a small reused set (0.35, 0.6, 0.75, 1, 1.25, 1.5rem). Cards and call-outs tighten at 40rem and 30rem: padding drops to 0.75rem, the home numeral to 3.5rem. The home headline stays on the Display size. Breakpoints in use: 30rem, 40rem, 44rem, 60rem, 64rem, and a 36rem container query on drawings.
 
 Drawings put their labels over the art when wide. Under 36rem of drawing width each label becomes a numbered round pin at the same anchor, and the labels move to a numbered key beneath the drawing, so drawing text never drops below 14px.
 
@@ -221,7 +227,7 @@ Icons are authored SVG on a 24 grid, ink stroke 2.5, round caps and joins: tick,
 ### Buttons
 Chunky, inked, pressable.
 - **Shape:** gently rounded (8px) with a 2px ink keyline.
-- **Primary:** Instruction Blue with paper text, 1.1875rem at weight 800, padding 0.65rem 1.25rem, an arrow icon in currentColor when it leads onward.
+- **Primary:** Instruction Blue with paper text, 1.25rem at weight 800, padding 0.65rem 1.25rem, an arrow icon in currentColor when it leads onward.
 - **Hover / Focus:** hover deepens to Pressed Blue; active nudges down 1px; focus is a 3px Instruction Blue outline offset 2px.
 - **Quiet:** paper with ink text, hover Panel Sky.
 - **Disabled:** plate gray with slate text, not-allowed cursor.

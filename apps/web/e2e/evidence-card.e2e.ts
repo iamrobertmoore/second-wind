@@ -42,6 +42,66 @@ test.describe("the PL-225 evidence card", () => {
     await expect(page.locator("body")).not.toContainText("placeholder photo");
   });
 
+  test("serves the narrow plate photo below 40rem, with the same alt text and no crop", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    const photo = page.locator("#plate-title >> xpath=ancestor::section[1]").locator("picture img");
+    await expect(photo).toHaveAttribute("alt", /PL-225.*220 to 240 V.*50 and 60 Hz.*2 W.*BEAB Approved.*no type code/);
+    await expect(photo).toBeVisible();
+    expect(await photo.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/pl-225-rating-plate-narrow\.jpg$/);
+    expect(await photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(900);
+    const box = await photo.boundingBox();
+    expect((box?.width ?? 0) / (box?.height ?? 1)).toBeCloseTo(900 / 528, 1);
+    expect(box?.width ?? 0).toBeLessThanOrEqual(900);
+    const fit = await photo.evaluate((img) => getComputedStyle(img).objectFit);
+    expect(fit).toBe("fill");
+  });
+
+  test("serves the wide plate photo from 40rem", async ({ page }) => {
+    await page.setViewportSize({ width: 641, height: 800 });
+    await page.reload();
+    const photo = page.locator("#plate-title >> xpath=ancestor::section[1]").locator("picture img");
+    expect(await photo.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/pl-225-rating-plate\.jpg$/);
+  });
+
+  test("shows each observation as a label above its value on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    for (const row of await page.locator("table[data-observed] tr").all()) {
+      const th = await row.locator("th").boundingBox();
+      const td = await row.locator("td").boundingBox();
+      expect(th && td).toBeTruthy();
+      expect(td!.y, "value sits below its label").toBeGreaterThanOrEqual(th!.y + th!.height - 1);
+      expect(Math.abs(td!.x - th!.x), "same left edge").toBeLessThanOrEqual(1);
+    }
+  });
+
+  test("keeps the observations as a two-column table from 40rem", async ({ page }) => {
+    for (const row of await page.locator("table[data-observed] tr").all()) {
+      const th = await row.locator("th").boundingBox();
+      const td = await row.locator("td").boundingBox();
+      expect(td!.x).toBeGreaterThan(th!.x + th!.width - 1);
+    }
+  });
+
+  test("leads the first sentence of the steps note with its eye icon, on the same line", async ({ page }) => {
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.reload();
+      const icon = await page.locator("[data-run-source] > svg").boundingBox();
+      const first = await page.locator("[data-run-source] > div > p").first().evaluate((p) => {
+        const range = document.createRange();
+        range.selectNodeContents(p);
+        const r = range.getClientRects()[0];
+        return { top: r?.top ?? 0, bottom: r?.bottom ?? 0, left: r?.left ?? 0 };
+      });
+      expect(icon).toBeTruthy();
+      expect(first.left, `${width}: text starts after the icon`).toBeGreaterThan(icon!.x + icon!.width - 1);
+      expect(first.top, `${width}: first line starts level with the icon`).toBeLessThanOrEqual(icon!.y + icon!.height);
+      expect(Math.abs(first.top - icon!.y), `${width}: icon not stranded above the text`).toBeLessThanOrEqual(8);
+    }
+  });
+
   test("shows belt A as ordered, with its dates, and no other belt", async ({ page }) => {
     const beltA = page.locator("article[aria-labelledby='cand-belt-A']");
     const order = beltA.locator("[data-order='ordered']");

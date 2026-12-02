@@ -34,7 +34,17 @@ export const CASE_TARGETS: Record<string, string> = {
   "pioneer-pl-225-unit-1": "PEB1060",
 };
 
-export type PhotoSource = { src: string; alt: string; placeholder: boolean; width?: number; height?: number };
+export type PhotoFile = { src: string; width: number; height: number };
+
+/** `narrow` is a second file served below 40rem. It has the same alt text. */
+export type PhotoSource = {
+  src: string;
+  alt: string;
+  placeholder: boolean;
+  width?: number;
+  height?: number;
+  narrow?: PhotoFile;
+};
 
 /** Plate photo and hero photo for each case. Placeholders until real photos are added to public/. */
 export const CASE_PHOTOS: Record<string, { plate: PhotoSource; hero: PhotoSource }> = {
@@ -45,6 +55,7 @@ export const CASE_PHOTOS: Record<string, { plate: PhotoSource; hero: PhotoSource
       placeholder: false,
       width: 1280,
       height: 340,
+      narrow: { src: "/photos/pl-225-rating-plate-narrow.jpg", width: 900, height: 528 },
     },
     hero: {
       src: "/placeholders/turntable.svg",

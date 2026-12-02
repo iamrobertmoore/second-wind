@@ -79,13 +79,18 @@ export function CheckList({ checks }: { checks: Check[] }) {
  * and one line for the checks that were skipped. A check that is not skipped is never folded away.
  * The page's chapter intro carries the seller sentence, so it is taken out of the summary here.
  */
-export function CandidateCallout({ verdict, canOrder }: { verdict: Verdict; canOrder: boolean }) {
+function decidingCheck(verdict: Verdict): Check | undefined {
   const decided = verdict.checks.filter((c) => c.result === verdict.verdict);
-  const deciding =
+  return (
     decided.find((c) => c.rule === "identity") ??
     decided[0] ??
     verdict.checks.find((c) => c.rule === "identity") ??
-    verdict.checks[0];
+    verdict.checks[0]
+  );
+}
+
+export function CandidateCallout({ verdict, canOrder }: { verdict: Verdict; canOrder: boolean }) {
+  const deciding = decidingCheck(verdict);
   const rest = verdict.checks.filter((c) => c !== deciding);
   const shown = rest.filter((c) => c.result !== "skipped");
   const skipped = skippedLine(rest);
@@ -132,14 +137,24 @@ export function VerdictPanel({
   verdict,
   canOrder,
   showVerdict = true,
+  folded = false,
 }: {
   verdict: Verdict;
   canOrder: boolean;
   /** False when a call-out above already draws the verdict mark and word. */
   showVerdict?: boolean;
+  /** True to show the deciding check, fold the skipped ones into one line and say the seller sentence once. */
+  folded?: boolean;
 }) {
   const missing = verdict.checks.filter((c) => c.result === "unknown");
   const variantUnknown = verdict.variant.status === "unknown";
+  const deciding = decidingCheck(verdict);
+  const shown = folded
+    ? verdict.checks
+        .filter((c) => c === deciding || c.result !== "skipped")
+        .map((c) => ({ ...c, summary: withoutSellerNote(c.summary) }))
+    : verdict.checks;
+  const skipped = folded ? skippedLine(verdict.checks.filter((c) => c !== deciding)) : "";
   return (
     <div className="verdict" data-verdict={verdict.verdict}>
       {showVerdict ? (
@@ -168,7 +183,12 @@ export function VerdictPanel({
       ) : null}
       {canOrder ? <p>This part is proven to fit by the rules below.</p> : null}
       <p className="muted">A listing&apos;s claim is the seller&apos;s statement, not a measurement.</p>
-      <CheckList checks={verdict.checks} />
+      <CheckList checks={shown} />
+      {skipped ? (
+        <p className="skipped" data-skipped>
+          {skipped}
+        </p>
+      ) : null}
     </div>
   );
 }

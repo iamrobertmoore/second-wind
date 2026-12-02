@@ -231,6 +231,16 @@ test.describe("the first viewport on a phone (390 by 844)", () => {
     expect(visible / (first?.height ?? 1), "share of the first section in view").toBeGreaterThanOrEqual(0.5);
   });
 
+  test("sets the headline on the Display step, clearly above the panel heading", async ({ page }) => {
+    await page.goto("/");
+    const h1 = await page.locator(".lead-head h1").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    const panel = await page.locator(".first-check h2").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(h1).toBe(32);
+    expect(h1 / panel).toBeGreaterThanOrEqual(1.25);
+    const option = await page.locator(".first-check .choice").first().boundingBox();
+    expect((option?.y ?? 9999) + (option?.height ?? 0), "first belt option is in the first viewport").toBeLessThanOrEqual(844);
+  });
+
   test("keeps every step drawing's labels at 14px or more", async ({ page }) => {
     await page.goto("/");
     const sizes = await page.locator("[data-steps] .dlabel").evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).fontSize)));

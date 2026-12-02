@@ -61,4 +61,62 @@ test("the check page shows an empty result before any check, as a dashed call-ou
   expect(await box.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("dashed");
   await expect(box.locator("svg")).toHaveCount(1);
   await expect(box.locator("[data-badge]")).toHaveCount(0);
+  // The yellow UNKNOWN mark from the verdict system, not a plain ink glyph.
+  expect(await box.locator("svg.mark rect").getAttribute("fill")).toBe("#FFCD00");
+  await expect(box.locator("svg.mark")).toHaveAttribute("width", "56");
+});
+
+test("every label sits on its own line above its control, with the same gap", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/check");
+  await expect(page.locator("form.fit[data-ready='yes']")).toBeVisible();
+  const gaps: number[] = [];
+  for (const label of await page.locator("form.fit label").all()) {
+    const control = label.locator("select, input, textarea").first();
+    const text = (await label.innerText()).split("\n")[0] ?? "";
+    const geometry = await label.evaluate((el) => {
+      const control = el.querySelector("select, input, textarea") as HTMLElement;
+      const words = document.createRange();
+      words.selectNodeContents(el.firstChild as Node);
+      return { textBottom: words.getBoundingClientRect().bottom, controlTop: control.getBoundingClientRect().top };
+    });
+    expect(geometry.controlTop, `${text}: control starts below its label text`).toBeGreaterThanOrEqual(geometry.textBottom - 1);
+    expect(await control.evaluate((el) => getComputedStyle(el).display), text).toBe("block");
+    gaps.push(Number.parseFloat(await control.evaluate((el) => getComputedStyle(el).marginTop)));
+  }
+  expect(gaps.length).toBeGreaterThanOrEqual(9);
+  expect(new Set(gaps)).toEqual(new Set([5.6]));
+});
+
+test("a filled check shows the FITS call-out, and saves screenshots for review", async ({ page }) => {
+  for (const [name, width, height] of [
+    ["filled-1440.png", 1440, 900],
+    ["filled-390.png", 390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/check");
+    await expect(page.locator("form.fit[data-ready='yes']")).toBeVisible();
+    await page.getByRole("combobox", { name: /^Make/ }).selectOption("Pioneer");
+    await page.getByRole("combobox", { name: /^Model$/ }).selectOption("PL-225");
+    // The plate prints no type code. The manual's table, read against the plate (220 to 240 V), leaves WB.
+    await page.getByRole("combobox", { name: /^Type/ }).selectOption("WB");
+    await page.getByRole("combobox", { name: /^Part to replace/ }).selectOption("PEB1060");
+    await page.getByLabel("Models it claims").fill("PL-225");
+    await page.getByRole("button", { name: "Check the part" }).click();
+
+    const box = page.locator("#result [data-result-box='done']");
+    await expect(box.locator(".verdict-line [data-badge]")).toHaveAttribute("data-badge", "fits");
+    await expect(box.locator(".verdict-line")).toContainText("FITS");
+    const result = page.locator("#result");
+    await expect(result.locator("[data-badge='skipped']")).toHaveCount(0);
+    await expect(result.locator("[data-skipped]")).toHaveText(
+      "4 checks skipped: the manual gives no rating, connector, size or power source",
+    );
+    expect((await result.innerText()).split("A listing's claim is the seller's statement").length - 1).toBe(1);
+    await box.scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: `.impeccable/review/check/${name}`,
+      fullPage: true,
+    });
+  }
 });

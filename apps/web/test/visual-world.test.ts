@@ -56,6 +56,34 @@ describe("the booklet world", () => {
     }
   });
 
+  it("uses only the type ramp documented in DESIGN.md", () => {
+    const design = readFileSync(path.join(web, "DESIGN.md"), "utf8");
+    const front = design.split("---")[1] ?? "";
+    const ramp = new Set(
+      [...front.matchAll(/fontSize:\s*"([^"]+)"/g)].flatMap((m) =>
+        [...(m[1] ?? "").matchAll(/(\d+(?:\.\d+)?)rem/g)].map((r) => Number(r[1])),
+      ),
+    );
+    expect(ramp.has(0.875), "caption step").toBe(true);
+    for (const m of css.matchAll(/font-size:\s*([^;]+);/g)) {
+      const value = m[1] ?? "";
+      if (/\dem\b/.test(value) && !/rem/.test(value)) continue;
+      for (const rem of value.matchAll(/(\d+(?:\.\d+)?)rem/g)) {
+        expect(ramp.has(Number(rem[1])), `${value} is not on the ramp`).toBe(true);
+      }
+    }
+  });
+
+  it("documents the caption step in the frontmatter, the Typography section and design.json", () => {
+    const design = readFileSync(path.join(web, "DESIGN.md"), "utf8");
+    expect(design).toMatch(/^ {2}caption:\n(?: {4}.*\n)*? {4}fontSize: "0\.875rem"/m);
+    expect(design).toMatch(/- \*\*Caption\*\* \(400, 0\.875rem/);
+    const json = JSON.parse(readFileSync(path.join(web, ".impeccable", "design.json"), "utf8")) as {
+      extensions: { typographyMeta: Record<string, unknown> };
+    };
+    expect(Object.keys(json.extensions.typographyMeta)).toContain("caption");
+  });
+
   it("draws a visible 3px accent focus ring", () => {
     expect(css).toMatch(/:focus-visible\s*{\s*outline:\s*3px solid var\(--accent\)/);
   });

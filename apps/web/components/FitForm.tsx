@@ -221,7 +221,7 @@ export function FitForm({ devices }: { devices: Device[] }) {
                 Result for {make} {model}, {result.partChecked}
               </h3>
               <ResultBox verdict={result.verdict} part={result.part} />
-              <VerdictPanel verdict={result.verdict} canOrder={canOrder} showVerdict={false} />
+              <VerdictPanel verdict={result.verdict} canOrder={canOrder} showVerdict={false} folded />
             </>
           ) : (
             <>
