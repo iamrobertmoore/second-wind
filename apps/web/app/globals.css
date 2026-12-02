@@ -470,14 +470,18 @@ input::placeholder { color: var(--ink-2); opacity: 1; }
 
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.6rem; border-bottom: 2px solid var(--ink); }
-th { font-weight: 750; white-space: nowrap; text-transform: capitalize; }
+th { font-weight: 750; width: 30%; max-width: 12rem; }
 tr:last-child th, tr:last-child td { border-bottom: 0; }
+td q { display: block; color: var(--ink-2); font-style: italic; }
+.stack { display: grid; gap: 1.25rem; }
+.stack .photo img { width: 100%; }
 
-.facts { display: grid; grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr); gap: 0.4rem 1rem; margin: 0; }
-.facts dt { font-weight: 750; text-transform: capitalize; }
-.facts dd { margin: 0; }
-.facts q { display: block; color: var(--ink-2); font-style: italic; }
-@media (max-width: 30rem) { .facts { grid-template-columns: minmax(0, 1fr); } .facts dd { margin-bottom: 0.4rem; } }
+.cand h3 { margin-bottom: 0.35rem; }
+.cand > p { margin: 0 0 0.6rem; }
+.cand-callout h4 { font-size: 1.0625rem; font-weight: 750; margin: 0 0 0.25rem; }
+.cand-callout .verdict-line { margin-bottom: 0.5rem; }
+.cand-callout .citation { display: block; }
+.skipped { margin: 0.6rem 0 0; color: var(--ink-2); font-size: 0.95rem; }
 
 .cand-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; }
 .cand-head { display: flex; justify-content: space-between; gap: 0.75rem; align-items: flex-start; }
@@ -499,16 +503,28 @@ tr:last-child th, tr:last-child td { border-bottom: 0; }
 
 /* Check page form */
 
-form.fit { display: grid; gap: 0.9rem; }
+form.fit { display: grid; gap: 2.5rem; max-width: 52rem; }
 form.fit label { display: block; font-weight: 800; }
 form.fit select, form.fit input, form.fit textarea { margin-top: 0.3rem; max-width: 32rem; }
-form.fit fieldset { border: var(--line); border-radius: var(--radius); background: var(--sky-light); padding: 0.75rem 1rem 1rem; margin: 0; display: grid; gap: 0.9rem; min-width: 0; }
-form.fit legend { font-weight: 850; padding: 0 0.35rem; }
+.fit-fields { display: grid; gap: 0.9rem; min-width: 0; }
+.fit-group .chapter-head { margin-bottom: 1rem; }
 form.fit .row { display: flex; flex-wrap: wrap; gap: 1rem; }
 form.fit .row > div { flex: 1 1 9rem; }
 form.fit .btn { justify-self: start; }
-.check-layout { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-@media (max-width: 60rem) { .check-layout { grid-template-columns: minmax(0, 1fr); } }
+.result-region { margin-top: 1.25rem; }
+.result-region h3 { margin-bottom: 0.6rem; }
+
+/* The result: the call-out box. Empty, it keeps the dashed outline and shows a question mark. */
+.rbox {
+  display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;
+  background: var(--paper); border: var(--line); border-radius: var(--radius); padding: 1rem 1.125rem;
+}
+.rbox-empty { border-style: dashed; }
+.rbox p { margin: 0; }
+.rbox svg { flex: none; }
+.rbox-body { display: grid; gap: 0.35rem; min-width: 0; }
+.rbox-part { font-size: 1.25rem; font-weight: 750; line-height: 1.12; }
+.rbox .verdict-line { margin: 0; }
 
 /* The one authored motion: the new part drops along its arrow. */
 

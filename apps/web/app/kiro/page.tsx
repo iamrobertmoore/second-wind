@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { WarningSign } from "../../components/Marks";
+import { Rich } from "../../components/Rich";
 import { JUDGE_STEPS } from "../../lib/judge-path";
 import { cases } from "../../lib/data";
 
@@ -23,7 +24,9 @@ export default function KiroPage() {
                   <span className="sr-only">Step {i + 1}: </span>
                   {s.title}
                 </h2>
-                <p>{s.body}</p>
+                <p>
+                  <Rich text={s.body} />
+                </p>
               </div>
             </div>
           </li>

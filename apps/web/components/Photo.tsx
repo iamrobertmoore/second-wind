@@ -7,7 +7,7 @@ import type { PhotoSource } from "../lib/data";
 export function Photo({ photo, caption }: { photo: PhotoSource; caption: string }) {
   return (
     <figure className={photo.placeholder ? "photo placeholder" : "photo"}>
-      <img src={photo.src} alt={photo.alt} width={640} height={400} />
+      <img src={photo.src} alt={photo.alt} width={photo.width ?? 640} height={photo.height ?? 400} />
       <figcaption>
         {caption}
         {photo.placeholder ? " (placeholder photo, to be replaced)" : ""}

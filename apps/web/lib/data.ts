@@ -34,15 +34,17 @@ export const CASE_TARGETS: Record<string, string> = {
   "pioneer-pl-225-unit-1": "PEB1060",
 };
 
-export type PhotoSource = { src: string; alt: string; placeholder: boolean };
+export type PhotoSource = { src: string; alt: string; placeholder: boolean; width?: number; height?: number };
 
 /** Plate photo and hero photo for each case. Placeholders until real photos are added to public/. */
 export const CASE_PHOTOS: Record<string, { plate: PhotoSource; hero: PhotoSource }> = {
   "pioneer-pl-225-unit-1": {
     plate: {
-      src: "/placeholders/plate.svg",
-      alt: "Placeholder for the photo of the rating plate on the back of the turntable",
-      placeholder: true,
+      src: "/photos/pl-225-rating-plate.jpg",
+      alt: "The rating plate on the back of the turntable. It shows PL-225, 220 to 240 V, 50 and 60 Hz, 2 W and a BEAB Approved mark. It prints no type code.",
+      placeholder: false,
+      width: 1280,
+      height: 340,
     },
     hero: {
       src: "/placeholders/turntable.svg",

@@ -3,15 +3,15 @@
 export const JUDGE_STEPS: { title: string; body: string }[] = [
   {
     title: "Open the repository in Kiro",
-    body: "Open the Second Wind repository. Kiro reads the steering files and the specs in .kiro.",
+    body: "Open the [Second Wind repository](https://github.com/iamrobertmoore/second-wind) in Kiro. Kiro reads the steering files and the specs in `.kiro`.",
   },
   {
     title: "Install the Second Wind power",
-    body: "Add the folder named power in this repository as a power. It brings the Second Wind tools and skills.",
+    body: "Add the folder named `power` in this repository as a power. It brings the Second Wind tools and skills.",
   },
   {
     title: "Give it the rating plate",
-    body: "Use the sample plate photo for the Pioneer PL-225 in examples/plates. On a real device, photograph the plate on the back.",
+    body: "Use the sample plate photo for the Pioneer PL-225 in `examples/plates`. On a real device, photograph the plate on the back.",
   },
   {
     title: "Ask for the exact variant",

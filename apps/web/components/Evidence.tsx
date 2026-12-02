@@ -1,5 +1,6 @@
 import type { Check, Citation, Result, RuleName, Verdict } from "@second-wind/rules";
 import { VerdictMark, WarningSign } from "./Marks";
+import { skippedLine, withoutSellerNote } from "../lib/owner-text";
 
 /** The word beside each mark. The manual's own drawings mark a wrong fit INCORRECT. */
 export const RESULT_WORD: Record<Result, string> = {
@@ -73,15 +74,79 @@ export function CheckList({ checks }: { checks: Check[] }) {
   );
 }
 
+/**
+ * One call-out for a candidate: the verdict mark and word, the check that decided it with its citation,
+ * and one line for the checks that were skipped. A check that is not skipped is never folded away.
+ * The page's chapter intro carries the seller sentence, so it is taken out of the summary here.
+ */
+export function CandidateCallout({ verdict, canOrder }: { verdict: Verdict; canOrder: boolean }) {
+  const decided = verdict.checks.filter((c) => c.result === verdict.verdict);
+  const deciding =
+    decided.find((c) => c.rule === "identity") ??
+    decided[0] ??
+    verdict.checks.find((c) => c.rule === "identity") ??
+    verdict.checks[0];
+  const rest = verdict.checks.filter((c) => c !== deciding);
+  const shown = rest.filter((c) => c.result !== "skipped");
+  const skipped = skippedLine(rest);
+  return (
+    <div className="callout cand-callout" data-verdict={verdict.verdict}>
+      <p className="verdict-line">
+        <Badge result={verdict.verdict} large />
+      </p>
+      {deciding ? (
+        <div data-rule={deciding.rule} data-result={deciding.result}>
+          <h4>{RULE_LABEL[deciding.rule]}</h4>
+          <p>{withoutSellerNote(deciding.summary)}</p>
+          {deciding.citations.length === 0 ? (
+            <p className="muted">No manual page applies to this check.</p>
+          ) : (
+            deciding.citations.map((c, i) => (
+              <p key={i}>
+                <CitationLine c={c} />
+              </p>
+            ))
+          )}
+        </div>
+      ) : null}
+      {verdict.verdict === "unknown" ? <p>This is not a yes. Evidence is missing.</p> : null}
+      {verdict.requiresTechnician ? (
+        <p className="warning">
+          <WarningSign />
+          <span>The manual marks this part as safety-critical. This repair needs a qualified technician.</span>
+        </p>
+      ) : null}
+      {canOrder ? <p>This part is proven to fit by the rules.</p> : null}
+      {shown.length > 0 ? <CheckList checks={shown} /> : null}
+      {skipped ? (
+        <p className="skipped" data-skipped>
+          {skipped}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 /** The verdict, what is missing when it is unknown, and the safety line. */
-export function VerdictPanel({ verdict, canOrder }: { verdict: Verdict; canOrder: boolean }) {
+export function VerdictPanel({
+  verdict,
+  canOrder,
+  showVerdict = true,
+}: {
+  verdict: Verdict;
+  canOrder: boolean;
+  /** False when a call-out above already draws the verdict mark and word. */
+  showVerdict?: boolean;
+}) {
   const missing = verdict.checks.filter((c) => c.result === "unknown");
   const variantUnknown = verdict.variant.status === "unknown";
   return (
     <div className="verdict" data-verdict={verdict.verdict}>
-      <p className="verdict-line">
-        Verdict: <Badge result={verdict.verdict} large />
-      </p>
+      {showVerdict ? (
+        <p className="verdict-line">
+          Verdict: <Badge result={verdict.verdict} large />
+        </p>
+      ) : null}
       {verdict.verdict === "unknown" && (missing.length > 0 || variantUnknown) ? (
         <div className="missing">
           <p>This is not a yes. Evidence is missing:</p>

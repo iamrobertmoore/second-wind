@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { decide, resolveVariant } from "@second-wind/rules";
 import type { Candidate, MeasuredDimension, Verdict } from "@second-wind/rules";
 import type { Device } from "@second-wind/registry";
 import { toRulesDevice } from "../lib/adapter";
 import { VerdictPanel } from "./Evidence";
+import { ResultBox } from "./ResultBox";
+import type { CheckedPart } from "./ResultBox";
 
 const NOT_SURE = "__not_sure__";
 
@@ -47,7 +49,7 @@ export function FitForm({ devices }: { devices: Device[] }) {
   const [connType, setConnType] = useState("");
   const [connPins, setConnPins] = useState("");
   const [dims, setDims] = useState("");
-  const [result, setResult] = useState<{ verdict: Verdict; partChecked: string } | null>(null);
+  const [result, setResult] = useState<{ verdict: Verdict; partChecked: string; part: CheckedPart } | null>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
 
@@ -95,6 +97,7 @@ export function FitForm({ devices }: { devices: Device[] }) {
     setResult({
       verdict: decide(part ? { ...ctx, part } : ctx),
       partChecked: part ? `${part.description} ${part.partNumber}` : "no listed part",
+      part: part ? { description: part.description, partNumber: part.partNumber } : undefined,
     });
   }
 
@@ -103,8 +106,9 @@ export function FitForm({ devices }: { devices: Device[] }) {
   const canOrder = result !== null && result.verdict.verdict === "fits" && !result.verdict.requiresTechnician;
 
   return (
-    <div className="check-layout">
-      <form className="fit callout" onSubmit={onSubmit} data-ready={ready ? "yes" : "no"}>
+    <form className="fit" onSubmit={onSubmit} data-ready={ready ? "yes" : "no"}>
+      <FitGroup n={1} id="group-device" title="The device">
+        <div className="callout fit-fields">
         <label>
           Make
           <select value={make} onChange={(e) => onMake(e.target.value)}>
@@ -156,9 +160,11 @@ export function FitForm({ devices }: { devices: Device[] }) {
             The registry lists no parts for this model, so only the checks that need no part can run.
           </p>
         ) : null}
+        </div>
+      </FitGroup>
 
-        <fieldset>
-          <legend>What the listing says</legend>
+      <FitGroup n={2} id="group-listing" title="What the listing says">
+        <div className="panel fit-fields">
           <label>
             Part numbers it claims
             <span className="hint">Separate with commas. Leave blank if it names none.</span>
@@ -202,26 +208,44 @@ export function FitForm({ devices }: { devices: Device[] }) {
             <span className="hint">One per line: a name, then a number. For example: length 195</span>
             <textarea rows={3} value={dims} onChange={(e) => setDims(e.target.value)} />
           </label>
-        </fieldset>
+        </div>
+      </FitGroup>
 
+      <FitGroup n={3} id="group-result" title="Check it">
         <button className="btn primary" type="submit">Check the part</button>
-      </form>
 
-      <section className="callout" aria-labelledby="result-title" aria-live="polite" id="result">
-        {result ? (
-          <>
-            <h2 id="result-title">
-              Result for {make} {model}, {result.partChecked}
-            </h2>
-            <VerdictPanel verdict={result.verdict} canOrder={canOrder} />
-          </>
-        ) : (
-          <>
-            <h2 id="result-title">Result</h2>
-            <p className="state">No check yet. Fill in what you know and press Check the part.</p>
-          </>
-        )}
-      </section>
-    </div>
+        <section className="result-region" aria-labelledby="result-title" aria-live="polite" id="result">
+          {result ? (
+            <>
+              <h3 id="result-title">
+                Result for {make} {model}, {result.partChecked}
+              </h3>
+              <ResultBox verdict={result.verdict} part={result.part} />
+              <VerdictPanel verdict={result.verdict} canOrder={canOrder} showVerdict={false} />
+            </>
+          ) : (
+            <>
+              <h3 id="result-title">Result</h3>
+              <ResultBox verdict={null} />
+            </>
+          )}
+        </section>
+      </FitGroup>
+    </form>
+  );
+}
+
+/** One numbered group of the form, headed like a chapter of the booklet. */
+function FitGroup({ n, id, title, children }: { n: number; id: string; title: string; children: ReactNode }) {
+  return (
+    <section className="fit-group" aria-labelledby={id}>
+      <div className="chapter-head">
+        <span className="numeral numeral-md" aria-hidden="true">
+          {n}
+        </span>
+        <h2 id={id}>{title}</h2>
+      </div>
+      {children}
+    </section>
   );
 }

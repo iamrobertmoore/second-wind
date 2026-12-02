@@ -6,6 +6,7 @@ import { ArrowRight, LookSign } from "../components/Marks";
 import { Photo } from "../components/Photo";
 import { PlatterDrawing } from "../components/PlatterDrawing";
 import { StepPanels } from "../components/StepPanels";
+import { Rich } from "../components/Rich";
 import { CASE_PHOTOS, UNSUPPORTED_SINCE, cases } from "../lib/data";
 import { heroCase, newPartView, ownerContext } from "../lib/home-case";
 import { JUDGE_STEPS } from "../lib/judge-path";
@@ -125,7 +126,9 @@ export default function Home() {
                 </span>
                 <div>
                   <h3>{s.title}</h3>
-                  <p>{s.body}</p>
+                  <p>
+                    <Rich text={s.body} />
+                  </p>
                 </div>
               </li>
             ))}

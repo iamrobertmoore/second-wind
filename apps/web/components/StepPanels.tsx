@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { NewPartView } from "../lib/home-case";
 import { citationLabel } from "../lib/home-case";
 import type { Step } from "../lib/spec-steps";
@@ -17,17 +18,25 @@ export function StepPanels({
   part,
   owner,
   idPrefix = "sd",
+  intro,
 }: {
   steps: Step[];
   part?: NewPartView;
   owner?: OwnerContext;
   idPrefix?: string;
+  /** Replaces the line that cites the manual's run of steps, when the page cites it in its own words. */
+  intro?: ReactNode;
 }) {
   const { groups, run } = groupSteps(steps);
   const say = (text: string): string => (owner ? ownerText(text, owner) : text);
   return (
     <div data-steps-wrap>
-      {run ? (
+      {intro ? (
+        <div className="run-source callout" data-run-source>
+          <LookSign size={20} />
+          <div>{intro}</div>
+        </div>
+      ) : run ? (
         <p className="run-source callout" data-run-source>
           <LookSign size={20} />
           <span>

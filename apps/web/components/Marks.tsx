@@ -84,6 +84,16 @@ export function BeltGlyph(props: IconProps) {
   );
 }
 
+/** A plain ink question mark for what is not there yet. It is not a verdict mark: no fill, no word. */
+export function QuestionSign(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M8.2 9a3.9 3.9 0 1 1 5.6 3.5c-1.2.6-1.8 1.4-1.8 2.5v.5" />
+      <circle cx="12" cy="19.2" r="0.6" fill={INK} />
+    </Icon>
+  );
+}
+
 export function WarningSign(props: IconProps) {
   return (
     <Icon {...props}>
