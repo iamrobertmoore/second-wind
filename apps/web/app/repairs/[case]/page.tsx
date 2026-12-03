@@ -130,7 +130,7 @@ export default async function RepairPage({ params }: { params: Promise<Params> }
         </div>
       </Chapter>
 
-      <Chapter n={3} id="variant-title" title="Your exact variant">
+      <Chapter n={3} id="variant-title" title="Your variant">
         <div className="split">
           <div className="callout">
             {variant.variant ? (

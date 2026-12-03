@@ -14,7 +14,7 @@ export const JUDGE_STEPS: { title: string; body: string }[] = [
     body: "Use the sample plate photo for the Pioneer PL-225 in `examples/plates`. On a real device, photograph the plate on the back.",
   },
   {
-    title: "Ask for the exact variant",
+    title: "Ask for the variant",
     body: "Ask Kiro which type of PL-225 it is. The plate prints a supply range and an approval mark, not the type letters, so the answer is labelled as inferred from the plate.",
   },
   {
