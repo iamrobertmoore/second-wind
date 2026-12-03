@@ -11,7 +11,7 @@ web
 - **Second audience:** hackathon judges and Kiro users who check the evidence behind each answer and install the Kiro power to try it on their own device.
 
 ## Product Purpose
-Second Wind brings abandoned electronics back to life. The owner photographs the rating plate; Second Wind identifies the exact hardware variant, finds the original service manual, checks by explicit rules whether a replacement part fits, and writes the repair as a Kiro spec a non-expert can follow. Success is a dead device working again, proven on camera.
+Second Wind brings abandoned electronics back to life. The owner photographs the rating plate; Second Wind works out the hardware variant from the maker's own manual, checks by explicit rules whether a replacement part's listing fits it, and writes the repair as a Kiro spec a non-expert can follow. Success is a dead device working again, shown on camera.
 
 ## Positioning
 - The exact variant, read from the plate and confirmed (or inferred by elimination, with every step shown) against the manual's variant table.

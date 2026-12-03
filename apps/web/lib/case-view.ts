@@ -40,7 +40,7 @@ export type CaseView = {
   outcome?: string;
   /** The manual's steps for this part, when the device file holds them. Each cites its page. */
   fitting: { name: string; steps: string[]; citation: { manual: string; page: number; url: string } }[];
-  /** How the repair will be proved, from the case file. */
+  /** How the repair will be checked, from the case file. */
   plannedCheck?: string;
 };
 

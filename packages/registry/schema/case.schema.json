@@ -48,7 +48,7 @@
     },
     "candidate_parts": { "type": "array", "items": { "$ref": "#/$defs/candidatePart" } },
     "outcome": { "type": "string", "minLength": 1, "description": "What happened once the repair was done, in the owner's words." },
-    "planned_check": { "type": "string", "minLength": 1, "description": "How the repair will be proved once it is done." },
+    "planned_check": { "type": "string", "minLength": 1, "description": "How the repair will be checked once it is done." },
     "skipped_steps": {
       "type": "array",
       "description": "Tasks in the repair spec that did not apply to this unit, by task number, with the reason.",

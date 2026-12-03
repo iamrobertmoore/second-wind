@@ -17,7 +17,7 @@ As the owner of a turntable with a perished belt, I want each belt option on my 
 4. At 390 by 844, at least 50% of the home page's first section is in the first viewport, and the first belt option is inside the first viewport.
 
 ### N2. Every numbered marker points at something drawn
-1. Step 3 (the belt at 1:1): markers 1 and 2 are dropped. The FITS badge and the citation link are shown as the call-out itself, under the box, with no number. When the part is not proven to fit, the UNKNOWN badge and its line are shown the same way.
+1. Step 3 (the belt at 1:1): markers 1 and 2 are dropped. The FITS badge and the citation link are shown as the call-out itself, under the box, with no number. When the part is not found to fit, the UNKNOWN badge and its line are shown the same way.
 2. Step 12 (strobe disc): marker 3, "If it drifts, unplug and stop", is dropped from the drawing. The step's own text already says it ("If anything is different from the steps above, unplug the device and stop"), and a test keeps it there. The spec files are not changed.
 3. Every numbered marker in every drawing has a leader line that ends on a drawn element, or sits on one. A marker with neither is a failure.
 4. The release drawing's "Flat belt" and "Twisted belt" markers and the plate drawing's markers are given leaders that end on a drawn element. The test also found three existing leaders that ended in empty space (hero "New belt" while the belt dropped, rim "Platter, upside down", loop "Finger from the other side"); the last two are moved onto the part.

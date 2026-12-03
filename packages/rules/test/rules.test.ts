@@ -40,6 +40,16 @@ describe("voltage rule", () => {
     expect(result.summary).toContain("runs on 110 to 127 V or 220 to 240 V, so a part must cover 110 to 240 V");
   });
 
+  it("treats a mains cord's rating as a ceiling: a 220 to 240 V cord fits the export type RD too", () => {
+    const rd = resolveVariant(pl225, { printedTypeCode: "RD" });
+    const cord = (candidate: Candidate, variant = wb) => ctx(candidate, pdg1012, variant);
+    const rated = { claims: { ratedVolts: { min: 220, max: 240 } } };
+    expect(voltage(cord(rated, rd)).result).toBe("fits");
+    expect(voltage(cord(rated)).result).toBe("fits");
+    expect(voltage(cord(rated, rd)).summary).toContain("rated for the most it can carry");
+    expect(voltage(cord({ claims: { ratedVolts: { min: 100, max: 125 } } })).result).toBe("does_not_fit");
+  });
+
   it("does not fit a 120 V part on type WB", () => {
     expect(voltage(motor({ claims: { ratedVolts: { min: 120, max: 120 } } })).result).toBe("does_not_fit");
   });

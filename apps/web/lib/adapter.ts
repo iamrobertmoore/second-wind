@@ -40,6 +40,7 @@ export function toRulesPart(p: RegistryPart): Part {
     description: p.description,
     safetyCritical: p.safetyCritical,
     kind: p.kind,
+    ...(p.ratingIsMaximum === true ? { ratingIsMaximum: true } : {}),
     citation: citation(p.citation as RegistryCitation),
   };
 }

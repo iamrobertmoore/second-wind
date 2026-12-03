@@ -28,6 +28,38 @@ describe("variant resolution", () => {
     expect(result.steps[0]?.remaining).toEqual([]);
   });
 
+  it("infers the export type RD from a plate that prints both of its ranges", () => {
+    const result = resolveVariant(pl225, {
+      printedSupplyRanges: [
+        { min: 110, max: 127 },
+        { min: 220, max: 240 },
+      ],
+    });
+    expect(result.status).toBe("inferred");
+    expect(result.variant?.typeCode).toBe("RD");
+    expect(result.steps[0]?.removed).toEqual(["WEM", "WB"]);
+    expect(result.steps[0]?.evidence).toContain("2 separate ranges");
+  });
+
+  it("treats a single entry in the list of printed ranges like one printed range", () => {
+    const result = resolveVariant(pl225, {
+      printedSupplyRanges: [{ min: 220, max: 240 }],
+      approvalMarks: [{ mark: "BEAB", market: "United Kingdom" }],
+    });
+    expect(result.status).toBe("inferred");
+    expect(result.variant?.typeCode).toBe("WB");
+  });
+
+  it("stays unknown when two printed ranges match no type in the table", () => {
+    const result = resolveVariant(pl225, {
+      printedSupplyRanges: [
+        { min: 100, max: 100 },
+        { min: 220, max: 240 },
+      ],
+    });
+    expect(result.status).toBe("unknown");
+  });
+
   it("stays unknown when the supply range alone leaves two types", () => {
     const result = resolveVariant(pl225, { printedSupplyVolts: { min: 220, max: 240 } });
     expect(result.status).toBe("unknown");

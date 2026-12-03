@@ -521,6 +521,12 @@ form.fit label { display: block; font-weight: 800; }
 form.fit select, form.fit input, form.fit textarea { display: block; margin-top: 0.35rem; max-width: 32rem; }
 .fit-fields { display: grid; gap: 0.9rem; min-width: 0; }
 .fit-group .chapter-head { margin-bottom: 1rem; }
+.plate-fields { display: grid; gap: 0.75rem; margin: 0; padding: 1rem 1.125rem; background: var(--sky-light); border: var(--line); border-radius: var(--radius); min-width: 0; }
+.plate-fields legend { font-weight: 900; padding: 0 0.35rem; background: var(--paper); border: var(--line); border-radius: 6px; }
+form.fit label.check-row { display: flex; align-items: center; gap: 0.6rem; }
+form.fit label.check-row input { margin: 0; width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
+.plate-outcome ol { margin: 0 0 0.5rem; padding-left: 1.4rem; display: grid; gap: 0.35rem; }
+.plate-verdict { margin: 0; font-weight: 750; }
 form.fit .row { display: flex; flex-wrap: wrap; gap: 1rem; }
 form.fit .row > div { flex: 1 1 9rem; }
 form.fit .btn { justify-self: start; }

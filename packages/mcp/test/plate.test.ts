@@ -70,6 +70,15 @@ describe("lookup_variant with the real plate", () => {
     expect(r.data["notes"].join(" ")).toContain("WEM, WB");
   });
 
+  it("infers the export type RD from a plate that prints both of its ranges", async () => {
+    const r = await s.call("lookup_variant", {
+      ...PL225,
+      plate: { supply_ranges: [{ min: 110, max: 127 }, { min: 220, max: 240 }] },
+    });
+    expect(r.data["variant_status"]).toBe("inferred");
+    expect(r.data["variant"].type_code ?? r.data["variant"].typeCode).toBe("RD");
+  });
+
   it("is unknown and names every type when the plate gives nothing", async () => {
     const r = await s.call("lookup_variant", { ...PL225, plate: {} });
     expect(r.data["variant_status"]).toBe("unknown");

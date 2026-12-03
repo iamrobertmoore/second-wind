@@ -1,6 +1,6 @@
 ---
 name: Second Wind
-description: A numbered build-instruction booklet that proves, page by page, whether a part fits your exact model.
+description: A numbered build-instruction booklet that shows, page by page, whether a part fits your exact model.
 colors:
   sky: "#aee1ff"
   sky-light: "#d9f1ff"
@@ -136,7 +136,7 @@ components:
 
 **Creative North Star: "The Instruction Booklet"**
 
-Every screen is a page of a numbered build-instruction booklet. A sky-blue page ruled by a faint 32px module grid carries paper call-out boxes and tinted panels, each closed by a 2px black ink keyline with gently rounded corners. Giant heavy numerals count the moves; each move gets one drawing and one call-out, and every part in a call-out states whether it fits, with the manual page that proves it. The booklet refuses the software-marketing default of a headline, a screenshot and a row of feature cards: the first thing a visitor sees is step 1 of a real repair.
+Every screen is a page of a numbered build-instruction booklet. A sky-blue page ruled by a faint 32px module grid carries paper call-out boxes and tinted panels, each closed by a 2px black ink keyline with gently rounded corners. Giant heavy numerals count the moves; each move gets one drawing and one call-out, and every part in a call-out states whether it fits, with the manual page behind the answer. The booklet refuses the software-marketing default of a headline, a screenshot and a row of feature cards: the first thing a visitor sees is step 1 of a real repair.
 
 Colour is functional and sparse. Brick red belongs to the new part, build yellow to the parts inventory, plate gray to what came before, accent blue to actions and to a part that fits. The same four fills, paired with four drawn symbols and four words, make up the verdict law, which nothing else may borrow. Drawings are 2:1 isometric keyline illustrations with flat fills, where the earlier state is ghosted in plate gray and the new part drops in solid.
 

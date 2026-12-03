@@ -9,7 +9,7 @@ Second Wind brings abandoned electronics back to life. The owner photographs the
 People who own a good device its maker no longer supports: a 1980s turntable, an old grill, a power tool. The question that stops most repairs is "will this part fit my exact unit?" Second Wind answers it with evidence.
 
 ## What it is not
-Not a general "AI repair assistant" and not fault diagnosis from a camera. It does three narrow things and proves each one:
+Not a general "AI repair assistant" and not fault diagnosis from a camera. It does three narrow things and shows the evidence for each one:
 1. The exact variant, read from the plate and confirmed against the manual's variant table.
 2. A part accepted by rules, or rejected with the rule and the manual page that rejected it.
 3. The repair written as a spec, ending with the device working.

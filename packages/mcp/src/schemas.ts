@@ -70,6 +70,14 @@ export const plateField = z
       supply_volts: plateRange("printed supply voltage", "220 and 240")
         .optional()
         .describe("The supply range printed on the plate, for example 220-240V gives min 220 and max 240."),
+      supply_ranges: z
+        .array(plateRange("printed supply voltage", "110 and 127"), {
+          error: "The supply ranges must be a list of ranges, each with a lowest and a highest value.",
+        })
+        .optional()
+        .describe(
+          "Every separate supply range the plate prints, when it prints more than one, for example 110-127V and 220-240V on a dual-voltage plate.",
+        ),
       frequency_hz: plateRange("printed frequency", "50 and 60")
         .optional()
         .describe("The frequency printed on the plate, for example 50, 60Hz gives min 50 and max 60."),

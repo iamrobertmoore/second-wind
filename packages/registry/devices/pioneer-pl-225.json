@@ -23,7 +23,7 @@
      "citation": {"manual": "ARP1552", "section": "3.1 Exterior parts list, item 6", "page": 6, "url": "https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=6", "quote": "6 PEB1060 Belt"}},
     {"partNumber": "PYY1047", "description": "Motor assembly", "safetyCritical": false, "kind": "electrical",
      "citation": {"manual": "ARP1552", "section": "3.1 Exterior parts list, item 44", "page": 6, "url": "https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=6", "quote": "44 PYY1047 Motor assembly"}},
-    {"partNumber": "PDG1012", "description": "AC power cord", "safetyCritical": true, "kind": "electrical",
+    {"partNumber": "PDG1012", "description": "AC power cord", "safetyCritical": true, "kind": "electrical", "ratingIsMaximum": true,
      "citation": {"manual": "ARP1552", "section": "3.1 Exterior parts list, item 45 (warning triangle)", "page": 6, "url": "https://www.manualslib.com/manual/3964171/Pioneer-Pl-225.html?page=6", "quote": "45 PDG1012 AC power cord"}}
   ],
   "procedures": [

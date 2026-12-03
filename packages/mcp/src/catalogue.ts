@@ -66,6 +66,7 @@ function toParts(view: RulesDevice): Part[] {
     citation: toCitation(p.citation),
     safetyCritical: p.safetyCritical,
     kind: p.kind,
+    ...(p.ratingIsMaximum === true ? { ratingIsMaximum: true } : {}),
   }));
 }
 

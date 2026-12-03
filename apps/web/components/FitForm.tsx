@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { decide, resolveVariant } from "@second-wind/rules";
-import type { Candidate, MeasuredDimension, Verdict } from "@second-wind/rules";
+import type { Candidate, MeasuredDimension, PlateEvidence, Range, Verdict, VariantResolution } from "@second-wind/rules";
 import type { Device } from "@second-wind/registry";
 import { toRulesDevice } from "../lib/adapter";
 import { VerdictPanel } from "./Evidence";
@@ -11,6 +11,30 @@ import { ResultBox } from "./ResultBox";
 import type { CheckedPart } from "./ResultBox";
 
 const NOT_SURE = "__not_sure__";
+const FROM_PLATE = "__from_plate__";
+
+/** Approval marks the site can ask about, each tied to the one market it belongs to. */
+const MARKS = [{ mark: "BEAB", market: "United Kingdom", label: "BEAB Approved (United Kingdom)" }] as const;
+
+/** Every range written like "220-240" or "110 to 127" in what the owner typed from the plate. */
+export function plateRanges(text: string): Range[] {
+  const out: Range[] = [];
+  for (const m of text.matchAll(/(\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(\d+(?:\.\d+)?)/gi)) {
+    const a = Number(m[1]);
+    const b = Number(m[2]);
+    out.push({ min: Math.min(a, b), max: Math.max(a, b) });
+  }
+  return out;
+}
+
+export function plateEvidence(volts: string, marks: string[]): PlateEvidence {
+  const evidence: PlateEvidence = {};
+  const ranges = plateRanges(volts);
+  if (ranges.length > 0) evidence.printedSupplyRanges = ranges;
+  const chosen = MARKS.filter((m) => marks.includes(m.mark)).map(({ mark, market }) => ({ mark, market }));
+  if (chosen.length > 0) evidence.approvalMarks = chosen;
+  return evidence;
+}
 
 const list = (text: string): string[] =>
   text
@@ -41,6 +65,8 @@ export function FitForm({ devices }: { devices: Device[] }) {
   const models = devices.filter((d) => d.make === make);
   const [model, setModel] = useState(models[0]?.model ?? "");
   const [type, setType] = useState("");
+  const [plateVolts, setPlateVolts] = useState("");
+  const [plateMarks, setPlateMarks] = useState<string[]>([]);
   const [partNumber, setPartNumber] = useState("");
   const [claimedParts, setClaimedParts] = useState("");
   const [claimedModels, setClaimedModels] = useState("");
@@ -55,6 +81,10 @@ export function FitForm({ devices }: { devices: Device[] }) {
 
   const registryDevice = devices.find((d) => d.make === make && d.model === model);
   const view = useMemo(() => (registryDevice ? toRulesDevice(registryDevice) : undefined), [registryDevice]);
+  const fromPlate: VariantResolution | undefined = useMemo(
+    () => (view && type === FROM_PLATE ? resolveVariant(view.device, plateEvidence(plateVolts, plateMarks)) : undefined),
+    [view, type, plateVolts, plateMarks],
+  );
 
   function onMake(next: string) {
     setMake(next);
@@ -75,9 +105,11 @@ export function FitForm({ devices }: { devices: Device[] }) {
     event.preventDefault();
     if (!view) return;
     const variant =
-      type === NOT_SURE || type === ""
-        ? resolveVariant(view.device, {})
-        : resolveVariant(view.device, { printedTypeCode: type });
+      type === FROM_PLATE && fromPlate
+        ? fromPlate
+        : type === NOT_SURE || type === ""
+          ? resolveVariant(view.device, {})
+          : resolveVariant(view.device, { printedTypeCode: type });
     const part = view.parts.find((p) => p.partNumber === partNumber);
     const min = num(vMin);
     const max = num(vMax);
@@ -127,7 +159,7 @@ export function FitForm({ devices }: { devices: Device[] }) {
         </label>
         <label>
           Type
-          <span className="hint">The type letters are in the manual&apos;s table. If your plate does not print them, choose &quot;I am not sure&quot;.</span>
+          <span className="hint">The type letters are in the manual&apos;s table. If your plate does not print them, choose &quot;Work it out from my plate&quot;.</span>
           <select value={type} onChange={(e) => setType(e.target.value)} required>
             <option value="">Choose a type</option>
             {variants.map((v) => (
@@ -135,9 +167,33 @@ export function FitForm({ devices }: { devices: Device[] }) {
                 {v.type} ({v.destination})
               </option>
             ))}
+            {variants.length > 1 ? <option value={FROM_PLATE}>Work it out from my plate</option> : null}
             <option value={NOT_SURE}>I am not sure</option>
           </select>
         </label>
+        {type === FROM_PLATE ? (
+          <fieldset className="plate-fields" data-plate>
+            <legend>What your rating plate prints</legend>
+            <label>
+              Supply voltage
+              <span className="hint">As printed, for example 220-240. If it prints two ranges, give both: 110-127, 220-240.</span>
+              <input type="text" value={plateVolts} onChange={(e) => setPlateVolts(e.target.value)} />
+            </label>
+            {MARKS.filter((m) => variants.some((v) => v.destination === m.market)).map((m) => (
+              <label key={m.mark} className="check-row">
+                <input
+                  type="checkbox"
+                  checked={plateMarks.includes(m.mark)}
+                  onChange={(e) =>
+                    setPlateMarks((prev) => (e.target.checked ? [...prev, m.mark] : prev.filter((x) => x !== m.mark)))
+                  }
+                />
+                The plate carries the {m.label} mark
+              </label>
+            ))}
+            <PlateOutcome resolution={fromPlate} />
+          </fieldset>
+        ) : null}
         {variants.length === 0 ? (
           <p className="status">
             The registry has no verified types for this model yet. Photograph the rating plate on the back.
@@ -232,6 +288,30 @@ export function FitForm({ devices }: { devices: Device[] }) {
         </section>
       </FitGroup>
     </form>
+  );
+}
+
+/** What the plate evidence leaves, step by step, as the owner types it. */
+function PlateOutcome({ resolution }: { resolution: VariantResolution | undefined }) {
+  if (!resolution || resolution.steps.length === 0) {
+    return <p className="status" data-plate-outcome="none">Type what the plate prints. Each piece of evidence removes the types it rules out.</p>;
+  }
+  return (
+    <div className="plate-outcome" data-plate-outcome={resolution.status} aria-live="polite">
+      <ol>
+        {resolution.steps.map((s, i) => (
+          <li key={i}>
+            {s.evidence} {s.removed.length > 0 ? <>Removed: {s.removed.join(", ")}.</> : <>Removes no type.</>}{" "}
+            Left: {s.remaining.length > 0 ? s.remaining.join(", ") : "none"}.
+          </li>
+        ))}
+      </ol>
+      <p className="plate-verdict">
+        {resolution.status === "inferred" && resolution.variant
+          ? <>Your plate leaves one type: <strong>{resolution.variant.typeCode}</strong>, inferred.</>
+          : <>More than one type is left, or none, so the type stays <strong>unknown</strong>.</>}
+      </p>
+    </div>
   );
 }
 

@@ -81,7 +81,7 @@ function requirements(input, chosen) {
   const verdict = chosen.check.verdict;
   const out = [];
   out.push(`# Requirements: repair ${device.make} ${device.model} ${input.part}`, "");
-  out.push(`The ${device.make} ${device.model} has this problem: ${input.symptom}. This spec repairs it with a part the rules proved fits.`, "");
+  out.push(`The ${device.make} ${device.model} has this problem: ${input.symptom}. This spec repairs it with a part that passed the fit rules.`, "");
   out.push("## Safety", "");
   out.push("1. Unplug the device from the mains, and keep it unplugged until the reassembly step says otherwise.");
   out.push("2. Do not open a sealed power supply, work on mains wiring, replace a mains cord or plug, or solder on the mains side. If the repair needs any of these: This repair needs a qualified technician.");

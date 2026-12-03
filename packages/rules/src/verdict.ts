@@ -11,7 +11,7 @@ export { isCompleteCitation, requireEvidence } from "./evidence.js";
 /**
  * The fixed combination: any does_not_fit gives does_not_fit, else any unknown
  * gives unknown, else fits. Skipped is ignored. With nothing applicable the
- * answer is unknown, because nothing was proven.
+ * answer is unknown, because nothing was checked.
  */
 export function combineResults(results: readonly Result[]): Outcome {
   const applicable = results.filter((result) => result !== "skipped");

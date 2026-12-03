@@ -65,7 +65,7 @@ export function citationLabel(c: Pick<Citation, "manual" | "page">, partNumber: 
 
 export type NewPartView = { name: string; number: string; result: Result; citation: Citation };
 
-/** The new part in the repair: only a part the rules proved to fit, with the page that says so. */
+/** The new part in the repair: only a part that passed the fit rules, with the page that says so. */
 export function newPartView(view: CaseView): NewPartView | undefined {
   const cand = view.candidates.find((c) => c.canOrder);
   if (cand === undefined) return undefined;

@@ -167,7 +167,7 @@ test.describe("the home page", () => {
     await page.goto("/");
     await expect(page.locator("[data-planned-check]")).toContainText("the platter turns when the tonearm is swung in");
     await expect(page.getByRole("link", { name: "Global E-waste Monitor 2024, ITU and UNITAR" })).toBeVisible();
-    await expect(page.getByText("About £84 saved")).toBeVisible();
+    await expect(page.getByText("About £35 for the deck and belt")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Use it in Kiro", level: 2 })).toBeVisible();
     await expect(page.getByText("The platter turns again.").first()).toBeVisible();
     await expect(page.locator("body")).not.toContainText(/rpm|strobe/i);

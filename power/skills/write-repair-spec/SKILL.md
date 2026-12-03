@@ -1,6 +1,6 @@
 ---
 name: write-repair-spec
-description: Write the repair as a Kiro spec (requirements, design, tasks) for a part the rules proved fits, safety first, ending with the device working. Use after check-fit when the owner has a part with a fits verdict.
+description: Write the repair as a Kiro spec (requirements, design, tasks) for a part that passed the fit rules, safety first, ending with the device working. Use after check-fit when the owner has a part with a fits verdict.
 ---
 
 # Write the repair spec

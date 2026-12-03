@@ -4,7 +4,7 @@ Second Wind ships as a Kiro power in `power/`, in the Agent Plugins layout. It b
 
 ## User story
 
-As the owner of an unsupported device, I want to install one power, give Kiro a photo of my rating plate, and get a repair spec for a part the rules proved fits, so that I can follow it without being an expert.
+As the owner of an unsupported device, I want to install one power, give Kiro a photo of my rating plate, and get a repair spec for a part that passed the fit rules, so that I can follow it without being an expert.
 
 ## Glossary
 

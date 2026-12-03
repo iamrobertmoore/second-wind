@@ -1,6 +1,6 @@
 # Requirements: repair Pioneer PL-225 belt
 
-The Pioneer PL-225 has this problem: Platter does not rotate. This spec repairs it with a part the rules proved fits.
+The Pioneer PL-225 has this problem: Platter does not rotate. This spec repairs it with a part that passed the fit rules.
 
 ## Safety
 

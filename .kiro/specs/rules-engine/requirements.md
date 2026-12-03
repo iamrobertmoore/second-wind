@@ -4,7 +4,7 @@ The rules engine in `packages/rules` decides whether a part fits a device. The m
 
 ## User story
 
-As the owner of an unsupported device, I want a part checked against my exact variant by explicit rules, so that I only order a part that is proven to fit, and I see the manual page behind every answer.
+As the owner of an unsupported device, I want a part checked against my exact variant by explicit rules, so that I only order a part no rule has found a reason to reject, and I see the manual page behind every answer.
 
 ## Glossary
 
@@ -79,7 +79,7 @@ As the owner of an unsupported device, I want a part checked against my exact va
 2. OTHERWISE, WHEN any check is `unknown`, the verdict SHALL be `unknown`.
 3. OTHERWISE, WHEN at least one check is `fits`, the verdict SHALL be `fits`.
 4. Skipped checks SHALL be listed in the verdict and ignored in the combination.
-5. WHEN there are no checks, or all are skipped, the verdict SHALL be `unknown`, because nothing was proven.
+5. WHEN there are no checks, or all are skipped, the verdict SHALL be `unknown`, because nothing was checked.
 
 ### R11. Evidence
 1. A check with `fits` or `does_not_fit` and no complete citation SHALL be turned into `unknown`.

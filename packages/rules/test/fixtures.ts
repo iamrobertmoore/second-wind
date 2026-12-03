@@ -98,6 +98,7 @@ export const pdg1012: Part = {
   },
   safetyCritical: true,
   kind: "electrical",
+  ratingIsMaximum: true,
 };
 
 /** The real plate: 220-240V~ and BEAB Approved, no type letters. */

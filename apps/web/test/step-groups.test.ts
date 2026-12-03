@@ -93,7 +93,7 @@ describe("the new part in the steps", () => {
   const hero = heroCase();
   if (hero === undefined) throw new Error("no hero case");
 
-  it("is the belt, proven to fit, with the parts list page", () => {
+  it("is the belt that passed the fit rules, with the parts list page", () => {
     const part = newPartView(hero.view);
     expect(part).toMatchObject({ name: "belt", number: "PEB1060", result: "fits" });
     expect(part?.citation).toMatchObject({ manual: "ARP1552", page: "6" });

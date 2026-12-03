@@ -4,7 +4,7 @@ Three gaps found while building Second Wind. Each one stopped the hero case, the
 
 ## User story
 
-As the owner of a Pioneer PL-225 whose plate prints no type letters, I want the belt checked by the rules, so that a belt proven to fit says `fits`, a generic belt is rejected, and I can see what is ordered and what runs.
+As the owner of a Pioneer PL-225 whose plate prints no type letters, I want the belt checked by the rules, so that a belt that traces to the manual says `fits`, a generic belt is rejected, and I can see what is ordered and what runs.
 
 ## Glossary
 

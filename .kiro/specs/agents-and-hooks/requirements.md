@@ -4,7 +4,7 @@ Two custom Kiro agents and two hooks make the repair flow safe by default. The a
 
 ## User story
 
-As the owner of an unsupported device, I want Kiro to write my repair only for a part the rules proved fits, so that I never get steps for a part that might not.
+As the owner of an unsupported device, I want Kiro to write my repair only for a part that passed the fit rules, so that I never get steps for a part that might not.
 
 ## Glossary
 

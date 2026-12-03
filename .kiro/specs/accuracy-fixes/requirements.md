@@ -9,7 +9,7 @@ As the owner of a Pioneer PL-225, I want the repair spec to name the listing I o
 ## Glossary
 
 - **Procedure**: numbered steps the manual gives for a job on one device, with the manual, page and URL.
-- **Planned check**: how the repair will be proved once it is done. It is recorded in the case file.
+- **Planned check**: how the repair will be checked once it is done. It is recorded in the case file.
 - **Matched claim**: the claim the identity rule accepted: a part number, or a model.
 
 ## Requirements

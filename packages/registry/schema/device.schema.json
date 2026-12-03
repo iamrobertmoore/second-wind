@@ -112,6 +112,10 @@
         "kind": {
           "enum": ["electrical", "mechanical"],
           "description": "Electrical parts have a voltage rating the rules check. Mechanical parts, such as a belt, have none."
+        },
+        "ratingIsMaximum": {
+          "type": "boolean",
+          "description": "True for a part whose voltage rating is the most it can take, such as a mains cord. It then fits any supply up to that rating."
         }
       }
     },

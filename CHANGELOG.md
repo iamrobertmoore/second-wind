@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Review round 2 (3 December 2026)
+- Check a part can work the type out from what the plate prints: type the supply voltage, tick the BEAB mark, and the elimination runs in the browser, step by step. A plate that prints two ranges now leaves the dual-voltage export type RD, in the rules engine and in the MCP tools.
+- A mains cord's voltage rating is a ceiling, so the voltage check now asks only that its highest rating reaches the highest supply. Before, a 220 to 240 V cord was wrongly rejected for the export type.
+- No "proved" or "proven" left in the specs, agents, steering or design notes. The figures say what the deck and belt cost instead of a saving.
+
 ### Review round 1 (2 December 2026)
 - The repair gate no longer trusts `verdict.json`. It runs the rules again on the `check_fit` input the record holds and blocks the tasks unless they still say fits. `check_fit` now echoes its input so the record can hold it.
 - A model-name claim with no part number now says a part-number match would be stronger. "Proven to fit" is gone from the site: it says no rule found a reason the part does not fit, and lists the checks the manual has no data for.

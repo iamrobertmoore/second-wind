@@ -27,6 +27,21 @@ describe("voltage rule, properties", () => {
     );
   });
 
+  it("a part rated as a ceiling, such as a mains cord, fits if and only if its highest rating reaches the highest supply", () => {
+    fc.assert(
+      fc.property(rangeArb, rangeArb, (device, part) => {
+        const unit = { ...pl225, variants: [{ ...WB, supplyVolts: device }] };
+        const check = voltage({
+          device: unit,
+          variant: resolveVariant(unit, { printedTypeCode: "WB" }),
+          part: pdg1012,
+          candidate: { claims: { ratedVolts: part } },
+        });
+        return check.result === (part.max >= device.max ? "fits" : "does_not_fit");
+      }),
+    );
+  });
+
   it("wrong voltage is always caught: a UK 220 to 240 V unit never accepts a part rated only within 100 to 130 V", () => {
     const within = fc
       .tuple(fc.integer({ min: 100, max: 130 }), fc.integer({ min: 100, max: 130 }))

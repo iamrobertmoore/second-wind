@@ -11,7 +11,10 @@ function isMechanical(ctx: FitContext): boolean {
   return manualKind === "mechanical" || (manualKind === undefined && ctx.candidate.kind === "mechanical");
 }
 
-/** For an electrical part, the rated range must contain the supply range of the exact variant. */
+/**
+ * For an electrical part, the rated range must contain the supply range of the exact variant.
+ * For a part whose rating is a ceiling (a mains cord), the highest rated voltage must reach the highest supply voltage.
+ */
 export function voltage(ctx: FitContext): Check {
   const { variant, candidate } = ctx;
 
@@ -52,6 +55,19 @@ export function voltage(ctx: FitContext): Check {
       summary: `${type} The listing gives no usable voltage rating. Ask the seller for it.`,
       citations,
     };
+  }
+
+  if (ctx.part?.ratingIsMaximum === true) {
+    // A mains cord's rating is the most it can carry, so it fits any supply up to that.
+    const fits = rated.max >= supply.max;
+    return requireEvidence({
+      rule: "voltage",
+      result: fits ? "fits" : "does_not_fit",
+      summary: fits
+        ? `${type} A ${ctx.part.description.toLowerCase()} is rated for the most it can carry. The listing says up to ${rated.max} V, which is enough.`
+        : `${type} A ${ctx.part.description.toLowerCase()} is rated for the most it can carry. The listing says up to ${rated.max} V, which is not enough.`,
+      citations,
+    });
   }
 
   const fits = contains(rated, supply);

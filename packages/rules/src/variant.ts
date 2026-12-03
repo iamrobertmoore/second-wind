@@ -25,9 +25,16 @@ export function resolveVariant(device: Device, plate: PlateEvidence): VariantRes
       : { status: "unknown", steps: [] };
   }
 
-  const supply = isValidRange(plate.printedSupplyVolts) ? plate.printedSupplyVolts : undefined;
+  const printedRanges = (plate.printedSupplyRanges ?? []).filter((r) => isValidRange(r));
+  const several = printedRanges.length > 1 ? printedRanges : undefined;
+  const supply =
+    several === undefined
+      ? isValidRange(plate.printedSupplyVolts)
+        ? plate.printedSupplyVolts
+        : printedRanges[0]
+      : undefined;
   const marks = plate.approvalMarks ?? [];
-  if (supply === undefined && marks.length === 0) return { status: "unknown", steps: [] };
+  if (supply === undefined && several === undefined && marks.length === 0) return { status: "unknown", steps: [] };
 
   let remaining: Variant[] = [...device.variants];
   const steps: EliminationStep[] = [];
@@ -64,6 +71,17 @@ export function resolveVariant(device: Device, plate: PlateEvidence): VariantRes
         isValidRange(v.supplyVolts) &&
         contains(v.supplyVolts, supply) &&
         (v.supplyRanges === undefined || v.supplyRanges.length <= 1),
+    );
+  }
+  if (several !== undefined) {
+    apply(
+      "supply_range",
+      `The plate prints ${several.length} separate ranges, ${several.map((r) => formatRange(r, "V")).join(" and ")}. Only a type with that many ranges prints them all.`,
+      // Keep a type only if it has as many ranges as the plate prints, and each printed range sits inside one of them.
+      (v) => {
+        const own = v.supplyRanges ?? (isValidRange(v.supplyVolts) ? [v.supplyVolts] : []);
+        return own.length === several.length && several.every((p) => own.some((r) => contains(r, p)));
+      },
     );
   }
   for (const { mark, market } of marks) {

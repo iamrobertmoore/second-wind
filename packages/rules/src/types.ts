@@ -62,6 +62,8 @@ export type Part = {
   safetyCritical?: boolean;
   /** From the manual's parts list. A missing kind means electrical. */
   kind?: PartKind;
+  /** A rating that is a ceiling, such as a mains cord's: the part fits any supply up to its highest rated voltage. */
+  ratingIsMaximum?: boolean;
 };
 
 export type Device = {
@@ -91,6 +93,8 @@ export type Candidate = {
 export type PlateEvidence = {
   printedTypeCode?: string;
   printedSupplyVolts?: Range;
+  /** Every separate supply range the plate prints, when it prints more than one (a dual-voltage type). */
+  printedSupplyRanges?: Range[];
   /** Each mark is tied to one market, for example BEAB and the United Kingdom. */
   approvalMarks?: { mark: string; market: string }[];
 };

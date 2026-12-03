@@ -120,3 +120,35 @@ test("a filled check shows the FITS call-out, and saves screenshots for review",
     });
   }
 });
+
+test("works the type out from what the plate prints, and the same motor listing fits WB but not RD", async ({ page }) => {
+  await page.goto("/check");
+  await expect(page.locator("form.fit[data-ready='yes']")).toBeVisible();
+
+  await page.getByRole("combobox", { name: /^Make/ }).selectOption("Pioneer");
+  await page.getByRole("combobox", { name: /^Model$/ }).selectOption("PL-225");
+  await page.getByRole("combobox", { name: /^Type/ }).selectOption({ label: "Work it out from my plate" });
+  await page.getByRole("combobox", { name: /^Part to replace/ }).selectOption("PYY1047");
+  await page.getByLabel("Part numbers it claims").fill("PYY1047");
+  await page.getByLabel("Rated from (volts)").fill("220");
+  await page.getByLabel("Rated up to (volts)").fill("240");
+
+  const plate = page.locator("[data-plate]");
+  await plate.getByLabel(/^Supply voltage/).fill("220-240");
+  await plate.getByLabel(/BEAB/).check();
+  await expect(plate.locator("[data-plate-outcome='inferred']")).toContainText("Your plate leaves one type: WB");
+  await page.getByRole("button", { name: "Check the part" }).click();
+  const result = page.locator("#result");
+  await expect(result.locator("[data-result-box='done'] .verdict-line [data-badge]")).toHaveAttribute("data-badge", "fits");
+  await expect(result.locator("[data-rule='voltage']")).toContainText("inferred from the plate");
+
+  await plate.getByLabel(/BEAB/).uncheck();
+  await plate.getByLabel(/^Supply voltage/).fill("110-127, 220-240");
+  await expect(plate.locator("[data-plate-outcome='inferred']")).toContainText("Your plate leaves one type: RD");
+  await page.getByRole("button", { name: "Check the part" }).click();
+  await expect(result.locator("[data-result-box='done'] .verdict-line [data-badge]")).toHaveAttribute(
+    "data-badge",
+    "does_not_fit",
+  );
+  await expect(result.locator("[data-rule='voltage']")).toContainText("110 to 127 V or 220 to 240 V");
+});

@@ -45,6 +45,8 @@ export interface Part extends Fact {
   description: string;
   safetyCritical: boolean;
   kind: PartKind;
+  /** True for a part whose voltage rating is the most it can take, such as a mains cord: it fits any supply up to that. */
+  ratingIsMaximum?: boolean;
 }
 
 export interface SupplySource extends Fact {
@@ -142,7 +144,7 @@ export interface RepairCase {
   };
   observed: Record<string, string | ManualQuote>;
   candidate_parts: CandidatePart[];
-  /** How the repair will be proved once it is done. */
+  /** How the repair will be checked once it is done. */
   planned_check?: string;
   /** What happened once the repair was done, in the owner's words. */
   outcome?: string;

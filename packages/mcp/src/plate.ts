@@ -21,6 +21,9 @@ const FREQUENCY_NOTE =
 export function toPlateEvidence(plate: PlateInput): PlateEvidence {
   const evidence: PlateEvidence = {};
   if (plate.supply_volts !== undefined) evidence.printedSupplyVolts = plate.supply_volts;
+  if (plate.supply_ranges !== undefined && plate.supply_ranges.length > 0) {
+    evidence.printedSupplyRanges = plate.supply_ranges;
+  }
   if (plate.approval_marks !== undefined && plate.approval_marks.length > 0) {
     evidence.approvalMarks = plate.approval_marks;
   }

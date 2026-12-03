@@ -1,6 +1,6 @@
 {
   "name": "turntable-tech",
-  "description": "Writes a repair spec for a belt-drive turntable, only for a part the rules proved fits.",
+  "description": "Writes a repair spec for a belt-drive turntable, only for a part that passed the fit rules.",
   "tools": [
     "read",
     "write",
