@@ -225,8 +225,19 @@ describe("repair spec for the Pioneer PL-225 belt, from real registry data", () 
     }
     for (const name of Object.keys(files)) {
       // The owner ticks tasks as they finish them, so a tick is not a difference from the generated spec.
-      const committed = readFileSync(join(dir, name), "utf8").replace(/^- \[x\] /gm, "- [ ] ");
-      expect(committed, name).toBe(files[name]);
+      let committed = readFileSync(join(dir, name), "utf8").replace(/^- \[x\] /gm, "- [ ] ");
+      // check_fit signs the verdict with a per-machine key, so the signature differs between machines. Compare without it.
+      let generated = files[name] as string;
+      if (name === "verdict.json") {
+        const strip = (text: string) => {
+          const record = JSON.parse(text) as Record<string, unknown>;
+          delete record["signature"];
+          return `${JSON.stringify(record, null, 2)}\n`;
+        };
+        committed = strip(committed);
+        generated = strip(generated);
+      }
+      expect(committed, name).toBe(generated);
     }
   });
 
@@ -236,6 +247,17 @@ describe("repair spec for the Pioneer PL-225 belt, from real registry data", () 
     expect(record.verdict).toBe("fits");
     expect(record.checks).toEqual(original["checks"]);
     expect(record.requires_technician).toBe(false);
+  });
+
+  it("copies a signature in the check_fit data into verdict.json unchanged", () => {
+    const signature = { alg: "HMAC-SHA256", keyId: "abcd1234", value: "f".repeat(64) };
+    const copy = structuredClone(input);
+    const chosen = copy.candidates.find((c: { id: string }) => c.id === copy.chosen)!;
+    (chosen.check as Record<string, unknown>)["signature"] = signature;
+    const record = JSON.parse(renderRepairSpec(copy).files["verdict.json"] as string);
+    expect(record.signature).toEqual(signature);
+    delete (chosen.check as Record<string, unknown>)["signature"];
+    expect(JSON.parse(renderRepairSpec(copy).files["verdict.json"] as string)).not.toHaveProperty("signature");
   });
 
   it("contains no em dash and no marketplace or seller name", () => {

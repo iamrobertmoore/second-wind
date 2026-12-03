@@ -121,5 +121,10 @@
       ],
       "part_numbers": []
     }
+  },
+  "signature": {
+    "alg": "HMAC-SHA256",
+    "keyId": "8498acd9",
+    "value": "5d4fa15dfc8f6fb8a89b930c96c02d1a1890723d84be9cb4b498d94c9044c9dd"
   }
 }

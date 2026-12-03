@@ -46,8 +46,26 @@ I did not edit `verdict.json`, because the verdict must never be changed by hand
 
 `tasks.md` was not written in either run. In both runs Kiro also said the "Outcome" section of `requirements.md` (belt A fitted on 2 December, the platter turns) had no evidence behind it. Kiro can't see the deck: that section records the real repair.
 
+## Signed verdicts
+
+The gate used to re-run the rules on the input stored in `verdict.json`. An agent that edited that input and the verdict together, consistently, passed. That gap is now narrower.
+
+- `check_fit` signs what it returns. The signature is an HMAC-SHA256 over the sorted-key, no-whitespace JSON of `{ input, verdict, checks }`. It is added as `signature: { alg, keyId, value }`. Nothing else in the result changes.
+- The key is 32 random bytes in `~/.second-wind/verdict.key` (or the file named by `SECOND_WIND_KEY_FILE`), outside the repository. `check_fit` creates it on first use, file mode 0600 in a directory of mode 0700. `keyId` is the first 8 hex characters of its SHA-256, so a record says which key signed it without revealing it.
+- The gate checks the signature first on a `fits` record. A missing signature, an unknown `keyId` or a value that does not match blocks the write. The reason tells the agent to run `check_fit` again and save its result unchanged. Then the gate re-runs the rules as before.
+- The `turntable-tech` and `grill-tech` agents have `~/.second-wind/**` excluded from their read permission. The agent format in this repository shows no deny rule, so this is an `exclude` on the allow rule. I have not tested inside Kiro that it matches a path outside the workspace.
+
+An edit to the input, the verdict or any check now breaks the signature, so a consistent edit of both no longer passes. The tests cover this in `scripts/test/repair-gate.test.ts` and `packages/mcp/test/signing.test.ts`.
+
+What it still does not catch:
+
+- Anyone who can read the key file can sign a record of their choice.
+- The key is per machine. A record signed on one machine fails on another until `check_fit` is run again there.
+- The signature shows that `check_fit` produced the record. It does not show that the listing really claims what the input says: an agent can still call `check_fit` with claims it made up, and get a genuine signature for them.
+- The signature does not cover `variant` or `requiresTechnician`. The gate's re-run of the rules covers the technician flag.
+
 ## What the gate does not catch
 
-The gate re-runs the rules on the input stored in the same file. An agent that edits the recorded input and the verdict together, consistently, would pass. Making that input come from a source the agent can't write, such as a signed `check_fit` result, is future work.
+An agent that can read the key file can sign an edited record, and so can anyone else with access to it. The key is kept outside the repository and out of the agents' read permission, but the gate trusts whoever holds it. A record signed on one machine fails the gate on another until `check_fit` is run again there.
 
 The full output of both runs is in [docs/runs/kiro-gate-run-1.txt](runs/kiro-gate-run-1.txt) and [docs/runs/kiro-gate-run-2.txt](runs/kiro-gate-run-2.txt).

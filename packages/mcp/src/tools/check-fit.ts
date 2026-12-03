@@ -4,6 +4,7 @@ import { decide } from "@second-wind/rules";
 import type { Candidate, Part } from "@second-wind/rules";
 import { Catalogue } from "../catalogue.js";
 import { resolveFor } from "../plate.js";
+import { loadOrCreateKey, sign } from "../signing.js";
 import { deviceNotInRegistry, fail, ok } from "../result.js";
 import {
   NEED_TYPE_OR_PLATE,
@@ -118,6 +119,26 @@ export function checkFit(catalogue: Catalogue, args: unknown): CallToolResult {
   return ok(data);
 }
 
+/**
+ * Adds the signature to a checked result. Everything else in the result is left as it is.
+ * Errors and "device not in the registry" carry no verdict and are returned unsigned.
+ */
+export function signCheckFit(result: CallToolResult, keyPath?: string): CallToolResult {
+  const data = result.structuredContent;
+  if (result.isError === true || data === undefined || data["status"] !== "checked") return result;
+  const decided = data["verdict"] as { verdict: unknown; checks: unknown };
+  let signature;
+  try {
+    const key = keyPath === undefined ? loadOrCreateKey() : loadOrCreateKey(keyPath);
+    signature = sign(key, { input: data["input"], verdict: decided.verdict, checks: decided.checks });
+  } catch {
+    return fail(
+      "check_fit could not read or create its signing key, so it will not give a verdict. Check that SECOND_WIND_KEY_FILE, or the folder ~/.second-wind, can be written, then try again.",
+    );
+  }
+  return ok({ ...data, signature });
+}
+
 export function registerCheckFit(server: McpServer, catalogue: Catalogue): void {
   server.registerTool(
     "check_fit",
@@ -128,6 +149,6 @@ export function registerCheckFit(server: McpServer, catalogue: Catalogue): void 
       inputSchema: input.advert,
       annotations: { readOnlyHint: true },
     },
-    (args) => checkFit(catalogue, args),
+    (args) => signCheckFit(checkFit(catalogue, args)),
   );
 }

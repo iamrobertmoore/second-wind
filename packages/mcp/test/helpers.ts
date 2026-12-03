@@ -2,7 +2,15 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { Device } from "@second-wind/registry";
 import { loadDevices } from "@second-wind/registry/load";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createServer } from "../src/server.js";
+
+// check_fit signs with a key file. Tests use a temporary one, never the key in the home folder.
+const keyDir = mkdtempSync(join(tmpdir(), "second-wind-key-"));
+process.env["SECOND_WIND_KEY_FILE"] = join(keyDir, "verdict.key");
+process.on("exit", () => rmSync(keyDir, { recursive: true, force: true }));
 
 // Tests read nested fields freely, so the data is loosely typed on purpose.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

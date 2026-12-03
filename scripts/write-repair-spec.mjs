@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Writes a repair spec from check_fit results.
 // Usage: node scripts/write-repair-spec.mjs <input.json> [--root <dir>]
-// It decides nothing about fit. It copies the verdict, and asks the repair gate
+// It decides nothing about fit. It copies the verdict (and the signature, if check_fit gave one), and asks the repair gate
 // before it writes tasks.md. Exit 0: written. Exit 2: tasks.md blocked by the gate.
 // Exit 1: the input could not be used.
 
@@ -231,6 +231,8 @@ export function renderRepairSpec(input) {
   const record = { ...chosen.check.verdict, requires_technician: chosen.check.verdict.requiresTechnician === true };
   // The check_fit input, so the gate can run the rules again instead of trusting this file.
   if (chosen.check.input !== undefined) record.input = chosen.check.input;
+  // The signature check_fit made, copied as it is. This script never makes one.
+  if (chosen.check.signature !== undefined) record.signature = chosen.check.signature;
   return {
     folder: folderName(input.device, input.part),
     files: {

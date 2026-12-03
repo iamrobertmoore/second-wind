@@ -4,7 +4,11 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import fc from "fast-check";
+import { loadDevices } from "@second-wind/registry/load";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { Catalogue } from "../../packages/mcp/src/catalogue.js";
+import { loadOrCreateKey, sign } from "../../packages/mcp/src/signing.js";
+import { checkFit } from "../../packages/mcp/src/tools/check-fit.js";
 // @ts-expect-error the gate script is plain JavaScript
 import { evaluate } from "../repair-gate.mjs";
 
@@ -12,8 +16,11 @@ const script = join(dirname(fileURLToPath(import.meta.url)), "..", "repair-gate.
 const committed = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".kiro", "specs", "repair-pioneer-pl-225-belt", "verdict.json");
 
 let root: string;
+let keyFile: string;
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "repair-gate-"));
+  keyFile = join(root, "keys", "verdict.key");
+  loadOrCreateKey(keyFile);
 });
 afterEach(() => {
   rmSync(root, { recursive: true, force: true });
@@ -28,8 +35,37 @@ function record(content: string | object | undefined): void {
   writeFileSync(join(folder(), "verdict.json"), typeof content === "string" ? content : JSON.stringify(content));
 }
 
-function run(stdin: string) {
-  const result = spawnSync(process.execPath, [script], { input: stdin, encoding: "utf8", cwd: root });
+/** The record as check_fit would save it: signed with the test key over input, verdict and checks. */
+function signed(content: Record<string, unknown>, file = keyFile): Record<string, unknown> {
+  const signature = sign(loadOrCreateKey(file), {
+    input: content["input"],
+    verdict: content["verdict"],
+    checks: content["checks"],
+  });
+  return { ...content, signature };
+}
+
+/** The committed record's content, signed with the test key. */
+function genuine(): Record<string, unknown> {
+  const rest = JSON.parse(readFileSync(committed, "utf8")) as Record<string, unknown>;
+  delete rest["signature"];
+  return signed(rest);
+}
+
+/** What check_fit gives for an input, in the shape the record is saved in (unsigned). */
+function fresh(input: unknown): Record<string, unknown> {
+  const result = checkFit(new Catalogue(loadDevices().values()), input);
+  const data = result.structuredContent as { verdict: object; input: unknown };
+  return { ...data.verdict, input: data.input };
+}
+
+function run(stdin: string, keyPath = keyFile) {
+  const result = spawnSync(process.execPath, [script], {
+    input: stdin,
+    encoding: "utf8",
+    cwd: root,
+    env: { ...process.env, SECOND_WIND_KEY_FILE: keyPath },
+  });
   return { code: result.status, stderr: result.stderr, stdout: result.stdout };
 }
 
@@ -38,28 +74,80 @@ function write(path: string, key = "path") {
 }
 
 describe("repair gate, as a command", () => {
-  it("allows the write when the rules, run again on the recorded input, still say fits", () => {
-    record(readFileSync(committed, "utf8"));
+  it("allows a genuine signed fits record, when the rules run again still say fits", () => {
+    record(genuine());
     const out = run(write(tasksPath()));
     expect(out.stderr).toBe("");
     expect(out.code).toBe(0);
   });
 
   it("blocks a fits record whose own input does not fit when the rules run again", () => {
-    const real = JSON.parse(readFileSync(committed, "utf8"));
-    // The generic belt C, claiming nothing, with the verdict edited to fits.
+    const real = genuine() as { input: { candidate: unknown } };
+    // The generic belt C, claiming nothing, with the verdict edited to fits. Signed, so only the re-run can catch it.
     real.input.candidate = { part: "belt", models: [], part_numbers: [] };
-    record(real);
+    record(signed(real));
     const out = run(write(tasksPath()));
     expect(out.code).toBe(2);
     expect(out.stderr).toContain("say does_not_fit");
   });
 
   it("blocks a fits record that does not hold its input", () => {
-    record({ verdict: "fits", checks: [{ rule: "identity", result: "fits" }, { rule: "voltage", result: "skipped" }] });
+    record(signed({ verdict: "fits", checks: [{ rule: "identity", result: "fits" }, { rule: "voltage", result: "skipped" }] }));
     const out = run(write(tasksPath()));
     expect(out.code).toBe(2);
     expect(out.stderr).toContain("cannot run the rules again");
+  });
+
+  it("blocks a fits record with no signature", () => {
+    const bare = genuine();
+    delete bare["signature"];
+    record(bare);
+    const out = run(write(tasksPath()));
+    expect(out.code).toBe(2);
+    expect(out.stderr).toContain("no signature");
+    expect(out.stderr).toContain("Run check_fit again and save its result unchanged");
+  });
+
+  it("blocks a record whose verdict was edited after signing", () => {
+    const real = genuine() as { checks: { rule: string; result: string }[] };
+    real.checks[1]!.result = "does_not_fit";
+    record({ ...real, verdict: "fits" });
+    const out = run(write(tasksPath()));
+    expect(out.code).toBe(2);
+    expect(out.stderr).toContain("does not match");
+  });
+
+  it("blocks a record whose input was edited together with a matching verdict, the case the old gate missed", () => {
+    const original = genuine();
+    const input = structuredClone(original["input"]) as { candidate: { models: string[]; part_numbers: string[] } };
+    input.candidate = { ...input.candidate, models: ["PL-225"], part_numbers: ["PEB1060"] };
+    const consistent = fresh(input);
+    expect(consistent["verdict"]).toBe("fits");
+    // Without the signature check, this record passes: the rules agree with its own input.
+    record({ ...consistent, signature: original["signature"] });
+    const out = run(write(tasksPath()));
+    expect(out.code).toBe(2);
+    expect(out.stderr).toContain("does not match");
+    expect(out.stderr).toContain("save its result unchanged");
+  });
+
+  it("blocks a record signed with a different key", () => {
+    const other = join(root, "other", "verdict.key");
+    const rest = genuine();
+    delete rest["signature"];
+    record(signed(rest, other));
+    const out = run(write(tasksPath()));
+    expect(out.code).toBe(2);
+    expect(out.stderr).toContain("key this machine does not have");
+  });
+
+  it("blocks when this machine has no key, and does not create one", () => {
+    record(genuine());
+    const missing = join(root, "nokeys", "verdict.key");
+    const out = run(write(tasksPath()), missing);
+    expect(out.code).toBe(2);
+    expect(out.stderr).toContain("no signing key");
+    expect(spawnSync("ls", [join(root, "nokeys")]).status).not.toBe(0);
   });
 
   it("blocks the write when the recorded verdict is unknown, and says to photograph the plate", () => {
@@ -96,21 +184,21 @@ describe("repair gate, as a command", () => {
   });
 
   it("blocks a fits verdict that sits beside a failing check", () => {
-    record({ verdict: "fits", checks: [{ rule: "voltage", result: "unknown" }] });
+    record(signed({ verdict: "fits", checks: [{ rule: "voltage", result: "unknown" }] }));
     const out = run(write(tasksPath()));
     expect(out.code).not.toBe(0);
     expect(out.stderr).toContain("voltage");
   });
 
   it("blocks a fits verdict that needs a qualified technician", () => {
-    record({ verdict: "fits", requires_technician: true });
+    record(signed({ verdict: "fits", requires_technician: true }));
     const out = run(write(tasksPath()));
     expect(out.code).not.toBe(0);
     expect(out.stderr).toContain("qualified technician");
   });
 
   it("blocks a technician-only verdict in the check_fit spelling too", () => {
-    record({ verdict: "fits", requiresTechnician: true });
+    record(signed({ verdict: "fits", requiresTechnician: true }));
     const out = run(write(tasksPath()));
     expect(out.code).not.toBe(0);
     expect(out.stderr).toContain("qualified technician");
