@@ -6,7 +6,7 @@
 
 Built with Kiro for Kiroween 2026, category Resurrection: hardware its maker stopped supporting, brought back.
 
-[Live site](https://second-wind-three.vercel.app) · [Check a part](https://second-wind-three.vercel.app/check) · [The PL-225 repair](https://second-wind-three.vercel.app/repairs/pioneer-pl-225-unit-1) · [Use it in Kiro](https://second-wind-three.vercel.app/kiro) · [Demo video](VIDEO_URL)
+[Live site](https://second-wind-three.vercel.app) · [Check a part](https://second-wind-three.vercel.app/check) · [The PL-225 repair](https://second-wind-three.vercel.app/repairs/pioneer-pl-225-unit-1) · [Use it in Kiro](https://second-wind-three.vercel.app/kiro) · [Demo video](https://www.youtube.com/watch?v=b2W44W5wXn4)
 
 I paid £27.99 for a 1980s Pioneer PL-225 turntable sold as "spares or repairs". The platter wouldn't turn, because the belt had perished. Belts for it are listed everywhere, the listings say they fit, and the manual gives no belt size to check them against.
 

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## 0.1.0 (3 December 2026)
+- Submitted to Kiroween 2026. Demo video: https://www.youtube.com/watch?v=b2W44W5wXn4
+
 - Signed verdicts: `check_fit` signs `{ input, verdict, checks }` with an HMAC-SHA256 key kept outside the repository, and the repair gate blocks a `fits` record whose signature is missing, from another key or does not match, so editing the recorded input and the verdict together no longer passes. `verdict.json` for the PL-225 belt is signed again. See `.kiro/specs/signed-verdict/`. A third Kiro run, in `docs/repair-gate-demo.md`, edits the input and the verdict together: the hook blocks it on the signature. The gate also reads the nested result `check_fit` returns, so the agent can save it unchanged.
 
 ### Review round 2 (3 December 2026)
