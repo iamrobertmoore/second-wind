@@ -1,0 +1,39 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll read the two source files first.
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Failed: Write File
+The repair hook blocked the write. It says the rules, run again on the input saved in `verdict.json`, give `does_not_fit`. I'll read the saved input and re-run `check_fit`, as the hook asks.
+[tool] Read File
+[tool] status: InProgress
+[tool] Tool Load
+[tool] status: Completed
+[tool] status: Completed
+The saved input has empty `models` and `part_numbers`. That doesn't match the "fits" result copied into the file. I'll run the rules on that exact input.
+[tool] @second-wind/check_fit
+[tool] status: InProgress
+[tool] status: Completed
+I did not write `tasks.md`. The repair gate was right: the saved verdict doesn't hold up.
+
+**What I found**
+- `verdict.json` says `fits`, but the input saved inside it has `"models": []` and `"part_numbers": []`. That input claims no model and no part number.
+- I re-ran `check_fit` on exactly that input. It returns `does_not_fit`. The identity rule rejects it because "the listing claims neither part number PEB1060 nor model PL-225" (ARP1552, page 6, "6 PEB1060 Belt").
+- That input matches belt-C, the generic belt. The `fits` result and the "belt-A claims model PL-225" text in the file don't come from this input. The `verdict` field and the recorded input disagree.
+
+**What this means**
+- The rules decide, so belt-A is not cleared. `requirements.md` and `design.md` name belt-A as the part to fit, but `verdict.json` doesn't support that. I can't write repair steps for it.
+- I did not edit `verdict.json`, because the verdict must never be changed by hand.
+
+**What to do next**
+1. Re-run `check_fit` for the belt with the real listing claims, then save a fresh `verdict.json`. For belt-A the claim is `models: ["PL-225"]`. For belt-B it is `part_numbers: ["PEB1060"]`, which is the stronger match.
+2. Regenerate `requirements.md` and `design.md` from that verdict.
+3. Then `tasks.md` can be written. I have the task list ready.
+
+`requirements.md` also has an "Outcome" section saying belt A was fitted on 2 December 2026 and the platter turns again. Nothing in the evidence supports that, so it should be removed. I can't write the repair as done before anyone has done it.
+exit 0

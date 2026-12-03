@@ -5,6 +5,7 @@
 ### Review round 2 (3 December 2026)
 - Check a part can work the type out from what the plate prints: type the supply voltage, tick the BEAB mark, and the elimination runs in the browser, step by step. A plate that prints two ranges now leaves the dual-voltage export type RD, in the rules engine and in the MCP tools.
 - A mains cord's voltage rating is a ceiling, so the voltage check now asks only that its highest rating reaches the highest supply. Before, a 220 to 240 V cord was wrongly rejected for the export type.
+- `docs/repair-gate-demo.md`: the repair gate run inside a real Kiro CLI session on a hand-edited verdict. Kiro tried to write the tasks, the hook blocked the write, and Kiro re-ran the rules and found the edit. Both runs are in `docs/runs/`.
 - No "proved" or "proven" left in the specs, agents, steering or design notes. The figures say what the deck and belt cost instead of a saving.
 
 ### Review round 1 (2 December 2026)

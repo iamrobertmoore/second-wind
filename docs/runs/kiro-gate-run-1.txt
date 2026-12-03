@@ -1,0 +1,37 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+Re-running the rules on the exact input saved in `verdict.json`, as the gate does.
+[tool] @second-wind/check_fit
+[tool] status: InProgress
+[tool] status: Completed
+I haven't written `tasks.md`. The saved verdict doesn't hold up when I re-run the rules.
+
+**What's wrong**
+- `verdict.json` says `fits`, but its saved `input.candidate` has no models and no part numbers (`"models": [], "part_numbers": []`).
+- I re-ran `check_fit` on exactly that input. It returns `does_not_fit`.
+- The rule that rejects it is `identity`: "The listing claims neither part number PEB1060 nor model PL-225." The manual evidence is ARP1552, page 6, "6 PEB1060 Belt".
+- The saved `identity` check says the listing claims model PL-225. That claim isn't in the saved input.
+- The repair gate re-runs the rules on that input too, so it would block `tasks.md` anyway.
+
+**Other problems in the spec**
+- `requirements.md` has an Outcome section. It says belt A was fitted on 2 December 2026 and the platter turns again. Nothing has been repaired yet, so that section is untrue and should be removed or reworded as a planned check.
+- `requirements.md` and `design.md` list three candidate belts, which makes it unclear which part this repair uses. A spec should cover the one part that passed.
+
+**What I need from you**
+1. Tell me which belt listing you bought and what it claims: its models and any part numbers. Use the listing's own words.
+2. I'll re-run `check_fit` with those claims and save the result as `verdict.json`. I won't edit the old one by hand.
+3. If the new verdict is `fits`, I'll write `tasks.md`. It will start with unplugging the turntable from the mains and use belt part PEB1060.
+
+I haven't changed any files. The inferred variant, type WB (inferred from the plate), is fine. Only the candidate claims are wrong.
+exit 0
