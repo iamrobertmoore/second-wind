@@ -2,7 +2,7 @@
 
 # Second Wind
 
-**Will this belt fit my old turntable? Second Wind works out the deck's variant from its rating plate and the maker's manual, then checks a listing's claims by fixed rules, citing the manual page for every answer. Kiro writes the repair as a spec you follow.**
+**Will this belt fit my old turntable? Second Wind works out the deck's variant from its rating plate and the maker's manual, then checks a listing's claims by fixed rules, citing a manual page for each check it can run. Kiro writes the repair as a spec you follow.**
 
 Built with Kiro for Kiroween 2026, category Resurrection: hardware its maker stopped supporting, brought back.
 
