@@ -31,7 +31,7 @@ Two belts passed. Belt B carries the manual's part number, the stronger match; b
 - **The variant comes from the plate.** If the plate prints the type code, it's confirmed. If it doesn't, every type in the manual's variant table is a candidate and each piece of plate evidence removes some. One left: "inferred", with every step shown. More than one: unknown.
 - **Fixed rules decide fit.** Reading a plate photo is a job for a model; deciding fit is done in code. Five rules in plain TypeScript (voltage, identity, connector, dimension, supply source) each return fits, does not fit, unknown or skipped, with citations. If any check fails, the part doesn't fit; if none fails but one is unknown, the verdict is unknown. A check the manual has no data for is skipped and shown as skipped. A listing's claim is the seller's statement, not a measurement, and the site says so next to every verdict.
 - **Safety.** Every repair starts unplugged. No mains-side work, ever. A part the manual marks as safety-critical is only replaced by a technician with the exact part.
-- **The repair is a Kiro spec,** in `.kiro/specs/repair-pioneer-pl-225-belt/`. A hook refuses to write the tasks unless the part passes. It runs the rules again on the input the saved verdict records, so a verdict edited to say fits is blocked. [Here it is blocking Kiro on a hand-edited verdict](docs/repair-gate-demo.md).
+- **The repair is a Kiro spec,** in `.kiro/specs/repair-pioneer-pl-225-belt/`. A hook refuses to write the tasks unless the part passes. `check_fit` signs its result with a key kept outside the repository, and the gate checks that signature and runs the rules again, so a record edited after signing is blocked, even when the input and the verdict are changed together. [Here it is blocking Kiro, three times](docs/repair-gate-demo.md).
 
 ## Use it in Kiro
 
@@ -45,7 +45,7 @@ Then give it `examples/plates/pioneer-pl-225-plate.jpg` and ask whether a belt f
 
 ## How I built it with Kiro
 
-Kiro wrote every package from a spec, under steering files for the fit rules, the safety rules and the house style. I wrote the specs' prompts, reviewed every result, and kept a log of each time I overruled it. The fixes from the two review rounds were made outside Kiro and are in the [CHANGELOG](CHANGELOG.md). The full account is in [KIRO.md](KIRO.md).
+Kiro wrote every package from a spec, under steering files for the fit rules, the safety rules and the house style. I wrote the specs' prompts, reviewed every result, and kept a log of each time I overruled it. The fixes from the two review rounds were made outside Kiro and are in the [CHANGELOG](CHANGELOG.md); the feature after them, signed verdicts, went back through Kiro as a spec. The full account is in [KIRO.md](KIRO.md).
 
 ## Scope, honestly
 
@@ -62,10 +62,10 @@ Kiro wrote every package from a spec, under steering files for the fit rules, th
 | `packages/mcp` | The `second-wind` MCP server Kiro calls. |
 | `apps/web` | The site, Next.js on Vercel, no API keys. |
 | `power/` | The Kiro power: MCP entry and four skills. |
-| `.kiro/` | Steering, hooks, agents and 17 specs: 10 for the product and the repair, 7 for design review rounds. |
+| `.kiro/` | Steering, hooks, agents and 18 specs: 11 for the product and the repair, 7 for design review rounds. |
 
 ```bash
 npm ci && npm run build && npm test
 ```
 
-313 tests, including property-based tests of the rules (fast-check). [Here's what happened when I broke the voltage rule on purpose](docs/property-test-demo.md). MIT licence.
+336 tests, including property-based tests of the rules (fast-check). [Here's what happened when I broke the voltage rule on purpose](docs/property-test-demo.md). MIT licence.

@@ -10,3 +10,4 @@
 - [x] 8. Docs: "Signed verdicts" section, the paragraph "What the gate does not catch", CHANGELOG line. Check: no em dash in the changed files.
 - [x] 9. `npm run build`, `npm run typecheck`, `npm run lint`, `npm test`. Report "N/N tests".
 - [x] 10. Follow-up: agent step 5 says to save the whole `check_fit` result unchanged, and `write-repair-spec.mjs` copies a signature in its input into `verdict.json` unchanged (never creates one), with one test and the skill text. Check: `npm run build` and `npm test` pass.
+- [x] 11. Follow-up: the gate accepts the flat layout and the nested `check_fit` result as the tool returns it, and verifies the signature on both. `check_fit` output is unchanged. Gate tests: genuine nested allowed, nested with tampered input blocked. Check: `npm run build` and `npm test` pass.

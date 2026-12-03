@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Signed verdicts: `check_fit` signs `{ input, verdict, checks }` with an HMAC-SHA256 key kept outside the repository, and the repair gate blocks a `fits` record whose signature is missing, from another key or does not match, so editing the recorded input and the verdict together no longer passes. `verdict.json` for the PL-225 belt is signed again. See `.kiro/specs/signed-verdict/`.
+- Signed verdicts: `check_fit` signs `{ input, verdict, checks }` with an HMAC-SHA256 key kept outside the repository, and the repair gate blocks a `fits` record whose signature is missing, from another key or does not match, so editing the recorded input and the verdict together no longer passes. `verdict.json` for the PL-225 belt is signed again. See `.kiro/specs/signed-verdict/`. A third Kiro run, in `docs/repair-gate-demo.md`, edits the input and the verdict together: the hook blocks it on the signature. The gate also reads the nested result `check_fit` returns, so the agent can save it unchanged.
 
 ### Review round 2 (3 December 2026)
 - Check a part can work the type out from what the plate prints: type the supply voltage, tick the BEAB mark, and the elimination runs in the browser, step by step. A plate that prints two ranges now leaves the dual-voltage export type RD, in the rules engine and in the MCP tools.

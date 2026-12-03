@@ -18,6 +18,30 @@ function block(reason) {
   return { allow: false, reason };
 }
 
+/**
+ * Two layouts are accepted. The flat one has a verdict string at the top. The nested one is the check_fit
+ * result as the tool returns it: verdict is an object holding verdict, checks and requiresTechnician, with
+ * input and signature beside it. A copy that kept the tool's structuredContent wrapper is accepted too.
+ * Both come out flat, with the same fields the signature covers, so one set of checks serves both.
+ */
+function flatten(record) {
+  if (record === null || typeof record !== "object") return record;
+  let top = record;
+  if (top.verdict === undefined && top.structuredContent !== null && typeof top.structuredContent === "object") {
+    top = top.structuredContent;
+  }
+  const inner = top.verdict;
+  if (inner === null || typeof inner !== "object" || Array.isArray(inner)) return top;
+  return {
+    verdict: inner.verdict,
+    checks: inner.checks,
+    requiresTechnician: inner.requiresTechnician,
+    requires_technician: inner.requires_technician,
+    input: top.input,
+    signature: top.signature,
+  };
+}
+
 function targetPath(event) {
   const input = event && typeof event === "object" ? event.tool_input : undefined;
   if (!input || typeof input !== "object") return undefined;
@@ -63,6 +87,7 @@ export function evaluate(event, readText, fallbackDir = ".", recheck = undefined
   } catch {
     return block("verdict.json is not valid JSON. Save the check_fit result again, then write the tasks.");
   }
+  record = flatten(record);
   if (record === null || typeof record !== "object" || typeof record.verdict !== "string") {
     return block("verdict.json has no verdict. Save the check_fit result again, then write the tasks.");
   }

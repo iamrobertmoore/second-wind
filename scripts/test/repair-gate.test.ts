@@ -59,6 +59,17 @@ function fresh(input: unknown): Record<string, unknown> {
   return { ...data.verdict, input: data.input };
 }
 
+/** The check_fit result exactly as the tool returns it, signed with the test key: verdict nested. */
+function nested(input?: unknown): Record<string, unknown> {
+  const flat = genuine() as { input: unknown; verdict: string; checks: unknown; variant: unknown; requiresTechnician: boolean };
+  return {
+    status: "ok",
+    verdict: { verdict: flat.verdict, checks: flat.checks, variant: flat.variant, requiresTechnician: flat.requiresTechnician },
+    input: input ?? flat.input,
+    signature: flat["signature" as keyof typeof flat],
+  };
+}
+
 function run(stdin: string, keyPath = keyFile) {
   const result = spawnSync(process.execPath, [script], {
     input: stdin,
@@ -79,6 +90,37 @@ describe("repair gate, as a command", () => {
     const out = run(write(tasksPath()));
     expect(out.stderr).toBe("");
     expect(out.code).toBe(0);
+  });
+
+  it("allows a genuine check_fit result saved in its nested layout, unchanged", () => {
+    record(nested());
+    const out = run(write(tasksPath()));
+    expect(out.stderr).toBe("");
+    expect(out.code).toBe(0);
+  });
+
+  it("allows a genuine nested result that kept the structuredContent wrapper", () => {
+    record({ structuredContent: nested() });
+    expect(run(write(tasksPath())).code).toBe(0);
+  });
+
+  it("blocks a nested record whose input was tampered with after signing", () => {
+    const original = nested() as { input: { candidate: { models: string[]; part_numbers: string[] } } };
+    const input = structuredClone(original.input);
+    input.candidate = { ...input.candidate, models: ["PL-225"], part_numbers: ["PEB1060"] };
+    record(nested(input));
+    const out = run(write(tasksPath()));
+    expect(out.code).toBe(2);
+    expect(out.stderr).toContain("does not match");
+  });
+
+  it("blocks a nested record with no signature", () => {
+    const bare = nested();
+    delete bare["signature"];
+    record(bare);
+    const out = run(write(tasksPath()));
+    expect(out.code).toBe(2);
+    expect(out.stderr).toContain("no signature");
   });
 
   it("blocks a fits record whose own input does not fit when the rules run again", () => {

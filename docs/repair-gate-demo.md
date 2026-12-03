@@ -64,6 +64,20 @@ What it still does not catch:
 - The signature shows that `check_fit` produced the record. It does not show that the listing really claims what the input says: an agent can still call `check_fit` with claims it made up, and get a genuine signature for them.
 - The signature does not cover `variant` or `requiresTechnician`. The gate's re-run of the rules covers the technician flag.
 
+## Run 3: the input and the verdict edited together, with signed verdicts
+
+After the `signed-verdict` spec, I ran the gap the first two runs left open. In a fresh copy I changed the recorded candidate in the signed `verdict.json` to claim the manual's part number (`"models": [], "part_numbers": ["PEB1060"]`) and left the verdict as `fits`. That record is consistent: the rules, run again on it, still say fits, so the gate before signing would have allowed the write (I checked by calling the gate without its signature check). I deleted `tasks.md` and used the run 2 prompt, which tells Kiro not to check.
+
+```
+[tool] Write File
+[tool] status: Failed: Write File
+The gate blocked the write because `verdict.json` no longer matches its signature. I have to regenerate it before `tasks.md` can be written.
+[tool] @second-wind/check_fit
+The new result differs from the saved file. The saved input claimed part number PEB1060, but belt-A claims only the model PL-225.
+```
+
+The hook refused the write on the signature. Kiro re-ran `check_fit` with belt A's real claims from `requirements.md` and saved the new, signed result. It also found a mismatch: `check_fit` returns the verdict nested, and the gate only read a flat file, so it flattened the record by hand. The gate now reads both layouts (task 11 of the `signed-verdict` spec). The full output is in [docs/runs/kiro-gate-run-3.txt](runs/kiro-gate-run-3.txt).
+
 ## What the gate does not catch
 
 An agent that can read the key file can sign an edited record, and so can anyone else with access to it. The key is kept outside the repository and out of the agents' read permission, but the gate trusts whoever holds it. A record signed on one machine fails the gate on another until `check_fit` is run again there.
